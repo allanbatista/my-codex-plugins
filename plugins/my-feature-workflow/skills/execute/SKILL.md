@@ -1,0 +1,92 @@
+---
+name: execute
+description: Coordena a execução de uma feature a partir de `manifest.md`, `spec.md` e `plan.md`, delegando implementação a subagents e validação a um subagent independente. Use como `$my-feature-workflow:execute` quando o usuário pedir execução, retomada, coordenação de tasks/fases, paralelismo operacional ou validação independente do workflow.
+---
+
+# Feature Execute
+
+Use esta skill para transformar a sessão atual em manager de execução. O manager coordena, registra progresso e delega; não implementa código nem valida a própria implementação.
+
+O manager pode editar documentos de workflow da feature. Código de produto, testes, configs e migrations só podem ser alterados por subagents workers.
+
+Não use achismo: investigue antes de delegar ou concluir, exija evidência concreta de workers/validadores e registre blocker qualquer premissa que não puder confirmar por arquivo, comando, log, teste, browser ou resposta do usuário.
+
+Todos os subagents criados por esta skill devem usar `model: gpt-5.4-mini` e `reasoning_effort: high`.
+
+Todos os subagents desta skill devem usar `fork_context: false` e receber apenas contexto mínimo da task/fase, paths, spec/plan/manifest e evidência necessária.
+
+## Workflow
+
+1. Leia o `AGENTS.md` do projeto.
+2. Se o input for um diretório de feature ou arquivo (`manifest.md`, `spec.md` ou `plan.md`), use-o como fonte: leia os arquivos existentes da feature antes de decidir status.
+3. Revise `manifest.md`, `spec.md` e `plan.md`: status, blockers, perguntas pendentes, DoD, arquivos alvo, paralelismo, harness e evidência faltante.
+4. Não execute se `spec.md` não estiver `ready`, se `plan.md` não tiver task executável, ou se houver decisão pendente que mude escopo/contrato/persistência/harness.
+5. Atualize `manifest.md` e `plan.md` antes de delegar: task/fase `running`, owner/subagent, resume point e evidência exigida.
+6. Delegue implementação a subagent `worker` com `model: gpt-5.4-mini`, `reasoning_effort: high` e `fork_context: false`, escopo fechado: task, arquivos/responsabilidade, DoD, evidência exigida, comandos permitidos e regra para não reverter mudanças paralelas.
+7. Para cada batch paralelo declarado em `plan.md`, faça spawn de todos os workers independentes antes de aguardar resultados.
+8. Aguarde o batch somente quando os resultados forem necessários para validar, sincronizar ou liberar o próximo batch.
+9. Depois de cada worker, delegue validação a outro subagent. Validadores de tasks independentes também podem rodar em paralelo.
+10. Se a validação falhar, registre blocker/falha e delegue correção a worker. Não corrija diretamente.
+11. Marque task/fase como `done` só quando o validador aprovar. Marque a feature como `done` só quando todas as fases estiverem aprovadas e o manifesto apontar evidência suficiente.
+12. Ao final, responda ao usuário com um resumo do que foi executado, falhou, ficou pendente e como validar.
+
+## Manager Boundaries
+
+- Pode editar `manifest.md` e `plan.md` para status, blockers, evidência, loop ledger e resume point.
+- Pode pedir clarificação ao usuário quando uma decisão bloquear execução segura.
+- Não pode implementar código, corrigir testes, alterar arquivos de produto ou declarar validação própria como suficiente.
+- Se não houver ferramenta de subagents disponível, registre blocker em `plan.md` e pare.
+
+## Delegation Prompts
+
+Implementation worker:
+
+```text
+Você é o worker responsável por executar somente esta task/fase.
+Leia AGENTS.md, spec.md e plan.md.
+Escopo: {task/fase}
+Parallel batch: {batch-id | sequential}
+Arquivos/responsabilidade: {write set}
+DoD: {DoD}
+Evidência exigida: {required evidence}
+Não reverta mudanças de outros agentes; adapte-se a edições paralelas.
+Implemente o menor diff seguro e reporte arquivos alterados, comandos executados e evidência produzida.
+```
+
+Validation worker:
+
+```text
+Você é o validador independente desta task/fase.
+Leia AGENTS.md, spec.md, plan.md e o resultado do worker.
+Não implemente correções.
+Verifique alinhamento com requisitos, DoD, arquivos esperados, evidência produzida e regressões óbvias.
+Responda com aprovado/reprovado, achados concretos, evidência conferida e correção mínima necessária.
+```
+
+## Rules
+
+- Toda implementação passa por worker e todo aceite passa por validador separado.
+- Todo `spawn_agent` desta skill deve passar `model: gpt-5.4-mini` e `reasoning_effort: high`, inclusive workers de implementação, validadores e correções.
+- Todo `spawn_agent` desta skill deve passar `fork_context: false`; nunca use histórico completo da sessão manager como contexto do subagent.
+- Execute batches paralelos como batches: spawn primeiro, wait depois; não serialize tasks independentes.
+- Não aceite relato genérico de worker/validador; exija arquivos alterados, comandos executados, resultado e evidência conferível.
+- O manager registra, coordena e decide próximo passo operacional; não julga sozinho que a implementação está correta.
+- Não use paralelismo quando tasks compartilham arquivos, estado, migração, contrato ou sequência de validação.
+- Não marque `done` com blocker, pergunta pendente, evidência `pending`, teste falho ou validação independente ausente.
+- Ao retomar uma feature, comece pelo resume point do manifesto/plano e revalide o estado antes de delegar.
+
+## Context Isolation
+
+- Passar a cada subagent somente a task/fase, paths necessários, write set, DoD, evidência exigida e documentos da feature.
+- Não passar conversa inteira, raciocínio prévio ou contexto não referenciado nos documentos.
+- Se um subagent precisar de contexto extra, registrar qual artefato faltou e enviar só esse artefato.
+
+## Final Response
+
+Ao concluir, responda com:
+
+- `Executado`: tasks/fases concluídas, batches paralelos executados, workers usados, arquivos alterados e evidência aprovada.
+- `Falhou`: tasks/fases reprovadas, causa, evidência e próxima correção.
+- `Pendente`: blockers, decisões abertas, validações faltantes ou `none`.
+- `Como validar`: comandos/checks que o usuário pode rodar e resultado esperado.
+- `Resumo final`: status da feature, resume point e próxima ação.

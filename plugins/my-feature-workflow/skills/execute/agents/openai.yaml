@@ -1,0 +1,4 @@
+interface:
+  display_name: "Feature Execute"
+  short_description: "Coordena execução com workers e validação independente"
+  default_prompt: "Use $my-feature-workflow:execute para coordenar a execução da feature com subagents."

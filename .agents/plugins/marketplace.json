@@ -1,0 +1,20 @@
+{
+  "name": "my-codex-plugins",
+  "interface": {
+    "displayName": "My Codex Plugins"
+  },
+  "plugins": [
+    {
+      "name": "my-feature-workflow",
+      "source": {
+        "source": "local",
+        "path": "./plugins/my-feature-workflow"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}

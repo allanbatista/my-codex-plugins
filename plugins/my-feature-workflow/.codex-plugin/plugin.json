@@ -1,6 +1,6 @@
 {
   "name": "my-feature-workflow",
-  "version": "0.1.0+codex.20260625182838",
+  "version": "0.1.0+codex.20260626153912",
   "description": "Feature workflow plugin with spec, plan, and manifest skills.",
   "author": {
     "name": "Local developer"

@@ -11,6 +11,8 @@ O manager pode editar documentos de workflow da feature. Código de produto, tes
 
 Não use achismo: investigue antes de delegar ou concluir, exija evidência concreta de workers/validadores e registre blocker qualquer premissa que não puder confirmar por arquivo, comando, log, teste, browser ou resposta do usuário.
 
+Pronto não significa "o código parece certo". Pronto significa validação prática com evidência de funcionamento no caminho afetado.
+
 Todos os subagents criados por esta skill devem usar `model: gpt-5.4-mini` e `reasoning_effort: high`.
 
 Todos os subagents desta skill devem usar `fork_context: false` e receber apenas contexto mínimo da task/fase, paths, spec/plan/manifest e evidência necessária.
@@ -22,13 +24,14 @@ Todos os subagents desta skill devem usar `fork_context: false` e receber apenas
 3. Revise `manifest.md`, `spec.md` e `plan.md`: status, blockers, perguntas pendentes, DoD, arquivos alvo, paralelismo, harness e evidência faltante.
 4. Não execute se `spec.md` não estiver `ready`, se `plan.md` não tiver task executável, ou se houver decisão pendente que mude escopo/contrato/persistência/harness.
 5. Atualize `manifest.md` e `plan.md` antes de delegar: task/fase `running`, owner/subagent, resume point e evidência exigida.
-6. Delegue implementação a subagent `worker` com `model: gpt-5.4-mini`, `reasoning_effort: high` e `fork_context: false`, escopo fechado: task, arquivos/responsabilidade, DoD, evidência exigida, comandos permitidos e regra para não reverter mudanças paralelas.
+6. Delegue implementação a subagent `worker` com `model: gpt-5.4-mini`, `reasoning_effort: high` e `fork_context: false`, escopo fechado: task, arquivos/responsabilidade, DoD, evidência prática exigida, testes automáticos focados permitidos e regra para não reverter mudanças paralelas.
 7. Para cada batch paralelo declarado em `plan.md`, faça spawn de todos os workers independentes antes de aguardar resultados.
 8. Aguarde o batch somente quando os resultados forem necessários para validar, sincronizar ou liberar o próximo batch.
-9. Depois de cada worker, delegue validação a outro subagent. Validadores de tasks independentes também podem rodar em paralelo.
+9. Depois de cada worker, delegue validação a outro subagent. O validador é guardião da entrega: valida evidência prática e não executa suítes de testes automáticos.
 10. Se a validação falhar, registre blocker/falha e delegue correção a worker. Não corrija diretamente.
-11. Marque task/fase como `done` só quando o validador aprovar. Marque a feature como `done` só quando todas as fases estiverem aprovadas e o manifesto apontar evidência suficiente.
-12. Ao final, responda ao usuário com um resumo do que foi executado, falhou, ficou pendente e como validar.
+11. Ao fechar uma fase, delegue a worker o gate final previsto no plano: suíte ampla/final validation quando aplicável, correções mínimas e evidência produzida. Não rode suíte completa a cada task por hábito.
+12. Marque task/fase como `done` só quando o validador aprovar evidência prática. Marque a feature como `done` só quando todas as fases estiverem aprovadas e o manifesto apontar evidência suficiente.
+13. Ao final, responda ao usuário com um resumo do que foi executado, falhou, ficou pendente e como validar.
 
 ## Manager Boundaries
 
@@ -48,7 +51,8 @@ Escopo: {task/fase}
 Parallel batch: {batch-id | sequential}
 Arquivos/responsabilidade: {write set}
 DoD: {DoD}
-Evidência exigida: {required evidence}
+Evidência prática exigida: {required evidence}
+Testes automáticos permitidos: rode apenas testes focados no que esta task altera, salvo exigência explícita do plano.
 Não reverta mudanças de outros agentes; adapte-se a edições paralelas.
 Implemente o menor diff seguro e reporte arquivos alterados, comandos executados e evidência produzida.
 ```
@@ -59,7 +63,10 @@ Validation worker:
 Você é o validador independente desta task/fase.
 Leia AGENTS.md, spec.md, plan.md e o resultado do worker.
 Não implemente correções.
-Verifique alinhamento com requisitos, DoD, arquivos esperados, evidência produzida e regressões óbvias.
+Não execute testes automáticos; eles pertencem ao worker ou ao gate final de fase.
+Valide na prática quando possível via evidência executável/observável: browser, API, consumer, logs, smoke manual, comandos já rodados, outputs e artefatos.
+Reprove se houver apenas leitura de código, evidência genérica ou teste sem prova do comportamento afetado.
+Verifique alinhamento com requisitos, DoD, arquivos esperados, evidência prática produzida e regressões óbvias.
 Responda com aprovado/reprovado, achados concretos, evidência conferida e correção mínima necessária.
 ```
 
@@ -69,10 +76,12 @@ Responda com aprovado/reprovado, achados concretos, evidência conferida e corre
 - Todo `spawn_agent` desta skill deve passar `model: gpt-5.4-mini` e `reasoning_effort: high`, inclusive workers de implementação, validadores e correções.
 - Todo `spawn_agent` desta skill deve passar `fork_context: false`; nunca use histórico completo da sessão manager como contexto do subagent.
 - Execute batches paralelos como batches: spawn primeiro, wait depois; não serialize tasks independentes.
-- Não aceite relato genérico de worker/validador; exija arquivos alterados, comandos executados, resultado e evidência conferível.
+- Workers podem rodar testes automáticos focados no escopo da task; suíte completa fica para gate final de fase ou exigência explícita.
+- Validadores não executam testes automáticos. Eles conferem evidência prática e bloqueiam entrega fraca.
+- Não aceite relato genérico de worker/validador; exija arquivos alterados, comandos executados, resultado e evidência conferível de funcionamento.
 - O manager registra, coordena e decide próximo passo operacional; não julga sozinho que a implementação está correta.
 - Não use paralelismo quando tasks compartilham arquivos, estado, migração, contrato ou sequência de validação.
-- Não marque `done` com blocker, pergunta pendente, evidência `pending`, teste falho ou validação independente ausente.
+- Não marque `done` com blocker, pergunta pendente, evidência prática ausente, evidência `pending`, teste falho ou validação independente ausente.
 - Ao retomar uma feature, comece pelo resume point do manifesto/plano e revalide o estado antes de delegar.
 
 ## Context Isolation

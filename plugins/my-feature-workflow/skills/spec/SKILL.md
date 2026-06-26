@@ -25,7 +25,9 @@ Quando esta skill for chamada por outra skill do `my-feature-workflow`, execute 
 8. Feche explicitamente contrato, persistência, evidência obrigatória e fora de escopo antes de `Status: ready`.
 9. Não infira requisito não óbvio. Registre como `pending` e pare quando bloquear a especificação.
 10. Escreva ou atualize somente `spec.md`. Não escreva `plan.md`.
-11. Ao final, responda ao usuário com um resumo curto do que foi especificado e do que a execução futura deve fazer.
+11. Depois de escrever/revisar, dispare um subagent guardian independente para validar `spec.md`.
+12. Se o guardian rejeitar, aplique o menor ajuste necessário no `spec.md` e repita a validação. Não conclua com guardian pendente ou rejeitado.
+13. Ao final, responda ao usuário com um resumo curto do que foi especificado e do que a execução futura deve fazer.
 
 ## Template
 
@@ -78,23 +80,44 @@ Updated: {YYYY-MM-DD HH:MM}
 
 - [ ] Resultado de produto completo.
 - [ ] Contratos públicos/internos alterados estão listados.
-- [ ] Validação automatizada ou bloqueio exato registrado.
+- [ ] Validação prática com evidência real ou bloqueio exato registrado.
+- [ ] Testes automáticos necessários estão separados entre foco da task e gate final de fase.
 - [ ] Evidência real exigida para frontend/backend/job/infra está definida.
+- [ ] Guardian aprovou a spec.
 ```
+
+## Artifact Guardian
+
+Após atualizar `spec.md`, crie um subagent guardian com `fork_context: false` e contexto mínimo: pedido do usuário, project root, `AGENTS.md`, feature dir, `manifest.md` quando existir, `spec.md` e evidências citadas.
+
+O guardian não edita arquivos. Ele valida se a spec fecha objetivo, escopo, fora de escopo, usuários afetados, contratos, persistência, validação, DoD e perguntas pendentes sem achismo.
+
+Saída obrigatória do guardian:
+
+```markdown
+Status: approved | rejected
+Questions: none | {perguntas que bloqueiam ready}
+Critiques: none | {críticas que bloqueiam ready}
+Required changes: none | {ajustes obrigatórios}
+```
+
+Se `Status: rejected`, trate `Questions`, `Critiques` e `Required changes` como blocker da spec, corrija `spec.md` quando a resposta já estiver disponível ou pergunte ao usuário quando faltar decisão. Só use `Status: ready` com `Status: approved`.
 
 ## Rules
 
 - Mantenha o conteúdo sem detalhes técnicos de implementação.
 - Não marque requisitos, escopo, contratos, persistência ou validação como definidos sem evidência ou decisão registrada.
+- Defina pronto como comportamento validado na prática com evidência, não como revisão de código.
 - Mesmo se o usuário disser "corrija", "implemente" ou "execute", esta skill deve criar/refinar `spec.md` e parar; não faça patch de produto.
 - Comece pelo menor escopo fiel ao pedido. Não transforme correção localizada em feature ponta a ponta sem evidência ou decisão explícita.
 - Se a intenção real do usuário estiver ambígua entre ajuste pontual e feature end-to-end, registre `pending` em `Intent Classification` e pergunte antes de `Status: ready`.
-- Use `Status: ready` só quando `plan.md` puder ser escrito sem decisões de produto pendentes.
+- Use `Status: ready` só quando `plan.md` puder ser escrito sem decisões de produto pendentes e o guardian aprovar.
 - Não use `Status: ready` se contrato, persistência, harness, usuário afetado ou fora de escopo estiver ambíguo.
 - Quando uma ambiguidade bloquear execução segura, pergunte ao usuário ou registre `pending` em `Questions and Decisions`.
 - Ao receber arquivo ou diretório existente, trate a tarefa como revisão: corrija/refine o `spec.md` antes de concluir e não aceite status pronto herdado sem checagem.
 - Se `plan.md` ou `manifest.md` revelarem lacuna de produto, puxe a lacuna para `spec.md` como pergunta/decisão pendente.
 - Se existir `manifest.md`, atualize apenas links/status da spec quando isso for necessário para manter consistência.
+- Não aceite guardian genérico; ele deve listar evidência conferida ou bloquear com pergunta/crítica objetiva.
 
 ## Context Isolation
 

@@ -27,8 +27,10 @@ Quando esta skill for chamada por outra skill do `my-feature-workflow`, execute 
 10. Agrupe em batches paralelos sempre que tasks/fases forem independentes, tiverem write sets disjuntos e validação própria.
 11. Se contrato, persistência, harness, Impact Map ou arquivos alvo estiverem ambíguos, pare e atualize `spec.md` ou registre blocker; não crie plano executável por chute.
 12. Crie ou atualize somente `plan.md`.
-13. Atualize status antes e depois de cada task durante execução.
-14. Ao final, responda ao usuário com um resumo curto do plano e do que será feito.
+13. Depois de escrever/revisar, dispare um subagent guardian independente para validar `plan.md` contra `spec.md`.
+14. Se o guardian rejeitar, aplique o menor ajuste necessário no `plan.md` ou registre blocker e repita a validação. Não conclua com guardian pendente ou rejeitado.
+15. Atualize status antes e depois de cada task durante execução.
+16. Ao final, responda ao usuário com um resumo curto do plano e do que será feito.
 
 ## Template
 
@@ -42,10 +44,11 @@ Updated: {YYYY-MM-DD HH:MM}
 ## Execution Rules
 
 - Atualizar status antes e depois de cada task.
-- Não marcar `done` sem evidência produzida.
+- Não marcar `done` sem evidência prática de funcionamento.
 - Registrar arquivos reais quando divergirem dos planejados.
 - Registrar blocker com causa, impacto e próxima ação.
 - Não iniciar implementação se contrato, persistência, harness ou arquivos alvo exigirem adivinhação.
+- Testes automáticos focados pertencem ao worker da task; suíte ampla pertence ao gate final da fase.
 
 ## Readiness Gates
 
@@ -56,6 +59,7 @@ Updated: {YYYY-MM-DD HH:MM}
 - [ ] Arquivos alvo existentes/novos conferidos.
 - [ ] Impact Map completo, com evidência para cada superfície.
 - [ ] Harness mínimo definido com baseline, teste focado e validação final.
+- [ ] Guardian aprovou o plano contra a spec.
 
 ## Impact Map
 
@@ -86,7 +90,7 @@ Parallel Group: {sequential | batch-id}
 DoD:
 - [ ] {Resultado verificável da fase}
 Required Evidence:
-- {comando, teste, screenshot, log, HTTP check, consumer check}
+- {evidência prática: browser, API, consumer, log, smoke manual, comando/output, screenshot ou teste focado}
 Produced Evidence:
 - {pending}
 Blockers:
@@ -122,10 +126,11 @@ Blockers:
 ## Validation Harness
 
 - Baseline: {comando antes do patch ou motivo para pular}
-- Unit/static: {tests, typecheck, lint, build commands}
+- Task-scoped automated tests: {testes/typecheck/lint/build focados que o worker deve rodar para o escopo alterado}
 - Integration/API/consumer: {commands, probes, logs, fixtures}
 - Browser/UI: {URL, steps, selectors, screenshot/console/network evidence}
-- Final validation: {menor conjunto que prova o DoD}
+- Phase final validation: {suíte ampla/final checks a rodar no fim da fase, com correção por worker se falhar}
+- Practical evidence: {prova observável de que o comportamento afetado funcionou}
 - Graphify: {update/sync command when source architecture changed, or none}
 - Regression loop: {run -> inspect failure -> patch smallest point -> rerun -> record evidence}
 
@@ -133,12 +138,39 @@ Blockers:
 
 - {timestamp} | Command: {cmd} | Result: {pass/fail/blocker} | Next action: {action}
 
+## Guardian Review
+
+Status: pending | approved | rejected
+Questions:
+- {none | perguntas que bloqueiam execução}
+Critiques:
+- {none | críticas que bloqueiam execução}
+Required Changes:
+- {none | ajustes obrigatórios}
+
 ## Resume Point
 
 - Last completed task: {none}
 - Next task: {task}
 - Current blockers: {none}
 ```
+
+## Artifact Guardian
+
+Após atualizar `plan.md`, crie um subagent guardian com `fork_context: false` e contexto mínimo: pedido do usuário, project root, `AGENTS.md`, feature dir, `manifest.md` quando existir, `spec.md`, `plan.md` e evidências citadas.
+
+O guardian não edita arquivos. Ele valida aderência à spec, Impact Map, arquivos alvo, write sets, DAG, batches paralelos, pontos de sincronização, harness, DoD, blockers, ponto de retomada e evidência sem achismo.
+
+Saída obrigatória do guardian:
+
+```markdown
+Status: approved | rejected
+Questions: none | {perguntas que bloqueiam execução}
+Critiques: none | {críticas que bloqueiam execução}
+Required changes: none | {ajustes obrigatórios}
+```
+
+Se `Status: rejected`, copie o feedback para `Guardian Review`, corrija `plan.md` quando a resposta já estiver disponível ou registre blocker quando faltar decisão/evidência. Só entregue plano executável ou `Status: done` com `Status: approved`.
 
 ## Rules
 
@@ -152,15 +184,18 @@ Blockers:
 - Mesmo se o usuário disser "corrija", "implemente" ou "execute", esta skill deve criar/refinar `plan.md` e encaminhar execução para `$my-feature-workflow:execute`; não faça patch de produto.
 - Cada fase e task deve ter DoD próprio, owner/subagent, arquivos planejados/reais, evidência exigida/produzida e blockers.
 - Toda feature deve ter `Phase 0: Preflight` e `Readiness Gates`.
-- O harness deve citar comandos concretos ou registrar blocker; placeholders genéricos não bastam para execução.
+- O harness deve citar comandos/checks práticos concretos ou registrar blocker; placeholders genéricos não bastam para execução.
 - Teste referenciado que ainda não existe deve aparecer como arquivo novo planejado.
+- Não exija suíte completa a cada task; planeje testes automáticos focados por task e suíte ampla/final checks no fechamento da fase.
+- Definição de pronto exige evidência prática de funcionamento, não apenas revisão de código ou leitura de diff.
 - Paralelize apenas tasks independentes e registre dependências, write sets e pontos de sincronização.
 - Para long-running work, mantenha checkpoints, evidência e ponto de retomada.
 - Ao receber arquivo ou diretório existente, trate a tarefa como revisão: corrija/refine o `plan.md` antes de concluir e não aceite status pronto herdado sem checagem.
 - Se a revisão revelar decisão de produto pendente, registre blocker no `plan.md` e atualize/solicite atualização do `spec.md` antes de marcar `running` ou `done`.
-- Não marque `done` se qualquer fase/task ainda tiver blocker, evidência `pending` ou DoD sem prova.
+- Não marque `done` se qualquer fase/task ainda tiver blocker, evidência `pending`, DoD sem prova ou guardian não aprovado.
 - Se existir `manifest.md`, atualize apenas status/resume point quando necessário.
 - Quando o usuário pedir execução, retomada operacional ou coordenação de workers, encaminhe para `$my-feature-workflow:execute`.
+- Não aceite guardian genérico; ele deve listar evidência conferida ou bloquear com pergunta/crítica objetiva.
 
 ## Context Isolation
 

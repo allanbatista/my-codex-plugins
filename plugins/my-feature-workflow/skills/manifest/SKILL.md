@@ -21,10 +21,12 @@ Esta skill atua como manager. Execute `$my-feature-workflow:spec` e `$my-feature
 4. Revise o estado existente: perguntas pendentes, decisões contraditórias, DoD fraco, contrato/persistência/harness ausentes, divergência entre spec/plan/manifest e evidência faltante.
 5. Crie ou atualize `manifest.md` com links, status e ponto de retomada.
 6. Use `$my-feature-workflow:spec` em subagent isolado para criar ou atualizar `spec.md`.
-7. Só use `$my-feature-workflow:plan` em subagent isolado quando `spec.md` estiver `ready`.
-8. Durante execução longa, mantenha `manifest.md` como índice curto e `plan.md` como fonte do progresso detalhado.
-9. Antes de marcar `ready`, confirme que spec e plan não deixam contrato, persistência, harness ou ponto de retomada ambíguos.
-10. Ao final, responda ao usuário com um resumo curto do workflow criado/refinado e do que será feito.
+7. Depois do subagent de spec, confirme aprovação do guardian da spec; se faltar, dispare guardian ou devolva para a spec corrigir.
+8. Só use `$my-feature-workflow:plan` em subagent isolado quando `spec.md` estiver `ready` e aprovado pelo guardian.
+9. Depois do subagent de plan, confirme aprovação do guardian do plan; se faltar, dispare guardian ou devolva para o plan corrigir.
+10. Durante execução longa, mantenha `manifest.md` como índice curto e `plan.md` como fonte do progresso detalhado.
+11. Antes de marcar `ready`, confirme que spec e plan não deixam contrato, persistência, harness, ponto de retomada ou guardian ambíguos.
+12. Ao final, responda ao usuário com um resumo curto do workflow criado/refinado e do que será feito.
 
 ## `manifest.md` Template
 
@@ -42,6 +44,8 @@ Plan: ./plan.md
 
 - Spec: missing | draft | ready | blocked
 - Plan: missing | pending | running | done | fail
+- Spec Guardian: missing | pending | approved | rejected
+- Plan Guardian: missing | pending | approved | rejected
 
 ## Current Resume Point
 
@@ -69,14 +73,15 @@ Plan: ./plan.md
 - Se `plan.md` divergir de `spec.md`, pare e atualize a spec primeiro.
 - Ao finalizar, o manifesto deve apontar evidências suficientes para validar o DoD.
 - Não marque `ready` quando a próxima execução ainda precisar adivinhar contrato, persistência, harness ou arquivos alvo.
+- Não marque `ready` sem guardian aprovado para `spec.md` e `plan.md`.
 - Ao receber arquivo ou diretório existente, trate a tarefa como revisão: corrija/refine `manifest.md`, `spec.md` e/ou `plan.md` antes de concluir e não aceite status pronto herdado sem checagem.
-- Não marque `done` se spec, plan ou manifesto ainda tiver pergunta pendente, blocker, evidência `pending` ou ponto de retomada indefinido.
+- Não marque `done` se spec, plan ou manifesto ainda tiver pergunta pendente, blocker, evidência `pending`, guardian rejeitado/pendente ou ponto de retomada indefinido.
 - Quando o usuário pedir execução, retomada operacional ou coordenação de workers, encaminhe para `$my-feature-workflow:execute`.
 
 ## Context Isolation
 
 - O manager não deve executar spec/plan inline quando puder delegar.
-- Usar `spawn_agent` com `fork_context: false` para spec e plan.
+- Usar `spawn_agent` com `fork_context: false` para spec, plan e guardians.
 - Passar contexto mínimo: pedido, paths, `AGENTS.md`, feature dir e docs relevantes.
 - Se subagents não estiverem disponíveis, registrar blocker/pending e declarar na resposta final.
 

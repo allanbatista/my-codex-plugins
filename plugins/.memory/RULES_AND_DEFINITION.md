@@ -41,3 +41,11 @@ A skill `$my-feature-workflow:plan` deve produzir um `Impact Map` obrigatório a
 # My Feature Workflow isolamento por subagent
 
 Quando uma skill do `my-feature-workflow` chamar outra skill ou delegar execução/validação, deve usar subagent isolado com `fork_context: false` e contexto mínimo explícito. O manager não deve compartilhar o histórico completo da sessão; deve passar apenas pedido, paths, documentos da feature, DoD e evidências necessárias.
+
+# My Feature Workflow guardian de spec e plan
+
+As etapas `$my-feature-workflow:spec` e `$my-feature-workflow:plan` só podem concluir depois de um subagent guardian independente aprovar o artefato. O guardian não edita arquivos; se rejeitar, deve devolver perguntas, críticas e mudanças obrigatórias, e a skill deve corrigir ou bloquear antes de tentar nova validação.
+
+# My Feature Workflow definição de pronto e testes
+
+No `my-feature-workflow`, pronto significa validação prática com evidência de funcionamento, não leitura de código. Workers podem executar testes automáticos focados no escopo da task; validadores são guardiões da entrega e não executam testes automáticos. Suítes amplas/finais devem ser reservadas para fechamento de fase ou exigência explícita do plano.

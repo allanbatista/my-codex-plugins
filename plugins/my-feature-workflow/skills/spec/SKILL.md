@@ -11,23 +11,43 @@ Esta skill só pode editar documentos de workflow da feature. Não edite código
 
 Não use achismo: investigue antes de concluir, cite evidência concreta para fatos e registre como `pending` qualquer afirmação que não puder confirmar por arquivo, comando, log, teste, browser ou resposta do usuário.
 
-Quando esta skill for chamada por outra skill do `my-feature-workflow`, execute em subagent isolado com `fork_context: false`, recebendo apenas pedido do usuário, project root, feature dir/arquivo alvo e documentos da feature necessários. Não dependa do contexto acumulado da sessão manager.
+Quando esta skill for chamada por outra skill do `my-feature-workflow`, execute em subagent isolado com `model: gpt-5.5`, `reasoning_effort: xhigh` e `fork_context: false`, recebendo apenas pedido do usuário, project root, feature dir/arquivo alvo e documentos da feature necessários. Não dependa do contexto acumulado da sessão manager.
 
 ## Workflow
 
 1. Leia o `AGENTS.md` do projeto.
-2. Identifique o project root. Se houver dúvida real, pergunte.
-3. Se o input for um diretório de feature ou arquivo (`manifest.md`, `spec.md` ou `plan.md`), use-o como fonte: leia os arquivos existentes da feature antes de decidir status.
-4. Antes de escrever escopo, reflita e registre a intenção real do usuário: alteração pontual/localizada ou feature ponta a ponta. Se isso mudar escopo, validação ou contrato, pergunte.
-5. Use uma pasta existente `.features/{YYYY-MM-DD}_{HHMM}-{short-desc}/` quando indicada; senão crie uma nova com data/hora local e `short-desc` em kebab-case ASCII.
-6. Revise o estado existente: perguntas pendentes, decisões contraditórias, DoD fraco, contrato/persistência/harness ausentes, divergência entre spec/plan/manifest e evidência faltante.
-7. Faça perguntas até entender objetivo, escopo, fora de escopo, usuários afetados, restrições, riscos e DoD.
-8. Feche explicitamente contrato, persistência, evidência obrigatória e fora de escopo antes de `Status: ready`.
-9. Não infira requisito não óbvio. Registre como `pending` e pare quando bloquear a especificação.
-10. Escreva ou atualize somente `spec.md`. Não escreva `plan.md`.
-11. Depois de escrever/revisar, dispare um subagent guardian independente para validar `spec.md`.
-12. Se o guardian rejeitar, aplique o menor ajuste necessário no `spec.md` e repita a validação. Não conclua com guardian pendente ou rejeitado.
-13. Ao final, responda ao usuário com um resumo curto do que foi especificado e do que a execução futura deve fazer.
+2. Determine o modo de execução: **standalone** (o usuário invocou a skill direto e pode responder perguntas) ou **orchestrated** (invocada por outra skill do `my-feature-workflow` em subagent `fork_context: false`, sem poder perguntar ao usuário no meio da execução). Ver `Clarification Protocol`.
+3. Identifique o project root. Em dúvida real: standalone pergunta; orchestrated registra em `Clarifications Needed`. Use uma pasta existente `.features/{YYYY-MM-DD}_{HHMM}-{short-desc}/` quando indicada; senão crie uma nova com data/hora local e `short-desc` em kebab-case ASCII.
+4. Se o input for um diretório de feature ou arquivo (`manifest.md`, `spec.md` ou `plan.md`), trate a tarefa como revisão: leia os arquivos existentes da feature antes de decidir status (perguntas pendentes, decisões contraditórias, DoD fraco, contrato/persistência ausentes, divergência entre spec/plan/manifest e evidência faltante).
+5. Faça `Phase 0: Discovery` como método, não como desejo: percorra as dimensões — contratos/APIs, schemas/persistência, rotas/handlers, consumers/jobs/filas, configs/flags, testes existentes, dependências externas, telemetria/logs e owners — e **trace pelo menos um fluxo atual ponta a ponta**. Registre cada achado no `Discovery Ledger` com `ID` (`D#`), fonte, evidência e impacto. Afirmação sem evidência vira `pending`. Use Graphify quando `graphify-out/graph.json` existir.
+6. Reflita e registre a intenção real do usuário (pontual/localizada vs feature ponta a ponta) com justificativa baseada em achados do Discovery.
+7. Levante as clarificações materiais pela taxonomia (ver `Clarification Protocol`), priorize por (Impacto × Incerteza) e leve no máximo 5 de alto impacto por rodada. Dúvida trivial não vira pergunta: vira suposição explícita em `Questions and Decisions` ou item em `Out of Scope`.
+8. Resolva as clarificações conforme o modo: standalone pergunta em lote e espera as respostas; orchestrated preenche `Clarifications Needed`, seta `Status: blocked` e devolve o controle ao manager.
+9. Monte a rastreabilidade: cada requisito em forma **EARS** ligado a um `D#` do Discovery ou a uma decisão registrada; cada critério de aceite em **Dado/Quando/Então** com superfície de validação (ver `Gramática de Requisitos`).
+10. Feche explicitamente contrato, persistência, evidência obrigatória e fora de escopo antes de `Status: ready`.
+11. Escreva ou atualize somente `spec.md`. Não escreva `plan.md`.
+12. Dispare um subagent guardian independente para validar `spec.md`; aplique o menor ajuste necessário e repita até `approved`. Não conclua com guardian pendente ou rejeitado.
+13. Responda conforme `Final Response` (incluindo o bloco `Clarifications Needed` + `Resume` quando estiver `blocked` em modo orchestrated).
+
+## Gramática de Requisitos (EARS + Gherkin)
+
+Escreva cada requisito em uma forma EARS (gatilho + sujeito + resposta = testável):
+
+- Ubíquo (sempre ativo): `O sistema deve <resposta>.`
+- Evento: `Quando <gatilho>, o sistema deve <resposta>.`
+- Estado: `Enquanto <pré-condição>, o sistema deve <resposta>.`
+- Opcional: `Onde <funcionalidade presente>, o sistema deve <resposta>.`
+- Indesejado: `Se <gatilho>, então o sistema deve <resposta>.`
+- Complexo: combine gatilho + estado na mesma sentença.
+
+Escreva cada critério de aceite em Gherkin: `Dado <contexto>, Quando <ação>, Então <resultado observável>` (use `E` para passos extras). Prefira 1-3 critérios por requisito; 4+ sugere requisito grande demais (divida).
+
+Calibração:
+
+- Requisito fraco (vago, sem gatilho, não testável): "O sistema deve tratar cupom inválido corretamente."
+- Requisito bom (EARS evento): "Quando o usuário aplica um cupom expirado no checkout, o sistema deve rejeitar o cupom e exibir 'Cupom expirado'."
+- Aceite fraco: "Cupom inválido não funciona."
+- Aceite bom (Gherkin): "Dado um carrinho com cupom expirado, Quando o usuário confirma o checkout, Então nenhum desconto é aplicado E a mensagem 'Cupom expirado' aparece."
 
 ## Template
 
@@ -46,11 +66,23 @@ Updated: {YYYY-MM-DD HH:MM}
 
 {Por que isso é necessário, estado atual conhecido e restrições relevantes.}
 
+## Discovery Ledger
+
+| ID | Source | Finding | Evidence | Impact | Status |
+|---|---|---|---|---|---|
+| D1 | {arquivo/comando/doc/resposta do usuário} | {fato confirmado ou lacuna} | {path, trecho curto, comando ou decisão} | {como muda escopo/contrato/validação} | confirmed/pending |
+
 ## Intent Classification
 
 - User intent: {pontual/localizada | feature ponta a ponta | pending}
 - Rationale: {por que essa classificação é correta}
 - Coverage expectation: {somente fluxo afetado | contrato completo end-to-end | pending}
+
+## Actors and Flows
+
+- Actors/systems affected: {usuários, sistemas, jobs, consumers, APIs ou none}
+- Current flow: {fluxo atual traçado ponta a ponta, referenciando D# do Discovery; `pending` só se a feature for greenfield comprovado}
+- Target flow: {comportamento esperado}
 
 ## Scope
 
@@ -62,8 +94,14 @@ Updated: {YYYY-MM-DD HH:MM}
 
 ## Questions and Decisions
 
-- Q: {pergunta}
-  A: {resposta ou pending}
+- [C1] Q: {pergunta}
+  A: {resposta/decisão} — origem: {usuário | decisão registrada | suposição explícita}
+
+## Requirements Traceability
+
+| Need | Requirement (EARS) | Acceptance criterion (Dado/Quando/Então) | Validation surface | Basis | Status |
+|---|---|---|---|---|---|
+| {necessidade do usuário/sistema} | {requisito em forma EARS} | {critério em Dado/Quando/Então} | {frontend/backend/job/infra/browser/API/consumer} | {D# do Discovery ou decisão} | defined/pending |
 
 ## Contract and Persistence
 
@@ -74,11 +112,30 @@ Updated: {YYYY-MM-DD HH:MM}
 
 ## Acceptance Criteria
 
-- {Critério observável}
+- {Dado <contexto>, Quando <ação>, Então <resultado observável>}
+
+## Clarifications Needed
+
+> none = nada bloqueia `ready`. Máx. 5 itens de alto impacto, priorizados por (Impacto × Incerteza). Dúvida trivial não entra aqui: vira suposição explícita em `Questions and Decisions` ou `Out of Scope`.
+
+- [C1] Categoria: {escopo funcional | modelo de dados | fluxo/UX | não-funcional | integração/dependências | edge cases/falhas | contrato | persistência | rollout | terminologia}
+  Pergunta: {pergunta de alto impacto}
+  Bloqueia: {escopo | contrato | persistência | aceite | rollout | validação}
+  Opções: {A) ... | B) ... | resposta curta}
+  Recomendado: {opção + 1 frase de justificativa}
+
+## Spec Readiness Gates
+
+- [ ] `AGENTS.md` e fontes citadas foram lidos.
+- [ ] Cada requisito está em forma EARS e referencia um achado do Discovery (`D#`) ou decisão registrada.
+- [ ] Cada critério de aceite está em Dado/Quando/Então com superfície de validação.
+- [ ] `Clarifications Needed` = none, ou `Status: blocked`.
+- [ ] O `plan.md` pode ser escrito sem decisão de produto pendente.
 
 ## Definition of Done
 
 - [ ] Resultado de produto completo.
+- [ ] Discovery e rastreabilidade sustentam escopo e critérios de aceite.
 - [ ] Contratos públicos/internos alterados estão listados.
 - [ ] Validação prática com evidência real ou bloqueio exato registrado.
 - [ ] Testes automáticos necessários estão separados entre foco da task e gate final de fase.
@@ -88,36 +145,64 @@ Updated: {YYYY-MM-DD HH:MM}
 
 ## Artifact Guardian
 
-Após atualizar `spec.md`, crie um subagent guardian com `fork_context: false` e contexto mínimo: pedido do usuário, project root, `AGENTS.md`, feature dir, `manifest.md` quando existir, `spec.md` e evidências citadas.
+Após atualizar `spec.md`, crie um subagent guardian com `model: gpt-5.5`, `reasoning_effort: xhigh`, `fork_context: false` e contexto mínimo: pedido do usuário, project root, `AGENTS.md`, feature dir, `manifest.md` quando existir, `spec.md` e evidências citadas.
 
-O guardian não edita arquivos. Ele valida se a spec fecha objetivo, escopo, fora de escopo, usuários afetados, contratos, persistência, validação, DoD e perguntas pendentes sem achismo.
+O guardian não edita arquivos. Ele valida se a spec fecha discovery, objetivo, escopo, fora de escopo, atores/usuários afetados, fluxos, requisitos rastreáveis, contratos, persistência, validação, DoD e perguntas pendentes sem achismo.
 
 Saída obrigatória do guardian:
 
 ```markdown
 Status: approved | rejected
+Rubric:
+- [pass/fail] Todo requisito está em forma EARS (Quando/Enquanto/Onde/Se-Então/ubíquo).
+- [pass/fail] Todo critério de aceite está em Dado/Quando/Então com superfície de validação.
+- [pass/fail] Todo fato usado na spec referencia um achado do Discovery (`D#`) com evidência.
+- [pass/fail] `Intent Classification` é justificada por achados, não por achismo.
+- [pass/fail] Taxonomia coberta: não há pergunta material não feita; `Clarifications Needed` consistente com o estado (none ⇒ nada de alto impacto em aberto).
+- [pass/fail] Contrato, persistência, validação e fora de escopo fechados ou `none` justificado.
 Questions: none | {perguntas que bloqueiam ready}
 Critiques: none | {críticas que bloqueiam ready}
 Required changes: none | {ajustes obrigatórios}
 ```
 
-Se `Status: rejected`, trate `Questions`, `Critiques` e `Required changes` como blocker da spec, corrija `spec.md` quando a resposta já estiver disponível ou pergunte ao usuário quando faltar decisão. Só use `Status: ready` com `Status: approved`.
+Qualquer item `fail` na rubrica força `Status: rejected`. Se `Status: rejected`, trate `Rubric`, `Questions`, `Critiques` e `Required changes` como blocker da spec, corrija `spec.md` quando a resposta já estiver disponível, pergunte ao usuário (modo standalone) ou registre em `Clarifications Needed` (modo orchestrated) quando faltar decisão. Só use `Status: ready` com `Status: approved`.
 
 ## Rules
 
 - Mantenha o conteúdo sem detalhes técnicos de implementação.
+- Faça perguntas só depois de investigar o que o repo, docs e artefatos existentes conseguem responder.
+- Pergunte tudo que molda materialmente escopo, aceite, contrato, persistência, UX ou rollout, em lote e priorizado pela taxonomia (máx. 5 por rodada). Não pergunte trivialidade: registre como suposição explícita em `Questions and Decisions` ou em `Out of Scope`.
+- Todo requisito em forma EARS; todo critério de aceite em Dado/Quando/Então. O guardian rejeita desvio de forma.
+- Todo fato na spec referencia um `D#` do `Discovery Ledger` com evidência, ou uma decisão registrada; sem isso vira `pending`.
 - Não marque requisitos, escopo, contratos, persistência ou validação como definidos sem evidência ou decisão registrada.
+- Não use `Status: ready` sem `Discovery Ledger`, `Requirements Traceability` e `Spec Readiness Gates` preenchidos e `Clarifications Needed` = none.
 - Defina pronto como comportamento validado na prática com evidência, não como revisão de código.
 - Mesmo se o usuário disser "corrija", "implemente" ou "execute", esta skill deve criar/refinar `spec.md` e parar; não faça patch de produto.
 - Comece pelo menor escopo fiel ao pedido. Não transforme correção localizada em feature ponta a ponta sem evidência ou decisão explícita.
 - Se a intenção real do usuário estiver ambígua entre ajuste pontual e feature end-to-end, registre `pending` em `Intent Classification` e pergunte antes de `Status: ready`.
 - Use `Status: ready` só quando `plan.md` puder ser escrito sem decisões de produto pendentes e o guardian aprovar.
 - Não use `Status: ready` se contrato, persistência, harness, usuário afetado ou fora de escopo estiver ambíguo.
-- Quando uma ambiguidade bloquear execução segura, pergunte ao usuário ou registre `pending` em `Questions and Decisions`.
+- Quando uma ambiguidade bloquear execução segura, pergunte ao usuário (standalone) ou registre o item em `Clarifications Needed` e set `Status: blocked` (orchestrated).
 - Ao receber arquivo ou diretório existente, trate a tarefa como revisão: corrija/refine o `spec.md` antes de concluir e não aceite status pronto herdado sem checagem.
 - Se `plan.md` ou `manifest.md` revelarem lacuna de produto, puxe a lacuna para `spec.md` como pergunta/decisão pendente.
 - Se existir `manifest.md`, atualize apenas links/status da spec quando isso for necessário para manter consistência.
 - Não aceite guardian genérico; ele deve listar evidência conferida ou bloquear com pergunta/crítica objetiva.
+
+## Clarification Protocol
+
+Esclareça sem violar o isolamento. Detecte o modo no início (passo 2 do Workflow).
+
+- Standalone (usuário invocou a skill direto): agrupe as clarificações materiais num único lote priorizado (máx. 5), apresente ao usuário, espere as respostas, registre em `Questions and Decisions` e continue. Repita em lotes se surgir nova dúvida de alto impacto.
+- Orchestrated (invocada por `manifest`/outra skill em subagent `fork_context: false`): não pergunte no meio da execução. Preencha `Clarifications Needed` com IDs `C#`, grave o `spec.md`, set `Status: blocked` e devolva o controle ao manager com o bloco `Clarifications Needed` copiado na resposta final. Não invente respostas nem marque `ready`.
+
+Taxonomia para varrer antes de perguntar (marque cada uma Clear/Partial/Missing; só Partial/Missing de alto impacto vira pergunta): escopo funcional, modelo de dados, fluxo/UX, atributos não-funcionais, integração/dependências, edge cases/falhas, restrições/tradeoffs, contrato, persistência, rollout, terminologia, sinais de conclusão/DoD.
+
+Retomada (orchestrated), ao ser re-invocada com respostas referenciadas por `C#`:
+
+1. Leia `spec.md` (fonte da verdade) e as respostas recebidas.
+2. Mova cada item resolvido de `Clarifications Needed` para `Questions and Decisions` com resposta e origem; propague o impacto para Scope, Requirements, Contract/Persistence e Acceptance.
+3. Re-rode discovery apenas nas áreas afetadas pelas respostas.
+4. Se surgir nova clarificação de alto impacto, reabra `Clarifications Needed` (respeitando o cap de 5) e devolva; senão siga para o guardian e `ready`.
 
 ## Context Isolation
 
@@ -132,5 +217,7 @@ Ao concluir, responda com:
 
 - `Resumo`: intenção classificada, objetivo e escopo acordado.
 - `Será feito`: resultados esperados do ponto de vista do usuário/sistema.
+- `Clarifications Needed` (somente quando `Status: blocked` por clarificação): copie o bloco com IDs `C#`, categoria, pergunta, o que bloqueia e a opção recomendada.
+- `Resume` (mesmo caso): feature dir + instrução de que a re-invocação deve passar as respostas referenciadas por `C#`.
 - `Pendências`: perguntas, blockers ou `none`.
 - `Evidência`: arquivos lidos/atualizados e fatos confirmados que sustentam a spec.

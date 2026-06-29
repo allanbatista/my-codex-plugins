@@ -18,6 +18,14 @@ As skills `$my-feature-workflow:manifest`, `$my-feature-workflow:spec` e `$my-fe
 
 A skill `$my-feature-workflow:spec` deve começar refletindo e registrando a intenção real do usuário: se o pedido é uma alteração pontual/localizada em parte do sistema ou uma feature ponta a ponta. Se essa classificação mudar escopo, validação ou contrato, deve pedir clarificação antes de marcar a spec como pronta.
 
+# My Feature Workflow spec faz discovery rastreável
+
+A skill `$my-feature-workflow:spec` só pode marcar `Status: ready` depois de fazer discovery como método (percorrer dimensões explícitas — contratos/APIs, schemas/persistência, rotas/handlers, consumers/jobs, configs/flags, testes, dependências externas, telemetria/logs, owners — e traçar pelo menos um fluxo atual ponta a ponta); registrar `Discovery Ledger` com IDs (`D#`); rastrear necessidade -> requisito -> critério de aceite -> superfície de validação, com cada requisito em forma **EARS** e cada critério de aceite em **Dado/Quando/Então** (obrigatório; o guardian rejeita desvio de forma); ancorar cada fato em um `D#` com evidência ou decisão registrada; e resolver perguntas que mudem escopo, contrato, persistência, UX, rollout ou validação.
+
+# My Feature Workflow clarificação bounded
+
+A skill `$my-feature-workflow:spec` levanta clarificações materiais varrendo a taxonomia de ambiguidade (escopo funcional, modelo de dados, fluxo/UX, não-funcional, integração/dependências, edge cases/falhas, restrições/tradeoffs, contrato, persistência, rollout, terminologia, sinais de conclusão/DoD), priorizadas por (Impacto × Incerteza), no máximo 5 por rodada e com opção recomendada justificada. Em modo standalone, pergunta ao usuário em lote e espera; em modo orchestrated, preenche `Clarifications Needed` (com IDs `C#`), seta `Status: blocked` e devolve o controle, e o manager relé as perguntas ao usuário e re-invoca a spec com as respostas (`C#`). Dúvida trivial vira suposição explícita, não pergunta; nunca marque `ready` com clarificações abertas.
+
 # My Feature Workflow sem achismo
 
 Todas as skills do `my-feature-workflow` devem investigar antes de concluir, confirmar fatos com evidência concreta e registrar a fonte da evidência. Afirmações não verificadas devem virar `pending`, blocker ou pergunta ao usuário; nunca devem ser tratadas como fato.
@@ -44,7 +52,7 @@ Quando uma skill do `my-feature-workflow` chamar outra skill ou delegar execuç�
 
 # My Feature Workflow guardian de spec e plan
 
-As etapas `$my-feature-workflow:spec` e `$my-feature-workflow:plan` só podem concluir depois de um subagent guardian independente aprovar o artefato. O guardian não edita arquivos; se rejeitar, deve devolver perguntas, críticas e mudanças obrigatórias, e a skill deve corrigir ou bloquear antes de tentar nova validação.
+As etapas `$my-feature-workflow:spec` e `$my-feature-workflow:plan` só podem concluir depois de um subagent guardian independente aprovar o artefato. O guardian não edita arquivos; valida contra uma rubrica testável (na spec: requisitos em EARS, aceites em Dado/Quando/Então, todo fato ancorado em `D#` com evidência, intenção justificada, taxonomia coberta, contrato/persistência/validação/fora-de-escopo fechados) e qualquer item `fail` força rejeição. Se rejeitar, deve devolver perguntas, críticas e mudanças obrigatórias, e a skill deve corrigir ou bloquear antes de tentar nova validação.
 
 # My Feature Workflow definição de pronto e testes
 

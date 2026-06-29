@@ -1,0 +1,11 @@
+{
+  "name": "my-codex-plugins",
+  "version": "0.1.0",
+  "description": "Local Codex workflow skills exposed as a Pi package.",
+  "private": true,
+  "pi": {
+    "skills": [
+      "./plugins/my-feature-workflow/skills"
+    ]
+  }
+}

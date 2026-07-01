@@ -12,7 +12,7 @@ Execução de feature no `my-feature-workflow` deve usar `$my-feature-workflow:e
 
 # My Feature Workflow skills não implementam produto
 
-As skills `$my-feature-workflow:manifest`, `$my-feature-workflow:spec` e `$my-feature-workflow:plan` só podem criar ou refinar documentos de workflow dentro da pasta da feature. Mesmo quando o usuário disser "corrija", "implemente" ou "execute", essas skills não devem editar código de produto, testes, configs, migrations ou arquivos fora da feature; devem preparar/refinar spec/plan/manifest e encaminhar execução para `$my-feature-workflow:execute`.
+As skills `$my-feature-workflow:manifest`, `$my-feature-workflow:spec`, `$my-feature-workflow:ux`, `$my-feature-workflow:arch` e `$my-feature-workflow:plan` só podem criar ou refinar documentos de workflow dentro da pasta da feature. Mesmo quando o usuário disser "corrija", "implemente" ou "execute", essas skills não devem editar código de produto, testes, configs, migrations ou arquivos fora da feature; devem preparar/refinar spec/plan/manifest e encaminhar execução para `$my-feature-workflow:execute`.
 
 # My Feature Workflow spec classifica intenção
 
@@ -50,9 +50,33 @@ A skill `$my-feature-workflow:plan` deve produzir um `Impact Map` obrigatório a
 
 Quando uma skill do `my-feature-workflow` chamar outra skill ou delegar execução/validação, deve usar subagent isolado com `fork_context: false` e contexto mínimo explícito. O manager não deve compartilhar o histórico completo da sessão; deve passar apenas pedido, paths, documentos da feature, DoD e evidências necessárias.
 
-# My Feature Workflow guardian de spec e plan
+# My Feature Workflow entry point e pipeline
 
-As etapas `$my-feature-workflow:spec` e `$my-feature-workflow:plan` só podem concluir depois de um subagent guardian independente aprovar o artefato. O guardian não edita arquivos; valida contra uma rubrica testável (na spec: requisitos em EARS, aceites em Dado/Quando/Então, todo fato ancorado em `D#` com evidência, intenção justificada, taxonomia coberta, contrato/persistência/validação/fora-de-escopo fechados) e qualquer item `fail` força rejeição. Se rejeitar, deve devolver perguntas, críticas e mudanças obrigatórias, e a skill deve corrigir ou bloquear antes de tentar nova validação.
+O entry point do plugin é `$my-feature-workflow:loop` (controlador de resultado). Autoria: `$my-feature-workflow:manifest` orquestra `spec` → (`ux` ∥ `arch`, condicional) → `plan`. Execução: `$my-feature-workflow:execute`. O gate de solução usa `Validation surfaces` da spec com precedência sobre `Intent Classification` (intent só reduz solução com `pontual/localizada` + `somente fluxo afetado` + subconjunto mínimo sem `Shared Contract` pendente). `not-applicable` no manifesto satisfaz o gate; `missing` após solução é blocker.
+
+# My Feature Workflow Shared Contract
+
+Antes de spawn paralelo `ux`∥`arch`, a spec deve ter `Shared Contract` = `closed` ou `none`. Contrato compartilhado (payloads, erros, sequência) não pode ficar `pending` com `Status: ready`.
+
+# My Feature Workflow guardian de artefatos
+
+As etapas `spec`, `ux`, `arch` e `plan` só concluem com guardian independente `approved`. Guardians usam rubrica testável; qualquer `fail` força rejeição. O plan reconcilia `ux`↔`arch`; conflitos não resolvíveis escalam via `Escalation` ao manifest — o `plan` não edita `spec`/`ux`/`arch`. O `loop` usa outcome guardian para `converged`.
+
+# My Feature Workflow loop e anti-thrash
+
+O `loop` mantém `Iteration budget` (default 5) e `Iterations used`. Mesmo `gap`+`causa` 2× no Convergence Ledger → `blocked`. Três iterações sem evidência nova → `ceiling`. Checkpoint obrigatório em `loop.md` antes de delegar.
+
+# My Feature Workflow memória e checkpoint
+
+Fonte da verdade é arquivo, não contexto. Write-before-forget: cada manager grava `Updated:`, resume point e status antes de spawn ou de ceder turno. Compactar = ponteiro (últimos 10 do ledger); resumo nunca faz upgrade de status. Memória em 3 escalas: projeto (`AGENTS.md`, skills, `docs/adr`), feature (`.features/`), loop (`loop.md`).
+
+# My Feature Workflow skill extraction
+
+Extração de skill project-local (≥2–3 repetições) roda somente no worktree principal, após merge, uma por vez. Write set: `{project}/skills/{skill-name}/`. Nunca em paralelo com worktrees de sub-feature.
+
+# My Feature Workflow guardian de spec e plan (legado)
+
+As etapas `$my-feature-workflow:spec` e `$my-feature-workflow:plan` só podem concluir depois de um subagent guardian independente aprovar o artefato. O guardian não edita arquivos; valida contra uma rubrica testável (na spec: requisitos em EARS, aceites em Dado/Quando/Então, todo fato ancorado em `D#` com evidência, intenção justificada, taxonomia coberta, contrato/persistência/validação/fora-de-escopo fechados, `Shared Contract` fechado) e qualquer item `fail` força rejeição. Se rejeitar, deve devolver perguntas, críticas e mudanças obrigatórias, e a skill deve corrigir ou bloquear antes de tentar nova validação.
 
 # My Feature Workflow definição de pronto e testes
 

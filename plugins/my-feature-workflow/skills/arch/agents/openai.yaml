@@ -1,0 +1,4 @@
+interface:
+  display_name: "Feature Architecture"
+  short_description: "Fecha a arquitetura da feature (condicional a backend)"
+  default_prompt: "Use $my-feature-workflow:arch para desenhar ou revisar a arquitetura da feature."

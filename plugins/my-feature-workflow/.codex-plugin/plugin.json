@@ -1,18 +1,18 @@
 {
   "name": "my-feature-workflow",
-  "version": "0.1.0+codex.20260629181838",
-  "description": "Feature workflow plugin with spec, plan, and manifest skills.",
+  "version": "0.1.0+codex.20260701145902",
+  "description": "Feature workflow plugin: loop, manifest, spec, ux, arch, plan e execute para features long-running.",
   "author": {
     "name": "Local developer"
   },
   "skills": "./skills/",
   "interface": {
     "displayName": "My Feature Workflow",
-    "shortDescription": "Cria spec, plan e manifesto de features.",
-    "longDescription": "My Feature Workflow cria specs de produto, planos t\u00e9cnicos execut\u00e1veis e manifestos de coordena\u00e7\u00e3o para features long-running.",
+    "shortDescription": "Garante objetivos de feature via loop, spec, ux, arch, plan e execute.",
+    "longDescription": "My Feature Workflow garante objetivos ponta a ponta: um controlador loop orquestra manifest (spec, ux, arch, plan) e execute, com guardians, evid\u00eancia pr\u00e1tica e mem\u00f3ria em arquivo.",
     "developerName": "Local developer",
     "category": "Productivity",
     "capabilities": [],
-    "defaultPrompt": "Use $my-feature-workflow:manifest para criar o workflow completo da feature."
+    "defaultPrompt": "Use $my-feature-workflow:loop para atingir o objetivo da feature ponta a ponta."
   }
 }

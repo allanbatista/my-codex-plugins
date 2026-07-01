@@ -1,0 +1,4 @@
+interface:
+  display_name: "Feature Loop"
+  short_description: "Controlador de resultado: garante o objetivo via manifest e execute"
+  default_prompt: "Use $my-feature-workflow:loop para atingir o objetivo da feature ponta a ponta."

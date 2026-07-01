@@ -1,0 +1,4 @@
+interface:
+  display_name: "Feature UX"
+  short_description: "Fecha a usabilidade da feature (condicional a frontend)"
+  default_prompt: "Use $my-feature-workflow:ux para desenhar ou revisar a usabilidade da feature."

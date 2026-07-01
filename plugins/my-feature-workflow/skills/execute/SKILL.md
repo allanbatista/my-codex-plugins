@@ -21,10 +21,10 @@ Todos os subagents desta skill devem usar `fork_context: false` e receber apenas
 
 1. Leia o `AGENTS.md` do projeto.
 2. Se o input for um diretório de feature ou arquivo (`manifest.md`, `spec.md` ou `plan.md`), use-o como fonte: leia os arquivos existentes da feature antes de decidir status.
-3. Revise `manifest.md`, `spec.md` e `plan.md`: status, blockers, perguntas pendentes, DoD, arquivos alvo, paralelismo, harness e evidência faltante.
+3. Revise `manifest.md`, `spec.md`, `plan.md` e slices aplicáveis de `ux.md`/`arch.md` (ou confirme `not-applicable` no manifesto): status, blockers, perguntas pendentes, DoD, arquivos alvo, paralelismo, harness e evidência faltante.
 4. Não execute se `spec.md` não estiver `ready`, se `plan.md` não tiver task executável, ou se houver decisão pendente que mude escopo/contrato/persistência/harness.
 5. Atualize `manifest.md` e `plan.md` antes de delegar: task/fase `running`, owner/subagent, resume point e evidência exigida.
-6. Delegue implementação a subagent `worker` com `model: gpt-5.4-mini`, `reasoning_effort: high` e `fork_context: false`, escopo fechado: task, arquivos/responsabilidade, DoD, evidência prática exigida, testes automáticos focados permitidos e regra para não reverter mudanças paralelas.
+6. Delegue implementação a subagent `worker` com `model: gpt-5.4-mini`, `reasoning_effort: high` e `fork_context: false`, escopo fechado: task, arquivos/responsabilidade, DoD, evidência prática exigida, o slice relevante de `arch.md`/`ux.md`, testes automáticos focados permitidos e regra para não reverter mudanças paralelas.
 7. Para cada batch paralelo declarado em `plan.md`, faça spawn de todos os workers independentes antes de aguardar resultados.
 8. Aguarde o batch somente quando os resultados forem necessários para validar, sincronizar ou liberar o próximo batch.
 9. Depois de cada worker, delegue validação a outro subagent. O validador é guardião da entrega: valida evidência prática e não executa suítes de testes automáticos.
@@ -46,7 +46,7 @@ Implementation worker:
 
 ```text
 Você é o worker responsável por executar somente esta task/fase.
-Leia AGENTS.md, spec.md e plan.md.
+Leia AGENTS.md, spec.md, plan.md e o slice relevante de arch.md/ux.md.
 Escopo: {task/fase}
 Parallel batch: {batch-id | sequential}
 Arquivos/responsabilidade: {write set}
@@ -54,7 +54,9 @@ DoD: {DoD}
 Evidência prática exigida: {required evidence}
 Testes automáticos permitidos: rode apenas testes focados no que esta task altera, salvo exigência explícita do plano.
 Não reverta mudanças de outros agentes; adapte-se a edições paralelas.
-Implemente o menor diff seguro e reporte arquivos alterados, comandos executados e evidência produzida.
+Implemente o menor diff seguro.
+Retorne um delta estruturado (memória compartilhada): files_changed, commands_run (com resultado), evidence_produced (ref observável) e follow_ups/blockers.
+Se notar uma receita que já se repetiu (≥2-3 vezes), sinalize como candidato a skill de projeto no follow_ups.
 ```
 
 Validation worker:
@@ -84,9 +86,29 @@ Responda com aprovado/reprovado, achados concretos, evidência conferida e corre
 - Não marque `done` com blocker, pergunta pendente, evidência prática ausente, evidência `pending`, teste falho ou validação independente ausente.
 - Ao retomar uma feature, comece pelo resume point do manifesto/plano e revalide o estado antes de delegar.
 
+## Skill Extraction
+
+Tarefa repetitiva vira skill do projeto, não boilerplate reexecutado a cada task.
+
+- Gatilho: a mesma receita (sequência de passos/comandos/validação) aparece ≥ 2–3 vezes, dentro da feature ou entre features (workers sinalizam candidatos no `follow_ups`). Registre no loop ledger/`plan.md`.
+- Ação: faça spawn de um worker (convenções de `create-skill` / `skill-creator` do ambiente) que implementa a skill project-local em `{project}/skills/{skill-name}/`, seguido de validador. As próximas tasks chamam a skill em vez de re-derivar.
+- Roda **somente** no worktree principal, **após** merge, **uma extração por vez** — nunca em paralelo com worktrees de sub-feature nem com outra extração. Write set exclusivo: `{project}/skills/{skill-name}/`.
+- Guardrail (YAGNI de skill): one-off não vira skill. Só extraia com repetição real e procedimento estável.
+
+## Checkpoint (obrigatório)
+
+Antes de **cada** spawn de worker/validador ou de ceder o turno, grave em `plan.md`/`manifest.md`: task/fase `running` ou resultado, resume point e blockers. Não spawn worker com resume point desatualizado.
+
+## State & Memory
+
+- Fonte da verdade é o arquivo, não o contexto. Escreva o delta em `plan.md`/`manifest.md` (status, evidência, resume point) antes de liberar o próximo batch (write-before-forget).
+- O contexto do manager guarda só: feature dir, batch/task atual, blockers abertos, próxima ação. Transcripts de worker/validador viram delta {files, commands, evidence} no arquivo e saem do contexto.
+- Antes de ceder o turno ou compactar: garanta resume point e evidência reais; colapse ledgers longos para últimos 10 + rollup. Compactar = projetar em ponteiro, nunca inventar; resumo jamais faz upgrade de status; em divergência o arquivo vence.
+- Learnings flush: ao fechar a feature, promova o durável (convenções, decisões de arquitetura, procedimentos virados skill) para o projeto (`AGENTS.md`, skills project-local, `docs/adr`); o efêmero morre com `.features/{...}/`.
+
 ## Context Isolation
 
-- Passar a cada subagent somente a task/fase, paths necessários, write set, DoD, evidência exigida e documentos da feature.
+- Passar a cada subagent somente a task/fase, paths necessários, write set, DoD, evidência exigida, slice de `arch.md`/`ux.md` e documentos da feature.
 - Não passar conversa inteira, raciocínio prévio ou contexto não referenciado nos documentos.
 - Se um subagent precisar de contexto extra, registrar qual artefato faltou e enviar só esse artefato.
 

@@ -110,6 +110,16 @@ Updated: {YYYY-MM-DD HH:MM}
 - Validation surfaces: {frontend/backend/job/infra/browser/API/consumer}
 - Ambiguities: {none | pending decision}
 
+## Shared Contract
+
+> Contrato mínimo compartilhado entre `ux` e `arch` antes do spawn paralelo. Use `none` quando só uma superfície roda ou fix pontual sem contrato novo.
+
+- Status: closed | none | pending
+- Payloads/campos: {campos, tipos, nullability, ou none}
+- Estados e erros: {códigos HTTP/erros de domínio, mensagens expostas ao usuário, ou none}
+- Sequência mínima: {quem chama quem, ordem, ou none}
+- Basis: {D# ou decisão}
+
 ## Acceptance Criteria
 
 - {Dado <contexto>, Quando <ação>, Então <resultado observável>}
@@ -131,6 +141,7 @@ Updated: {YYYY-MM-DD HH:MM}
 - [ ] Cada critério de aceite está em Dado/Quando/Então com superfície de validação.
 - [ ] `Clarifications Needed` = none, ou `Status: blocked`.
 - [ ] O `plan.md` pode ser escrito sem decisão de produto pendente.
+- [ ] `Shared Contract` = `closed` ou `none` antes de spawn paralelo `ux`∥`arch`.
 
 ## Definition of Done
 
@@ -160,6 +171,7 @@ Rubric:
 - [pass/fail] `Intent Classification` é justificada por achados, não por achismo.
 - [pass/fail] Taxonomia coberta: não há pergunta material não feita; `Clarifications Needed` consistente com o estado (none ⇒ nada de alto impacto em aberto).
 - [pass/fail] Contrato, persistência, validação e fora de escopo fechados ou `none` justificado.
+- [pass/fail] `Shared Contract` = `closed` ou `none` quando `ux` e `arch` rodarão em paralelo; campos/erros/sequência não podem ficar `pending`.
 Questions: none | {perguntas que bloqueiam ready}
 Critiques: none | {críticas que bloqueiam ready}
 Required changes: none | {ajustes obrigatórios}
@@ -203,6 +215,19 @@ Retomada (orchestrated), ao ser re-invocada com respostas referenciadas por `C#`
 2. Mova cada item resolvido de `Clarifications Needed` para `Questions and Decisions` com resposta e origem; propague o impacto para Scope, Requirements, Contract/Persistence e Acceptance.
 3. Re-rode discovery apenas nas áreas afetadas pelas respostas.
 4. Se surgir nova clarificação de alto impacto, reabra `Clarifications Needed` (respeitando o cap de 5) e devolva; senão siga para o guardian e `ready`.
+
+## Checkpoint (obrigatório)
+
+Antes de **cada** guardian ou de ceder o turno, grave no `spec.md`: `Updated:`, `Status`, resume point implícito (próxima clarificação ou guardian) e blockers. Não dispare guardian com `spec.md` desatualizado.
+
+## State & Memory
+
+- Fonte da verdade é o arquivo, não o contexto. Escreva o delta no `spec.md` (Discovery Ledger, decisões, status) antes de seguir (write-before-forget).
+- O contexto guarda só: feature dir, requisito/clarificação atual, blockers abertos, próxima ação. O resto é ponteiro (path) e se re-lê sob demanda.
+- Compactar = projetar em ponteiro, nunca inventar. Resumo jamais faz upgrade de status (pending→confirmed/ready). Em divergência, o arquivo vence e re-lê.
+- As `Validation surfaces` desta spec são o sinal de gate para `ux` (frontend) e `arch` (backend/API/job/consumer/infra) na etapa de solução; mantenha-as explícitas. Mapeamento: `frontend`→`ux`; `backend`/`API`/`job`/`consumer`/`infra`→`arch`; `browser` sem mudança de UI→harness no `plan`/`execute`; `browser` com UI→também `ux`.
+- `Shared Contract` deve estar fechado antes do manifest spawnar `ux`∥`arch`; conflitos não resolvidos aqui viram `pending` e impedem `ready`.
+- O que sobrevive à feature (convenção, terminologia de domínio) vai pro projeto (`AGENTS.md`); o efêmero fica em `.features/{...}/`.
 
 ## Context Isolation
 

@@ -34,9 +34,9 @@ Todas as skills do `my-feature-workflow` devem investigar antes de concluir, con
 
 Ao finalizar `$my-feature-workflow:spec`, `$my-feature-workflow:plan` ou `$my-feature-workflow:manifest`, o agente deve responder ao usuário com um resumo curto do que foi especificado/planejado, o que será feito, pendências e evidências usadas. Ao finalizar `$my-feature-workflow:execute`, deve responder com summary do que foi executado, falhou, ficou pendente, como validar e próximo passo.
 
-# My Feature Workflow modelo dos subagents
+# My Feature Workflow roteamento de modelos
 
-A skill `$my-feature-workflow:execute` deve criar todos os subagents com `model: gpt-5.4-mini` e `reasoning_effort: high`, incluindo workers de implementação, validadores e correções.
+As etapas de autoria e planejamento (`loop`, `manifest`, `spec`, `ux`, `arch`, `plan`) e seus guardians devem usar `model: gpt-5.6-sol`, `reasoning_effort: max` e `fork_context: false`. A execução (`execute`), incluindo workers, validadores e correções, deve usar `model: gpt-5.6-luna`, `reasoning_effort: max` e `fork_context: false`. Complexidade maior deve ser tratada por decomposição ou blocker, não por troca de modelo.
 
 # My Feature Workflow paralelismo
 

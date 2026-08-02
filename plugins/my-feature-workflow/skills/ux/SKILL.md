@@ -11,7 +11,7 @@ Esta skill só pode editar documentos de workflow da feature. Não edite código
 
 Não use achismo: investigue antes de concluir, cite evidência concreta e registre como `pending` qualquer afirmação que não puder confirmar por arquivo, comando, log, teste, browser ou resposta do usuário.
 
-Quando esta skill for chamada por outra skill do `my-feature-workflow`, execute em subagent isolado com `model: gpt-5.5`, `reasoning_effort: xhigh` e `fork_context: false`, recebendo apenas pedido do usuário, project root, feature dir/arquivo alvo e documentos da feature necessários. Não dependa do contexto acumulado da sessão manager.
+Quando esta skill for chamada por outra skill do `my-feature-workflow`, execute em subagent isolado com `model: gpt-5.6-sol`, `reasoning_effort: max` e `fork_context: false`, recebendo apenas pedido do usuário, project root, feature dir/arquivo alvo e documentos da feature necessários. Não dependa do contexto acumulado da sessão manager.
 
 ## Applicability
 
@@ -106,7 +106,7 @@ Updated: {YYYY-MM-DD HH:MM}
 
 ## Artifact Guardian
 
-Após atualizar `ux.md`, crie um subagent guardian com `model: gpt-5.5`, `reasoning_effort: xhigh`, `fork_context: false` e contexto mínimo: pedido do usuário, project root, `AGENTS.md`, feature dir, `spec.md`, `ux.md` e evidências citadas.
+Após atualizar `ux.md`, crie um subagent guardian com `model: gpt-5.6-sol`, `reasoning_effort: max`, `fork_context: false` e contexto mínimo: pedido do usuário, project root, `AGENTS.md`, feature dir, `spec.md`, `ux.md` e evidências citadas.
 
 O guardian não edita arquivos. Ele valida por usabilidade, sem achismo.
 

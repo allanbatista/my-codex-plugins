@@ -11,7 +11,18 @@ Esta skill só pode editar documentos de workflow da feature. Não edite código
 
 Não use achismo: investigue antes de concluir, cite evidência concreta para fatos e registre como blocker qualquer premissa que não puder confirmar por arquivo, comando, log, teste, browser ou resposta do usuário.
 
-Quando esta skill for chamada por outra skill do `my-feature-workflow`, execute em subagent isolado com `model: gpt-5.5`, `reasoning_effort: xhigh` e `fork_context: false`, recebendo apenas pedido do usuário, project root, feature dir/arquivo alvo e documentos da feature necessários. Não dependa do contexto acumulado da sessão manager.
+Quando esta skill for chamada por outra skill do `my-feature-workflow`, execute em subagent isolado com `model: gpt-5.6-sol`, `reasoning_effort: max` e `fork_context: false`. Passe apenas pedido do usuário, project root, feature dir/arquivo alvo e documentos da feature necessários. Não dependa do contexto acumulado da sessão manager.
+
+## Roteamento de modelo e effort
+
+Use o modelo de planejamento fixo abaixo para a autoria do plano e seu guardian. O tamanho ou a complexidade do texto não altera esse par.
+
+| Nível | Sinais confirmados | Model | Reasoning effort |
+| --- | --- | --- | --- |
+| Qualquer task de planejamento | Spec, UX, arquitetura, plano e guardians | `gpt-5.6-sol` | `max` |
+
+- O manager deve registrar no `plan.md` o par `model`/`reasoning_effort` e as evidências que justificam o plano antes do spawn.
+- Se a investigação revelar complexidade maior, decomponha a task ou registre o blocker; não troque o modelo de planejamento.
 
 ## Workflow
 
@@ -40,6 +51,14 @@ Quando esta skill for chamada por outra skill do `my-feature-workflow`, execute 
 Status: pending | running | done | fail
 Spec: ./spec.md
 Updated: {YYYY-MM-DD HH:MM}
+
+## Model Routing
+
+- Complexity: {classificação da task}
+- Model: `gpt-5.6-sol`
+- Reasoning effort: `max`
+- Evidence: {fatos confirmados que justificam a escolha}
+- Escalation: {none ou decomposição/blocker, sem troca de modelo}
 
 ## Execution Rules
 
@@ -158,7 +177,9 @@ Required Changes:
 
 ## Artifact Guardian
 
-Após atualizar `plan.md`, crie um subagent guardian com `model: gpt-5.5`, `reasoning_effort: xhigh`, `fork_context: false` e contexto mínimo: pedido do usuário, project root, `AGENTS.md`, feature dir, `manifest.md` quando existir, `spec.md`, `ux.md` e `arch.md` quando existirem, `plan.md` e evidências citadas.
+Após atualizar `plan.md`, crie um subagent guardian independente usando exatamente o `model` e o `reasoning_effort` registrados em `Model Routing`, sempre com `fork_context: false`, e contexto mínimo: pedido do usuário, project root, `AGENTS.md`, feature dir, `manifest.md` quando existir, `spec.md`, `ux.md` e `arch.md` quando existirem, `plan.md` e evidências citadas.
+
+Se o guardian rejeitar por cobertura ou capacidade de análise, decomponha a task ou registre o blocker e repita com `gpt-5.6-sol`/`max`. Se rejeitar por ausência de evidência, decisão ou contrato, corrija ou registre o blocker antes de repetir.
 
 O guardian não edita arquivos. Ele valida aderência à spec e às soluções (`ux`/`arch`) aplicáveis, Impact Map, arquivos alvo, write sets, DAG, batches paralelos, pontos de sincronização, harness, DoD, blockers, ponto de retomada e evidência sem achismo.
 

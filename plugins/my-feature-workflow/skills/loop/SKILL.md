@@ -11,7 +11,7 @@ Esta é a camada mais externa do plugin. Ela orquestra `$my-feature-workflow:man
 
 Não use achismo: o objetivo só está atingido com evidência prática no caminho afetado. Registre como blocker qualquer premissa que não puder confirmar por arquivo, comando, log, teste, browser ou resposta do usuário.
 
-Esta skill atua como manager. Execute `manifest` e `execute` em subagents isolados com `fork_context: false`, passando apenas objetivo/sub-feature, project root, feature dir e documentos necessários. Não dependa do contexto acumulado da sessão.
+Esta skill atua como manager. Execute `manifest` em subagent isolado com `model: gpt-5.6-sol`, `reasoning_effort: max` e `fork_context: false`, e `execute` em subagent isolado com `model: gpt-5.6-luna`, `reasoning_effort: max` e `fork_context: false`. Passe apenas objetivo/sub-feature, project root, feature dir e documentos necessários. Não dependa do contexto acumulado da sessão.
 
 ## Workflow
 
@@ -116,7 +116,7 @@ Status: pending | approved | rejected
 
 ## Outcome Guardian
 
-Ao fechar (ou a cada tentativa de `converged`), crie um subagent guardian com `model: gpt-5.5`, `reasoning_effort: xhigh`, `fork_context: false` e contexto mínimo: objetivo, `AGENTS.md`, `loop.md`, manifests/plans das sub-features e evidência produzida.
+Ao fechar (ou a cada tentativa de `converged`), crie um subagent guardian com `model: gpt-5.6-sol`, `reasoning_effort: max`, `fork_context: false` e contexto mínimo: objetivo, `AGENTS.md`, `loop.md`, manifests/plans das sub-features e evidência produzida.
 
 O guardian não edita arquivos e não valida task a task (isso é do `execute`). Ele valida o **objetivo end-to-end**: o resultado combinado das sub-features entrega o objetivo, a integração cross-feature funciona e há evidência prática — sem achismo.
 

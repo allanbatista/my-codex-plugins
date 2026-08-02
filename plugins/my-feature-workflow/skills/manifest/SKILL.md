@@ -11,7 +11,7 @@ Esta skill só pode editar documentos de workflow da feature. Não edite código
 
 Não use achismo: investigue antes de concluir, cite evidência concreta para fatos e registre como blocker/pending qualquer premissa que não puder confirmar por arquivo, comando, log, teste, browser ou resposta do usuário.
 
-Esta skill atua como manager. Execute `$my-feature-workflow:spec` e `$my-feature-workflow:plan` em subagents isolados com `model: gpt-5.5`, `reasoning_effort: xhigh` e `fork_context: false`, passando apenas pedido do usuário, project root, feature dir/arquivo alvo e documentos necessários.
+Esta skill atua como manager. Execute `$my-feature-workflow:spec` em subagent isolado com `model: gpt-5.6-sol`, `reasoning_effort: max` e `fork_context: false`. Para `$my-feature-workflow:plan`, use `model: gpt-5.6-sol`, `reasoning_effort: max` e `fork_context: false`. Em ambos, passe apenas pedido do usuário, project root, feature dir/arquivo alvo e documentos necessários.
 
 ## Workflow
 
@@ -134,7 +134,7 @@ Antes de **cada** `spawn_agent` ou de ceder o turno, grave no `manifest.md`: `Up
 ## Context Isolation
 
 - O manager não deve executar spec/ux/arch/plan inline quando puder delegar.
-- Usar `spawn_agent` com `model: gpt-5.5`, `reasoning_effort: xhigh` e `fork_context: false` para spec, ux, arch, plan e guardians.
+- Usar `spawn_agent` com `model: gpt-5.6-sol`, `reasoning_effort: max` e `fork_context: false` para spec, ux, arch, plan e seus guardians.
 - Rodar `ux` e `arch` aplicáveis em paralelo (spawn primeiro, wait depois); passar a cada um só a spec como contrato âncora e os docs necessários.
 - Passar contexto mínimo: pedido, paths, `AGENTS.md`, feature dir e docs relevantes.
 - Se subagents não estiverem disponíveis, registrar blocker/pending e declarar na resposta final.

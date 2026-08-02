@@ -13,7 +13,7 @@ Não use achismo: investigue antes de delegar ou concluir, exija evidência conc
 
 Pronto não significa "o código parece certo". Pronto significa validação prática com evidência de funcionamento no caminho afetado.
 
-Todos os subagents criados por esta skill devem usar `model: gpt-5.4-mini` e `reasoning_effort: high`.
+Todos os subagents criados por esta skill devem usar `model: gpt-5.6-luna` e `reasoning_effort: max`.
 
 Todos os subagents desta skill devem usar `fork_context: false` e receber apenas contexto mínimo da task/fase, paths, spec/plan/manifest e evidência necessária.
 
@@ -24,7 +24,7 @@ Todos os subagents desta skill devem usar `fork_context: false` e receber apenas
 3. Revise `manifest.md`, `spec.md`, `plan.md` e slices aplicáveis de `ux.md`/`arch.md` (ou confirme `not-applicable` no manifesto): status, blockers, perguntas pendentes, DoD, arquivos alvo, paralelismo, harness e evidência faltante.
 4. Não execute se `spec.md` não estiver `ready`, se `plan.md` não tiver task executável, ou se houver decisão pendente que mude escopo/contrato/persistência/harness.
 5. Atualize `manifest.md` e `plan.md` antes de delegar: task/fase `running`, owner/subagent, resume point e evidência exigida.
-6. Delegue implementação a subagent `worker` com `model: gpt-5.4-mini`, `reasoning_effort: high` e `fork_context: false`, escopo fechado: task, arquivos/responsabilidade, DoD, evidência prática exigida, o slice relevante de `arch.md`/`ux.md`, testes automáticos focados permitidos e regra para não reverter mudanças paralelas.
+6. Delegue implementação a subagent `worker` com `model: gpt-5.6-luna`, `reasoning_effort: max` e `fork_context: false`, escopo fechado: task, arquivos/responsabilidade, DoD, evidência prática exigida, o slice relevante de `arch.md`/`ux.md`, testes automáticos focados permitidos e regra para não reverter mudanças paralelas.
 7. Para cada batch paralelo declarado em `plan.md`, faça spawn de todos os workers independentes antes de aguardar resultados.
 8. Aguarde o batch somente quando os resultados forem necessários para validar, sincronizar ou liberar o próximo batch.
 9. Depois de cada worker, delegue validação a outro subagent. O validador é guardião da entrega: valida evidência prática e não executa suítes de testes automáticos.
@@ -75,7 +75,7 @@ Responda com aprovado/reprovado, achados concretos, evidência conferida e corre
 ## Rules
 
 - Toda implementação passa por worker e todo aceite passa por validador separado.
-- Todo `spawn_agent` desta skill deve passar `model: gpt-5.4-mini` e `reasoning_effort: high`, inclusive workers de implementação, validadores e correções.
+- Todo `spawn_agent` desta skill deve passar `model: gpt-5.6-luna` e `reasoning_effort: max`, inclusive workers de implementação, validadores e correções.
 - Todo `spawn_agent` desta skill deve passar `fork_context: false`; nunca use histórico completo da sessão manager como contexto do subagent.
 - Execute batches paralelos como batches: spawn primeiro, wait depois; não serialize tasks independentes.
 - Workers podem rodar testes automáticos focados no escopo da task; suíte completa fica para gate final de fase ou exigência explícita.

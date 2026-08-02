@@ -1,6 +1,6 @@
 {
   "name": "my-feature-workflow",
-  "version": "0.1.0+codex.20260802115804",
+  "version": "0.1.0+codex.20260802122105",
   "description": "Feature workflow plugin: loop, manifest, spec, ux, arch, plan e execute para features long-running.",
   "author": {
     "name": "Local developer"

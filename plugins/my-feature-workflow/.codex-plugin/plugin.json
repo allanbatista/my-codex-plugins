@@ -1,15 +1,15 @@
 {
   "name": "my-feature-workflow",
-  "version": "0.1.0+codex.20260802122105",
-  "description": "Feature workflow plugin: loop, manifest, spec, ux, arch, plan e execute para features long-running.",
+  "version": "0.1.0+codex.20260903131250",
+  "description": "Feature workflow plugin: loop, manifest, spec, ux, arch, plan, validation, execute, incident, memoria, entrega, Discord, websearch e worktree para features long-running.",
   "author": {
     "name": "Local developer"
   },
   "skills": "./skills/",
   "interface": {
     "displayName": "My Feature Workflow",
-    "shortDescription": "Garante objetivos de feature via loop, spec, ux, arch, plan e execute.",
-    "longDescription": "My Feature Workflow garante objetivos ponta a ponta: um controlador loop orquestra manifest (spec, ux, arch, plan) e execute, com guardians, evid\u00eancia pr\u00e1tica e mem\u00f3ria em arquivo.",
+    "shortDescription": "Garante objetivos via autoria, validacao, execucao e entrega.",
+    "longDescription": "My Feature Workflow garante objetivos ponta a ponta: loop orquestra manifest (spec, ux, arch, plan e validation) e execute, com guardians, escopo confirmado, evidencia pratica, incidentes, memoria tecnica, worktrees e entrega ate deploy.",
     "developerName": "Local developer",
     "category": "Productivity",
     "capabilities": [],

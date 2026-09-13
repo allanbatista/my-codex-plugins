@@ -1,0 +1,15 @@
+{
+  "name": "rtk-hook",
+  "version": "0.1.0",
+  "description": "Pre-tool hook to prepend rtk to bash commands",
+  "author": {
+    "name": "Local developer"
+  },
+  "hooks": "./hooks.json",
+  "interface": {
+    "displayName": "RTK PreToolUse Hook",
+    "shortDescription": "Prepends RTK to bash commands automatically",
+    "developerName": "Local developer",
+    "category": "Productivity"
+  }
+}

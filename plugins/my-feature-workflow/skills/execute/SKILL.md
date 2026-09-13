@@ -1,123 +1,131 @@
 ---
 name: execute
-description: Coordena a execução de uma feature a partir de `manifest.md`, `spec.md` e `plan.md`, delegando implementação a subagents e validação a um subagent independente. Use como `$my-feature-workflow:execute` quando o usuário pedir execução, retomada, coordenação de tasks/fases, paralelismo operacional ou validação independente do workflow.
+description: Coordena a execução de uma feature a partir de `manifest.md`, `spec.md` e `plan.md`, delegando implementação a workers e validação a um subagent independente. Use como `$my-feature-workflow:execute` para executar, retomar, coordenar tasks/fases, operar em paralelo ou exigir validação independente.
 ---
 
 # Feature Execute
 
-Use esta skill para transformar a sessão atual em manager de execução. O manager coordena, registra progresso e delega; não implementa código nem valida a própria implementação.
+## Runtime & Delegation
 
-O manager pode editar documentos de workflow da feature. Código de produto, testes, configs e migrations só podem ser alterados por subagents workers.
+Follow `../../references/CODEX_ADAPTATION.md` (Codex runtime, delegation, isolation, state reconciliation, checkpoints).
 
-Não use achismo: investigue antes de delegar ou concluir, exija evidência concreta de workers/validadores e registre blocker qualquer premissa que não puder confirmar por arquivo, comando, log, teste, browser ou resposta do usuário.
+Esta sessão se torna o manager de execução: coordena, registra progresso e delega; nunca implementa código nem valida a própria implementação. O manager edita somente docs da feature; produto, testes, configs e migrations só podem ser editados por um **worker** lançado via `spawn_agent` (conforme `../../references/CODEX_ADAPTATION.md`).
 
-Pronto não significa "o código parece certo". Pronto significa validação prática com evidência de funcionamento no caminho afetado.
+### Write Boundary — fail-closed
 
-Todos os subagents criados por esta skill devem usar `model: gpt-5.6-luna` e `reasoning_effort: max`.
+Manager `write`/`edit` allowlist: selected `loop.md`, `manifest.md`, `plan.md`, `validation.md` only. Every other path is the worker's (trivial files, tests, configs, copies, renames, path fixes). `validation.md` is the shared single-file ledger (per-item status/evidence/progress) and never belongs in a parallel worker's write set. On wrong write or incomplete change: record the rejection, launch a correction worker; the manager never moves, copies, recreates, or fixes product files.
 
-Todos os subagents desta skill devem usar `fork_context: false` e receber apenas contexto mínimo da task/fase, paths, spec/plan/manifest e evidência necessária.
+No guessing: investigate before delegating or concluding; demand concrete evidence from workers/validators; record a blocker for any premise unconfirmable via file, command, log, test, browser, or user answer. "Done" = practical validation with working evidence on the affected path, not "the code looks right".
+
+Workers e validators recebem somente contexto mínimo (ver Context Isolation). Use `../../references/CODEX_ADAPTATION.md`: worker e `workflow-validator` devem ser lançados com `model: "gpt-5.6-luna"`, `reasoning_effort: "max"` e `fork_context: false`.
 
 ## Workflow
 
-1. Leia o `AGENTS.md` do projeto.
-2. Se o input for um diretório de feature ou arquivo (`manifest.md`, `spec.md` ou `plan.md`), use-o como fonte: leia os arquivos existentes da feature antes de decidir status.
-3. Revise `manifest.md`, `spec.md`, `plan.md` e slices aplicáveis de `ux.md`/`arch.md` (ou confirme `not-applicable` no manifesto): status, blockers, perguntas pendentes, DoD, arquivos alvo, paralelismo, harness e evidência faltante.
-4. Não execute se `spec.md` não estiver `ready`, se `plan.md` não tiver task executável, ou se houver decisão pendente que mude escopo/contrato/persistência/harness.
-5. Atualize `manifest.md` e `plan.md` antes de delegar: task/fase `running`, owner/subagent, resume point e evidência exigida.
-6. Delegue implementação a subagent `worker` com `model: gpt-5.6-luna`, `reasoning_effort: max` e `fork_context: false`, escopo fechado: task, arquivos/responsabilidade, DoD, evidência prática exigida, o slice relevante de `arch.md`/`ux.md`, testes automáticos focados permitidos e regra para não reverter mudanças paralelas.
-7. Para cada batch paralelo declarado em `plan.md`, faça spawn de todos os workers independentes antes de aguardar resultados.
-8. Aguarde o batch somente quando os resultados forem necessários para validar, sincronizar ou liberar o próximo batch.
-9. Depois de cada worker, delegue validação a outro subagent. O validador é guardião da entrega: valida evidência prática e não executa suítes de testes automáticos.
-10. Se a validação falhar, registre blocker/falha e delegue correção a worker. Não corrija diretamente.
-11. Ao fechar uma fase, delegue a worker o gate final previsto no plano: suíte ampla/final validation quando aplicável, correções mínimas e evidência produzida. Não rode suíte completa a cada task por hábito.
-12. Marque task/fase como `done` só quando o validador aprovar evidência prática. Marque a feature como `done` só quando todas as fases estiverem aprovadas e o manifesto apontar evidência suficiente.
-13. Ao final, responda ao usuário com um resumo do que foi executado, falhou, ficou pendente e como validar.
+1. Leia `AGENTS.md`; aplique o preflight de papéis de `../../references/CODEX_ADAPTATION.md`; confirme `worker` e `workflow-validator` com a allowlist read-only exata.
+2. Canonicalize project root, feature dir, write sets per `../../references/CODEX_ADAPTATION.md`. Input resolving to an existing feature dir/file → select and re-read state; never create another feature.
+3. Reconcile `manifest.md`, `spec.md`, `plan.md`, `validation.md`, relevant `ux.md`/`arch.md` slices. Execute only with manifest/spec/plan `ready`, mandatory guardians `approved`, gates `[x]`, zero material questions, runnable task. Root fix of an existing task: eligible only after full `Root Correction Reopen` transition; partial `done` is not runnable.
+4. Authorship divergence/gap → persist `blocked`, return to `manifest`; never fix leaf artifacts nor execute by assumption.
+5. Resuming a `running` task: verify owner, diff, persisted evidence before relaunch; do not duplicate applied work.
+6. Capture worktree baseline; update `manifest.md`/`plan.md`: task/phase `running`, owner, write set, resume point, required evidence.
+7. **Runtime canary (obrigatório)**: antes do primeiro dispatch real de um run/resume, lance `spawn_agent({ role: "worker", model: "gpt-5.6-luna", reasoning_effort: "max", fork_context: false, prompt: "Canary: sem escrever nada, reporte pwd; git rev-parse --show-toplevel; git branch --show-current; conectividade.", description: "canary cwd/modelo", max_turns: 3 })`. Confirme (1) cwd == project root/worktree esperado, (2) modelo/reasoning_effort == `gpt-5.6-luna`/`max`, (3) conectividade. Divergência → `blocked` com instrução de reiniciar o Codex no diretório correto e retomar do checkpoint; nunca rode E2E no cwd errado.
+8. Lance **worker** via `spawn_agent({ role: "worker", model: "gpt-5.6-luna", reasoning_effort: "max", fork_context: false, prompt, description, max_turns })`, com escopo fechado: task, write set, DoD, evidência prática, slices relevantes e testes focados permitidos. Todo dispatch declara `max_turns` explícito; tasks amplas viram fases com checkpoints. O child herda o cwd da sessão raiz — o manager deve estar no project root, nunca no feature dir.
+9. Batch paralelo = dois ou mais `spawn_agent` com execução em background e write sets disjuntos; faça todos os dispatches antes de aguardar, depois use `wait_agent({ agent_id })`.
+10. Após cada worker síncrono: compare diff real com baseline/write set e persista arquivos, comandos, resultados e evidências. `(no output)` ou envelope ausente **não é falha nem autorização de retry** — inspecione write set/evidência e prossiga ao validador se houver resultado. Nunca aguarde por nome; use o identificador real. Relato de child não promove status. Registre no `Validation Progress` o status e a evidência produzida por item.
+11. Lance **exatamente um `workflow-validator` por task/tentativa** via `spawn_agent({ role: "workflow-validator", model: "gpt-5.6-luna", reasoning_effort: "max", fork_context: false, ... })`, com artefatos/evidências reais. Aguarde e consuma seu retorno; não duplique nem relance apenas para mudar o formato. Ele inspeciona a evidência persistida em modo read-only, confere o `Validation Progress` item a item e só aprova com confirmação positiva explícita. `pending`, `blocked`, silêncio ou retorno ambíguo não promovem a task.
+12. From the validator's per-item verdicts, update the `validation.md` `Validation Progress`: `pass|fail|pending` status + produced evidence per item, and refresh the header `Updated:`. Then, on rejection or diff/write-set/path divergence → record cause, delegate the minimal fix to a new worker. Never fix directly (not one line, not a move/copy); same cause repeated without new evidence becomes a blocker.
+13. Phase close: delegate the plan's final gate to the worker; no full suites per task out of habit.
+14. Mark `done` only after validator `approved`. All phases and evidence approved → close state atomically before returning control: `Status:` of `plan.md` and `manifest.md` to `done`, `manifest.md > State > Plan: done`, resume points with no next task, all tasks/phases `done`; re-read both — any divergence keeps execution `running`.
+15. Loaded by `loop` → emit no `Final Response`; return control to the loop in the same turn. Standalone → respond per `Final Response`.
 
 ## Manager Boundaries
 
-- Pode editar `manifest.md` e `plan.md` para status, blockers, evidência, loop ledger e resume point.
-- Pode pedir clarificação ao usuário quando uma decisão bloquear execução segura.
-- Não pode implementar código, corrigir testes, alterar arquivos de produto ou declarar validação própria como suficiente.
-- Se não houver ferramenta de subagents disponível, registre blocker em `plan.md` e pare.
+- May edit `manifest.md`/`plan.md`/`validation.md` (status, blockers, evidence, loop ledger, resume point; validation records per-item status/evidence/progress in `validation.md`).
+- May ask the user for clarification when a decision blocks safe execution.
+- May not implement code, fix tests, alter product files, or deem its own validation sufficient.
+- Sem `spawn_agent`/`wait_agent` → siga `../../references/CODEX_ADAPTATION.md`, bloqueie e nunca simule worker/validator inline.
 
 ## Delegation Prompts
 
 Implementation worker:
 
 ```text
-Você é o worker responsável por executar somente esta task/fase.
-Leia AGENTS.md, spec.md, plan.md e o slice relevante de arch.md/ux.md.
-Escopo: {task/fase}
+You are the worker responsible for this task/phase only.
+Read AGENTS.md, spec.md, plan.md, and the relevant arch.md/ux.md slice.
+Scope: {task/fase}
 Parallel batch: {batch-id | sequential}
-Arquivos/responsabilidade: {write set}
+Files/responsibility: {write set}
 DoD: {DoD}
-Evidência prática exigida: {required evidence}
-Testes automáticos permitidos: rode apenas testes focados no que esta task altera, salvo exigência explícita do plano.
-Não reverta mudanças de outros agentes; adapte-se a edições paralelas.
-Implemente o menor diff seguro.
-Retorne um delta estruturado (memória compartilhada): files_changed, commands_run (com resultado), evidence_produced (ref observável) e follow_ups/blockers.
-Se notar uma receita que já se repetiu (≥2-3 vezes), sinalize como candidato a skill de projeto no follow_ups.
+Required practical evidence: {required evidence}
+Allowed automated tests: only tests focused on this task's changes, unless the plan explicitly requires more.
+Do not revert other agents' changes; adapt to parallel edits.
+Implement the smallest safe diff.
+Return `DELEGATION_RESULT` with a structured delta: files_changed, commands_run (exit code), evidence_produced, follow_ups/blockers.
+If a recipe repeats (>=2-3 times), flag it as a project-skill candidate in follow_ups.
 ```
 
 Validation worker:
 
 ```text
-Você é o validador independente desta task/fase.
-Leia AGENTS.md, spec.md, plan.md e o resultado do worker.
-Não implemente correções.
-Não execute testes automáticos; eles pertencem ao worker ou ao gate final de fase.
-Valide na prática quando possível via evidência executável/observável: browser, API, consumer, logs, smoke manual, comandos já rodados, outputs e artefatos.
-Reprove se houver apenas leitura de código, evidência genérica ou teste sem prova do comportamento afetado.
-Verifique alinhamento com requisitos, DoD, arquivos esperados, evidência prática produzida e regressões óbvias.
-Responda com aprovado/reprovado, achados concretos, evidência conferida e correção mínima necessária.
+You are the independent validator of this task/phase.
+Modelo esperado: `gpt-5.6-luna` com `reasoning_effort: max` para validação.
+Read AGENTS.md, spec.md, plan.md, validation.md (Validation Plan + Validation Progress), and the worker result.
+Do not implement fixes; do not run commands or tests (worker or phase gate owns them).
+Check the executable/observable evidence already produced: browser, API, consumer, logs, manual smoke, commands with outputs, artifacts.
+Confer the `validation.md` `Validation Progress` item by item: verify each item's recorded status and checked evidence, and approve each item only with explicit positive approval (`pass`); absence of rejection does not promote an item.
+Reject code-reading-only, generic evidence, or tests without proof of the affected behavior.
+Verify alignment with requirements, DoD, expected files, validation items, practical evidence, and obvious regressions.
+Return only `DELEGATION_RESULT` with approved/rejected, evidence checked, and minimal fix.
 ```
 
 ## Rules
 
-- Toda implementação passa por worker e todo aceite passa por validador separado.
-- Todo `spawn_agent` desta skill deve passar `model: gpt-5.6-luna` e `reasoning_effort: max`, inclusive workers de implementação, validadores e correções.
-- Todo `spawn_agent` desta skill deve passar `fork_context: false`; nunca use histórico completo da sessão manager como contexto do subagent.
-- Execute batches paralelos como batches: spawn primeiro, wait depois; não serialize tasks independentes.
-- Workers podem rodar testes automáticos focados no escopo da task; suíte completa fica para gate final de fase ou exigência explícita.
-- Validadores não executam testes automáticos. Eles conferem evidência prática e bloqueiam entrega fraca.
-- Não aceite relato genérico de worker/validador; exija arquivos alterados, comandos executados, resultado e evidência conferível de funcionamento.
-- O manager registra, coordena e decide próximo passo operacional; não julga sozinho que a implementação está correta.
-- Não use paralelismo quando tasks compartilham arquivos, estado, migração, contrato ou sequência de validação.
-- Não marque `done` com blocker, pergunta pendente, evidência prática ausente, evidência `pending`, teste falho ou validação independente ausente.
-- Ao retomar uma feature, comece pelo resume point do manifesto/plano e revalide o estado antes de delegar.
+- Every implementation via worker; every acceptance via separate validator.
+- Worker e validator seguem `../../references/CODEX_ADAPTATION.md` (`gpt-5.6-luna` + `max`).
+- Runtime canary before the first dispatch of a run/resume; every dispatch declares explicit `max_turns`; tasks too broad for one phase are split with checkpoints (see `../../references/CODEX_ADAPTATION.md`).
+- Ambos são children separados via `spawn_agent`, com contexto mínimo e `fork_context: false`; nunca repasse o histórico completo do manager.
+- Parallel batches: spawn first, wait after; never serialize independent tasks.
+- Workers may run focused automated tests; full suites only at phase gate or explicit requirement.
+- Validators never run automated tests; they check practical evidence and block weak delivery.
+- Reject generic reports; require changed files, executed commands, results, verifiable working evidence.
+- Manager records, coordinates, decides next step; never judges implementation correctness alone.
+- No parallelism for tasks sharing files, state, migration, contract, or validation sequence.
+- Never mark `done` with a blocker, open question, missing or `pending` evidence, failing test, or missing independent validation.
+- On resume: start at manifest/plan resume point; revalidate state before delegating.
 
 ## Skill Extraction
 
-Tarefa repetitiva vira skill do projeto, não boilerplate reexecutado a cada task.
+Repeatable tasks become project skills, not re-executed boilerplate.
 
-- Gatilho: a mesma receita (sequência de passos/comandos/validação) aparece ≥ 2–3 vezes, dentro da feature ou entre features (workers sinalizam candidatos no `follow_ups`). Registre no loop ledger/`plan.md`.
-- Ação: faça spawn de um worker (convenções de `create-skill` / `skill-creator` do ambiente) que implementa a skill project-local em `{project}/skills/{skill-name}/`, seguido de validador. As próximas tasks chamam a skill em vez de re-derivar.
-- Roda **somente** no worktree principal, **após** merge, **uma extração por vez** — nunca em paralelo com worktrees de sub-feature nem com outra extração. Write set exclusivo: `{project}/skills/{skill-name}/`.
-- Guardrail (YAGNI de skill): one-off não vira skill. Só extraia com repetição real e procedimento estável.
+- Trigger: same recipe (step/command/validation sequence) ≥ 2–3 times within or across features (workers flag candidates in `follow_ups`); record in loop ledger/`plan.md`.
+- Action: delegate to a `worker` the creation of `{project}/skills/{skill-name}/`, then `workflow-validator`; later tasks use the skill instead of re-deriving.
+- Runs **only** on the main worktree, **after** merge, **one extraction at a time** — never parallel with sub-feature worktrees or another extraction. Exclusive write set: `{project}/skills/{skill-name}/`.
+- Guardrail (skill YAGNI): one-offs never become skills; extract only with real repetition and a stable procedure.
 
-## Checkpoint (obrigatório)
+## Checkpoint (mandatory)
 
-Antes de **cada** spawn de worker/validador ou de ceder o turno, grave em `plan.md`/`manifest.md`: task/fase `running` ou resultado, resume point e blockers. Não spawn worker com resume point desatualizado.
+Before **every** worker/validator spawn or yielding the turn, record in `plan.md`/`manifest.md`: task/phase `running` or result, resume point, blockers. Never spawn with a stale resume point.
 
 ## State & Memory
 
-- Fonte da verdade é o arquivo, não o contexto. Escreva o delta em `plan.md`/`manifest.md` (status, evidência, resume point) antes de liberar o próximo batch (write-before-forget).
-- O contexto do manager guarda só: feature dir, batch/task atual, blockers abertos, próxima ação. Transcripts de worker/validador viram delta {files, commands, evidence} no arquivo e saem do contexto.
-- Antes de ceder o turno ou compactar: garanta resume point e evidência reais; colapse ledgers longos para últimos 10 + rollup. Compactar = projetar em ponteiro, nunca inventar; resumo jamais faz upgrade de status; em divergência o arquivo vence.
-- Learnings flush: ao fechar a feature, promova o durável (convenções, decisões de arquitetura, procedimentos virados skill) para o projeto (`AGENTS.md`, skills project-local, `docs/adr`); o efêmero morre com `.features/{...}/`.
+- The file is the source of truth, not context. Write the delta (status, evidence, resume point) into `plan.md`/`manifest.md` before releasing the next batch (write-before-forget).
+- Manager context holds only: feature dir, current batch/task, open blockers, next action. Worker/validator transcripts become file deltas {files, commands, evidence} and leave context.
+- Before yielding or compacting: ensure real resume point and evidence; collapse long ledgers to last 10 + rollup. Compacting projects into pointers, never invents; summaries never upgrade status; on divergence the file wins.
+- Learnings flush on feature close: promote durable items (conventions, architecture decisions, procedures turned skills) to the project (`AGENTS.md`, project-local skills, `docs/adr`); ephemeral items die with `.features/{...}/`.
 
 ## Context Isolation
 
-- Passar a cada subagent somente a task/fase, paths necessários, write set, DoD, evidência exigida, slice de `arch.md`/`ux.md` e documentos da feature.
-- Não passar conversa inteira, raciocínio prévio ou contexto não referenciado nos documentos.
-- Se um subagent precisar de contexto extra, registrar qual artefato faltou e enviar só esse artefato.
+- Pass to each delegation only: task/phase, paths, write set, DoD, required evidence, `arch.md`/`ux.md` slice, feature docs.
+- Never pass full conversations, prior reasoning, or context unreferenced in the docs.
+- Subagent needing extra context → record the missing artifact and send only that artifact.
 
 ## Final Response
 
-Ao concluir, responda com:
+On completion, respond with:
 
-- `Executado`: tasks/fases concluídas, batches paralelos executados, workers usados, arquivos alterados e evidência aprovada.
-- `Falhou`: tasks/fases reprovadas, causa, evidência e próxima correção.
-- `Pendente`: blockers, decisões abertas, validações faltantes ou `none`.
-- `Como validar`: comandos/checks que o usuário pode rodar e resultado esperado.
-- `Resumo final`: status da feature, resume point e próxima ação.
+- `Executed`: completed tasks/phases, parallel batches run, workers used, files changed, approved evidence.
+- `Failed`: rejected tasks/phases, cause, evidence, next fix.
+- `Pending`: blockers, open decisions, missing validations, or `none`.
+- `How to validate`: commands/checks the user can run and expected result.
+- `Final summary`: feature status, resume point, next action.
+
+When loaded by `loop`, skip this human response; continue the controller with persisted state.

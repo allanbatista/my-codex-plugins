@@ -1,0 +1,5 @@
+interface:
+  display_name: "Entity Memory"
+  short_description: "Mantém a memória técnica dos componentes"
+  default_prompt: "Use $my-feature-workflow:memory para atualizar a memória técnica do domínio."
+

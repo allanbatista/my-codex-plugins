@@ -1,0 +1,10 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "bash",
+        "command": "/home/allanbatista/.codex/hooks/rtk-pre-tool-use.py"
+      }
+    ]
+  }
+}

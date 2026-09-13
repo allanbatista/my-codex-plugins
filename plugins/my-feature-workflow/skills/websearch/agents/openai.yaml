@@ -1,0 +1,5 @@
+interface:
+  display_name: "Web Search"
+  short_description: "Busca informação atual com fontes e citações"
+  default_prompt: "Use $my-feature-workflow:websearch para pesquisar informação atual com fontes."
+

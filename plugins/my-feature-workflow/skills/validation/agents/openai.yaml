@@ -1,0 +1,4 @@
+interface:
+  display_name: "Feature Validation"
+  short_description: "Planeja e comprova validações da feature"
+  default_prompt: "Use $my-feature-workflow:validation para criar ou executar o plano de validação."

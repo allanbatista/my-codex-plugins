@@ -1,0 +1,5 @@
+interface:
+  display_name: "Ship PR to Deploy"
+  short_description: "Entrega mudanças com revisão, CI, merge e deploy"
+  default_prompt: "Use $my-feature-workflow:ship-pr-to-deploy para entregar a mudança até o deploy."
+

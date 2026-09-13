@@ -1,0 +1,5 @@
+interface:
+  display_name: "Discord Messages"
+  short_description: "Publica mensagens e anexos em threads do Discord"
+  default_prompt: "Use $my-feature-workflow:discord-webhook-messages para publicar ou gerenciar mensagens do Discord."
+

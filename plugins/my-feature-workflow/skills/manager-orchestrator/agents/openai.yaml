@@ -1,0 +1,5 @@
+interface:
+  display_name: "Manager Orchestrator"
+  short_description: "Coordena workers, checkpoints e validação independente"
+  default_prompt: "Use $my-feature-workflow:manager-orchestrator para coordenar uma execução com workers."
+

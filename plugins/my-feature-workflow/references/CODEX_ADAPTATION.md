@@ -1,0 +1,56 @@
+# Adaptação do workflow para Codex
+
+Este arquivo define o contrato do runtime de colaboração do plugin Codex.
+
+## Entrada e isolamento
+
+- A entrada do usuário é `$my-feature-workflow:<skill>`; texto produzido pelo agente não invoca outra skill.
+- `loop`, `manifest` e `execute` permanecem na sessão raiz como managers.
+- Skills folha, workers, validadores e guardians recebem somente o contexto mínimo da tarefa com `fork_turns: "none"`.
+- A fonte da verdade é o artefato persistido (`loop.md`, `manifest.md`, `spec.md`, `ux.md`, `arch.md`, `plan.md` ou `validation.md`), não o histórico da sessão.
+
+## Delegação Codex
+
+Use as ferramentas de colaboração do Codex:
+
+```text
+spawn_agent({
+  task_name: "worker-task|delegate-task|validation-task|guardian-task",
+  message: "papel, contexto mínimo, paths, write set, DoD e evidência exigida",
+  model: "gpt-5.6-sol|gpt-5.6-luna",
+  reasoning_effort: "max",
+  fork_turns: "none"
+})
+```
+
+- Para lotes independentes, faça todos os `spawn_agent` antes de aguardar qualquer resultado.
+- Aguarde atualizações com `wait_agent({ timeout_ms })`; identifique o child pelo remetente. Ausência de texto não é sucesso: reconstrua pelo artefato, diff e evidência.
+- Para uma correção ou continuação do mesmo child, use `followup_task` com o identificador retornado; para redirecionar um child em execução, use `send_message`.
+- Não duplique o mesmo par `papel + task` na tentativa atual.
+- O manager grava checkpoint antes de cada dispatch e relê o artefato depois dele.
+
+## Papéis e modelos
+
+| Papel | Permissões | Modelo | Esforço |
+|---|---|---|---|
+| `delegate` | autoria de documentos de workflow | `gpt-5.6-sol` | `max` |
+| `artifact-guardian` | read-only | `gpt-5.6-sol` | `max` |
+| `worker` | implementação e checks focados | `gpt-5.6-luna` | `max` |
+| `workflow-validator` | read-only, aceite independente | `gpt-5.6-luna` | `max` |
+
+O pedido explícito do usuário prevalece quando escolher outro modelo. Ainda assim, as skills deste plugin devem registrar o par efetivo e nunca promover resultado sem evidência observável.
+
+## Resultado e fail-closed
+
+Children retornam, quando solicitados, um `DELEGATION_RESULT` com `status`, `artifact`, `guardian`, `questions`, `resume`, `blockers` e `evidence`. O envelope é apenas transporte: o manager confirma o estado no arquivo.
+
+- `ready` exige gates preenchidos, nenhuma decisão material pendente e guardian aprovado.
+- `done` exige evidência prática e aceite independente positivo.
+- `blocked`, `fail`, silêncio, status desconhecido ou divergência entre índice e artefato nunca promovem o workflow.
+- Guardians e validadores não editam arquivos nem executam correções; somente workers alteram produto.
+
+## Limites do runtime
+
+- Sem as ferramentas de colaboração, registre `blocked` no artefato e peça retomada com o runtime habilitado; nunca simule independência inline.
+- Managers podem editar somente documentos de workflow autorizados pela skill. Produto, testes, configs e migrations pertencem ao write set do worker.
+- Worktrees paralelos devem usar isolamento real e write sets disjuntos; guardians e validadores permanecem no checkout de leitura.

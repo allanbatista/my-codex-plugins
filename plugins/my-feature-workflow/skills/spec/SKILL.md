@@ -9,7 +9,7 @@ description: Cria, revisa e mantém apenas o `spec.md` de uma feature em `.featu
 
 Read and follow `../../references/CODEX_ADAPTATION.md` for Codex runtime, delegation, isolation, state reconciliation, and checkpoints.
 
-Autoria e guardian usam `spawn_agent` com `model: "gpt-5.6-sol"`, `reasoning_effort: "max"` e `fork_turns: "none"`.
+Autoria e guardian usam `spawn_agent` com `model: "gpt-6-sol"`, `reasoning_effort: "max"` e `fork_turns: "none"`.
 
 Use this skill to close the product contract before any technical plan. It may only edit feature workflow docs — never product code, tests, configs, migrations, or files outside the feature folder.
 

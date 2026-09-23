@@ -30,7 +30,7 @@ Track `head_sha`, `reviewed_sha`, `green_sha`. Any new commit changes `head_sha`
 
 ### 2. Code review via subagent
 
-Dispare pelo menos um child independente via `spawn_agent` com `role: "reviewer"`, `model: "gpt-5.6-luna"`, `reasoning_effort: "max"` e `fork_context: false`. Faça preflight da ferramenta e das permissões read-only do papel; não dependa de arquivo de agent específico nem substitua a revisão independente por auto-revisão. Passe somente repo, PR, SHA e instruções locais — nunca a justificativa da implementação ou conclusões esperadas.
+Dispare pelo menos um child independente via `spawn_agent` com `role: "reviewer"`, `model: "gpt-6-luna"`, `reasoning_effort: "max"` e `fork_context: false`. Faça preflight da ferramenta e das permissões read-only do papel; não dependa de arquivo de agent específico nem substitua a revisão independente por auto-revisão. Passe somente repo, PR, SHA e instruções locais — nunca a justificativa da implementação ou conclusões esperadas.
 
 Reviewer prompt contract:
 

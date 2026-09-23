@@ -9,8 +9,8 @@
 
 ## Modelo e papéis
 
-- Autoria, planejamento e guardians usam `gpt-5.6-sol` com `reasoning_effort: max`.
-- Implementação, correção e validação prática usam `gpt-5.6-luna` com `reasoning_effort: max`.
+- Autoria, planejamento e guardians usam `gpt-6-sol` com `reasoning_effort: max`.
+- Implementação, correção e validação prática usam `gpt-6-luna` com `reasoning_effort: max`.
 - Worker pode escrever produto e executar checks focados; `workflow-validator` e `artifact-guardian` são read-only e só aprovam com evidência positiva explícita.
 
 ## Fonte da verdade e escopo

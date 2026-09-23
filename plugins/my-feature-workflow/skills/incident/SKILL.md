@@ -24,11 +24,11 @@ Sem as ferramentas `spawn_agent`/`wait_agent`/`send_message` ou sem um papel obr
 
 ## Modelo e reasoning_effort por papel
 
-Os papéis disponíveis no runtime não pinam modelos; esta skill exige explicitamente `gpt-5.6-sol`/`max` para autoria e guardians e `gpt-5.6-luna`/`max` para workers e validação.
+Os papéis disponíveis no runtime não pinam modelos; esta skill exige explicitamente `gpt-6-sol`/`max` para autoria e guardians e `gpt-6-luna`/`max` para workers e validação.
 
 - **Autoria** (`delegate`) e **guardians** (`artifact-guardian`): herdam o modelo ativo da sessão raiz.
-- **Worker**: `gpt-5.6-luna` + `reasoning_effort: max`.
-- **Workflow-validator**: `gpt-5.6-luna` + `reasoning_effort: max`.
+- **Worker**: `gpt-6-luna` + `reasoning_effort: max`.
+- **Workflow-validator**: `gpt-6-luna` + `reasoning_effort: max`.
 - O pedido explícito do usuário prevalece, mas a rotina deste plugin registra sempre o modelo e o esforço efetivos no checkpoint.
 
 ## Entrada e identificação do alvo (a)
@@ -39,7 +39,7 @@ Os papéis disponíveis no runtime não pinam modelos; esta skill exige explicit
 
 ## Descoberta/CloudWatch (b) — subagent investigador
 
-Após o alvo identificado, despache um subagent investigador via `spawn_agent({ role: "delegate", model: "gpt-5.6-sol", reasoning_effort: "max", fork_context: false, prompt: "...", description: "..." })`. O child herda o cwd da sessão raiz e persiste as evidências no arquivo do incidente.
+Após o alvo identificado, despache um subagent investigador via `spawn_agent({ role: "delegate", model: "gpt-6-sol", reasoning_effort: "max", fork_context: false, prompt: "...", description: "..." })`. O child herda o cwd da sessão raiz e persiste as evidências no arquivo do incidente.
 
 - **Janela configurável**: default últimas 24h; em pico, 1h antes do primeiro erro.
 - **Comandos aws cli concretos** (CloudWatch genérico; fallback documentado abaixo):
@@ -105,7 +105,7 @@ Após o deploy, despache um subagent para **re-consultar o CloudWatch** na janel
 - "**tudo corrigido**" exige evidência de monitoramento pós-deploy aprovada + itens do `validation.md` todos `pass` (ver gate (g)).
 - Reuso por leitura dos `SKILL.md` (sem invocações textuais entre skills) e sem duplicação das receitas de plan/validation/execute/ship.
 - Preflight real antes do primeiro dispatch de cada papel; contexto mínimo; child herda cwd da sessão raiz; sem a extensão → `bloqueado` com instrução de instalação.
-- Pedido de modelo específico do usuário deve ser respeitado quando disponível e registrado no checkpoint; a regra padrão permanece `gpt-5.6-sol`/`max` para autoria/guardians e `gpt-5.6-luna`/`max` para execução/validação.
+- Pedido de modelo específico do usuário deve ser respeitado quando disponível e registrado no checkpoint; a regra padrão permanece `gpt-6-sol`/`max` para autoria/guardians e `gpt-6-luna`/`max` para execução/validação.
 - Instruções do repo-alvo têm precedência sobre os defaults desta skill (CloudWatch/observability, janelas, rollback, deploy).
 - Min config work; menor sobrecarga (doc do incidente + evidência).
 

@@ -11,8 +11,8 @@ Atue na sessão raiz como manager técnico. O manager investiga, decompõe, regi
 
 Leia `../../references/CODEX_ADAPTATION.md`. Use `spawn_agent`, `wait_agent`, `followup_task` e `send_message` com `fork_turns: "none"` e contexto mínimo.
 
-- Autoria, planejamento e guardians: `gpt-5.6-sol` + `reasoning_effort: max`.
-- Implementação e validação: `gpt-5.6-luna` + `reasoning_effort: max`.
+- Autoria, planejamento e guardians: `gpt-6-sol` + `reasoning_effort: max`.
+- Implementação e validação: `gpt-6-luna` + `reasoning_effort: max`.
 - Se uma ferramenta de colaboração estiver indisponível, registre `blocked`; nunca simule child ou aprovação independente.
 
 ## Ciclo
@@ -20,10 +20,10 @@ Leia `../../references/CODEX_ADAPTATION.md`. Use `spawn_agent`, `wait_agent`, `f
 1. Leia `AGENTS.md`, o diff e os contratos relevantes. Confirme project root, branch, escopo, write sets e validação disponível.
 2. Se houver feature, use `manifest.md`, `spec.md`, `plan.md` e `validation.md` como fonte da verdade; ao receber arquivo existente, faça revisão antes de aceitar status.
 3. Registre em um artefato de workflow o objetivo verificável, tarefas, dependências, owners, checkpoints, evidência exigida e blockers.
-4. Para autoria/planejamento, use `task_name` e `message` declarando o papel delegate com `gpt-5.6-sol`/`max`; para implementação, declare worker na mensagem e use `gpt-5.6-luna`/`max`.
+4. Para autoria/planejamento, use `task_name` e `message` declarando o papel delegate com `gpt-6-sol`/`max`; para implementação, declare worker na mensagem e use `gpt-6-luna`/`max`.
 5. Para tarefas independentes, dispare o lote inteiro antes de usar `wait_agent`. Não compartilhe write sets, estado, migrations ou fixtures críticas.
 6. Releia artefatos, diff e evidências após cada child. Ausência de texto não é aprovação nem autorização de retry.
-7. Depois de cada worker, faça exatamente um dispatch de `workflow-validator` read-only com `gpt-5.6-luna` + `max`; valide evidência observável e só promova com aprovação positiva explícita.
+7. Depois de cada worker, faça exatamente um dispatch de `workflow-validator` read-only com `gpt-6-luna` + `max`; valide evidência observável e só promova com aprovação positiva explícita.
 8. Rejeição volta ao worker com a menor correção; mudança de contrato/requisito invalida aprovações downstream e volta à autoria.
 9. Atualize status, evidência, resume point e blockers antes de cada dispatch e antes de ceder o turno.
 

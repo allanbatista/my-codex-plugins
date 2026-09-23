@@ -17,7 +17,7 @@ Use as ferramentas de colaboração do Codex:
 spawn_agent({
   task_name: "worker-task|delegate-task|validation-task|guardian-task",
   message: "papel, contexto mínimo, paths, write set, DoD e evidência exigida",
-  model: "gpt-5.6-sol|gpt-5.6-luna",
+  model: "gpt-6-sol|gpt-6-luna",
   reasoning_effort: "max",
   fork_turns: "none"
 })
@@ -33,10 +33,10 @@ spawn_agent({
 
 | Papel | Permissões | Modelo | Esforço |
 |---|---|---|---|
-| `delegate` | autoria de documentos de workflow | `gpt-5.6-sol` | `max` |
-| `artifact-guardian` | read-only | `gpt-5.6-sol` | `max` |
-| `worker` | implementação e checks focados | `gpt-5.6-luna` | `max` |
-| `workflow-validator` | read-only, aceite independente | `gpt-5.6-luna` | `max` |
+| `delegate` | autoria de documentos de workflow | `gpt-6-sol` | `max` |
+| `artifact-guardian` | read-only | `gpt-6-sol` | `max` |
+| `worker` | implementação e checks focados | `gpt-6-luna` | `max` |
+| `workflow-validator` | read-only, aceite independente | `gpt-6-luna` | `max` |
 
 O pedido explícito do usuário prevalece quando escolher outro modelo. Ainda assim, as skills deste plugin devem registrar o par efetivo e nunca promover resultado sem evidência observável.
 

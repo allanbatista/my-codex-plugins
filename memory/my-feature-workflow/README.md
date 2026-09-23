@@ -24,7 +24,7 @@ flowchart LR
 
 ## Fluxo
 
-`loop`, `manifest`, `spec`, `ux`, `arch` e `plan` elaboram e validam os artefatos com `gpt-5.6-sol`/`max`; `execute` implementa e valida com `gpt-5.6-luna`/`max`.
+`loop`, `manifest`, `spec`, `ux`, `arch` e `plan` elaboram e validam os artefatos com `gpt-6-sol`/`max`; `execute` implementa e valida com `gpt-6-luna`/`max`.
 
 ## Fontes no codigo
 

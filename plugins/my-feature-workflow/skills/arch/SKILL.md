@@ -10,7 +10,7 @@ Closes the feature **architecture** before the technical plan, when backend is a
 ## Runtime & Delegation
 
 - Follow `../../references/CODEX_ADAPTATION.md` (Codex runtime, delegation, isolation, state reconciliation, checkpoints).
-- Autoria e guardian usam `spawn_agent` com `model: "gpt-5.6-sol"`, `reasoning_effort: "max"` e `fork_turns: "none"`.
+- Autoria e guardian usam `spawn_agent` com `model: "gpt-6-sol"`, `reasoning_effort: "max"` e `fork_turns: "none"`.
 - Edit only feature workflow docs; never product code, tests, configs, migrations or files outside the feature dir.
 - No guessing: investigate first, cite concrete evidence; any premise unconfirmed by file/command/log/test/browser/user answer goes to `pending`/blocker.
 - Invoked by another workflow skill → run as child `delegate`, contexto mínimo (fresh) (see `../../references/CODEX_ADAPTATION.md`), receiving only request, project root, feature dir and needed docs.

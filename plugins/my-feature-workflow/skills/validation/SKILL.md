@@ -12,7 +12,7 @@ Leia e siga `../../references/CODEX_ADAPTATION.md` para delegação, isolamento,
 ### Modos de Operação
 
 1. **Modo Orquestrado (Child de `manifest`):**
-   - Roda como child `delegate` com contexto mínimo via `spawn_agent({ role: "delegate", model: "gpt-5.6-sol", reasoning_effort: "max", fork_context: false, ... })`.
+   - Roda como child `delegate` com contexto mínimo via `spawn_agent({ role: "delegate", model: "gpt-6-sol", reasoning_effort: "max", fork_context: false, ... })`.
    - Escopo: formulação exclusiva do artefato de planejamento `validation.md` da feature (nunca edita código de produto nem roda validações inline).
    - Retorna apenas o envelope canônico `DELEGATION_RESULT` para o manager.
 
@@ -45,7 +45,7 @@ Antes do primeiro dispatch de subagent no modo standalone:
    ```text
   spawn_agent({
     role: "worker",
-    model: "gpt-5.6-luna",
+    model: "gpt-6-luna",
     reasoning_effort: "max",
     fork_context: false,
     prompt: "Canary: sem escrever nada, reporte pwd; git rev-parse --show-toplevel; git branch --show-current; conectividade. Retorne DELEGATION_RESULT com evidence.",
@@ -53,7 +53,7 @@ Antes do primeiro dispatch de subagent no modo standalone:
      max_turns: 3
    })
    ```
-   Confirme (1) cwd == project root / worktree esperado, (2) `model: "gpt-5.6-luna"` e `reasoning_effort: "max"`, (3) conectividade para API e E2E. Divergência → `blocked`.
+   Confirme (1) cwd == project root / worktree esperado, (2) `model: "gpt-6-luna"` e `reasoning_effort: "max"`, (3) conectividade para API e E2E. Divergência → `blocked`.
 
 ---
 
@@ -91,7 +91,7 @@ Monte ou atualize o `Validation Plan` em `validation.md` **antes** de qualquer e
  ```text
  spawn_agent({
    role: "artifact-guardian",
-   model: "gpt-5.6-sol",
+   model: "gpt-6-sol",
    reasoning_effort: "max",
    fork_context: false,
    prompt: "Audite o validation.md em {path} aplicando a rubrica de validação. Verifique se todos os itens V# possuem: o que será validado, o que precisa ser feito (método/comandos concretos) e o que precisa ser confirmado para passar (evidência esperada observável), cobrindo API e E2E/front. Retorne DELEGATION_RESULT.",
@@ -108,7 +108,7 @@ Para cada item `V#` (ou lote de itens independentes):
    ```text
    spawn_agent({
      role: "worker",
-     model: "gpt-5.6-luna",
+     model: "gpt-6-luna",
      reasoning_effort: "max",
      fork_context: false,
      prompt: "Você é o worker responsável por executar a validação prática do item {V#}.\nLeia validation.md e execute estritamente os passos do método:\n- O que fazer: {passos/comandos de API, E2E/front ou testes}\n- O que confirmar: {critérios de sucesso e saída esperada}\nColete a evidência observável completa (stdout/stderr cru, exit codes, responses de API, logs de execução, estados de UI/DOM).\nNão edite código de produto durante a execução do teste.\nRetorne DELEGATION_RESULT com a evidência detalhada e arquivos afetados.",
@@ -124,7 +124,7 @@ Para cada validação executada:
    ```text
    spawn_agent({
      role: "workflow-validator",
-     model: "gpt-5.6-luna",
+     model: "gpt-6-luna",
      reasoning_effort: "max",
      fork_context: false,
      prompt: "Você é o validador independente da validação do item {V#}.\nLeia AGENTS.md, spec.md, plan.md, validation.md e a evidência produzida pelo worker.\nVocê é estritamente read-only: não altere arquivos nem execute comandos.\nConfira item a item se a evidência prática comprova que todos os critérios de sucesso ('o que precisa ser confirmado') foram satisfeitos para API e E2E/front.\nExija saída observável real, exit codes, status HTTP e estados de UI comprovados.\nConceda aprovação positiva explícita ('pass') somente se comprovado; ausência de erro não é aprovação.\nRetorne DELEGATION_RESULT com approved/rejected, itens conferidos e causa mínima se rejeitado.",
@@ -143,7 +143,7 @@ Sempre que um item `V#` falhar ou for rejeitado pelo `workflow-validator`:
    ```text
    spawn_agent({
      role: "worker",
-     model: "gpt-5.6-luna",
+     model: "gpt-6-luna",
      reasoning_effort: "max",
      fork_context: false,
      prompt: "Você é o worker de correção da falha no item {V#}.\nMotivo da rejeição pelo validador: {diagnóstico/causa}\nWrite set permitido: {arquivos de código/teste afetados}\nImplemente o menor diff seguro para corrigir o problema e garanta que o código atenda aos critérios esperados.\nRetorne DELEGATION_RESULT com os arquivos alterados e a justificativa da correção.",

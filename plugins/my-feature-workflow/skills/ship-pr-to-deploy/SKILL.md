@@ -103,7 +103,22 @@ If the base requires update, update without discarding work and repeat review an
 
 ### 8. Publish release note
 
-After deploy completes or is proven not applicable, use `$my-feature-workflow:discord-webhook-messages` (script `skills/discord-webhook-messages/scripts/discord_message.py`) in channel `releases`. Lead with features, improvements and fixes in product language; technical details last; always include the published tag in `**Version:** \`<tag>\``. Deploy blocked → stay on `pull-requests`, publish no release.
+After deploy completes or is proven not applicable, publish a professional, standardized release note via `$my-feature-workflow:discord-webhook-messages` (script `skills/discord-webhook-messages/scripts/discord_message.py`) in channel `releases`. Deploy blocked → stay on `pull-requests`, publish no release.
+
+Release note standards:
+1. **Professional tone & product language**: clear, polished, user-benefit-oriented; plain language understandable without reading code; no internal git hashes, branch names or task jargon in the title or summary.
+2. **Mandatory structure**:
+   - **Editorial Title**: benefit-focused title passed to `--thread-name` and `--name` (e.g., `### 🚀 <Benefit-oriented title>`).
+   - **Summary**: concise explanation of what changed and why it matters to users.
+   - **Categorized Changes** (include only sections that have content):
+     - `### ✨ What's new`: new capabilities or user-facing features.
+     - `### 📈 Improvements`: enhancements, performance gains, UX polish.
+     - `### 🐛 Fixes`: resolved bugs, errors, and perceived user-facing impact.
+   - **Technical Details** (strictly in the final section):
+     - `**Version:** \`<tag>\`` (mandatory SemVer format `vMAJOR.MINOR.PATCH`).
+     - `**Merge:** <PR # or commit in main/master>`.
+     - `**Validation:** <post-deploy smoke or verification result>`.
+3. **Mentions**: pass `--mention-everyone` on confirmed release publish as required by Discord release channel rules.
 
 ## Terminal state
 

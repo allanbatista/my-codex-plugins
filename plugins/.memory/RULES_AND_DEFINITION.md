@@ -40,7 +40,7 @@
 ## Skills auxiliares
 
 - `incident` exige CloudWatch/observability, causa raiz confirmada, correção enxuta, validação, deploy versionado e monitoramento pós-deploy antes do gate “tudo corrigido”.
-- `ship-pr-to-deploy` acompanha `head_sha`, `reviewed_sha` e `green_sha`; não faz merge bypass; cria tag no SHA incorporado e só então publica release note.
+- `ship-pr-to-deploy` acompanha `head_sha`, `reviewed_sha` e `green_sha`; não faz merge bypass; cria tag no SHA incorporado e publica release note profissional e padronizada em `releases`.
 - `discord-webhook-messages` publica via bot em threads por sessão; não usa webhook, não expõe segredos e restringe menções.
 - `websearch` usa apenas `scripts/websearch.py`, cita o conteúdo retornado e trata erro da API como blocker.
 - `memory` mantém `memory/<dominio>/README.md` e um arquivo por componente com paths reais.

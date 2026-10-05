@@ -46,7 +46,7 @@ Sem achismo: investigue primeiro, cite evidência concreta e registre como block
 
 ### Author → Guardian Handshake
 
-1. Resolva o `SKILL.md` exato desta instalação; delegue a folha via `spawn_agent({ role: "delegate", model: "gpt-6-sol", reasoning_effort: "max", fork_context: false, ... })`, com contexto mínimo e cwd da sessão raiz, conforme `../../references/CODEX_ADAPTATION.md`; nunca escolha skill somente pelo nome.
+1. Resolva o `SKILL.md` exato desta instalação; delegue a folha via `spawn_agent({ role: "delegate", model: "gpt-6.1-sol", reasoning_effort: "max", fork_context: false, ... })`, com contexto mínimo e cwd da sessão raiz, conforme `../../references/CODEX_ADAPTATION.md`; nunca escolha skill somente pelo nome.
 2. Re-read the artifact. Material question → persist `blocked` in the manifest, skip the guardian.
 3. No questions, internal gates complete (except the self-referential approval gate) → delegate the rubric to `artifact-guardian`; it never edits files.
 4. Rejected → increment iteration budget, re-invoke author with feedback, or block when decision/evidence is missing.
@@ -162,7 +162,7 @@ Antes de cada chamada `spawn_agent` ou de ceder o turno, escreva em `manifest.md
 ## Context Isolation
 
 - Never run spec/ux/arch/plan/validation inline when delegation is possible.
-- Delegue spec, ux, arch, plan, validation e guardians via `spawn_agent` com `model: "gpt-6-sol"`, `reasoning_effort: "max"` e `fork_context: false`, sempre com contexto mínimo (prompt por path; o child herda o cwd da sessão raiz).
+- Delegue spec, ux, arch, plan, validation e guardians via `spawn_agent` com `model: "gpt-6.1-sol"`, `reasoning_effort: "max"` e `fork_context: false`, sempre com contexto mínimo (prompt por path; o child herda o cwd da sessão raiz).
 - Run applicable `ux`/`arch` in parallel when supported; otherwise serialize; pass only the spec as anchor contract plus needed docs.
 - Pass minimal context: request, paths, `AGENTS.md`, feature dir and relevant docs.
 - `spawn_agent` indisponível → siga `../../references/CODEX_ADAPTATION.md`, registre blocker e nunca simule guardian ou autoria inline.

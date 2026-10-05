@@ -132,7 +132,7 @@ def main():
         "--max-results",
         type=int,
         default=DEFAULT_MAX_RESULTS,
-        help=f"max results (default: {DEFAULT_MAX_RESULTS}, max {MAX_MAX_RESULTS})",
+        help=f"max results (default: {DEFAULT_MAX_RESULTS}, high {MAX_MAX_RESULTS})",
     )
     parser.add_argument(
         "--include-domain",

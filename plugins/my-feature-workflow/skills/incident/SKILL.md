@@ -24,11 +24,11 @@ Sem as ferramentas `spawn_agent`/`wait_agent`/`send_message` ou sem um papel obr
 
 ## Modelo e reasoning_effort por papel
 
-Os papéis disponíveis no runtime não pinam modelos; esta skill exige explicitamente `gpt-6-sol`/`max` para autoria e guardians e `gpt-6-luna`/`max` para workers e validação.
+Os papéis disponíveis no runtime não pinam modelos; esta skill exige explicitamente `gpt-6.1-sol`/`high` para autoria e guardians e ``gpt-6.1-sol``/`high` para workers e validação.
 
 - **Autoria** (`delegate`) e **guardians** (`artifact-guardian`): herdam o modelo ativo da sessão raiz.
-- **Worker**: `gpt-6-luna` + `reasoning_effort: max`.
-- **Workflow-validator**: `gpt-6-luna` + `reasoning_effort: max`.
+- **Worker**: ``gpt-6.1-sol`` + `reasoning_effort: high.
+- **Workflow-validator**: ``gpt-6.1-sol`` + `reasoning_effort: high.
 - O pedido explícito do usuário prevalece, mas a rotina deste plugin registra sempre o modelo e o esforço efetivos no checkpoint.
 
 ## Entrada e identificação do alvo (a)
@@ -39,7 +39,7 @@ Os papéis disponíveis no runtime não pinam modelos; esta skill exige explicit
 
 ## Descoberta/CloudWatch (b) — subagent investigador
 
-Após o alvo identificado, despache um subagent investigador via `spawn_agent({ role: "delegate", model: "gpt-6-sol", reasoning_effort: "max", fork_context: false, prompt: "...", description: "..." })`. O child herda o cwd da sessão raiz e persiste as evidências no arquivo do incidente.
+Após o alvo identificado, despache um subagent investigador via `spawn_agent({ role: "delegate", model: "gpt-6.1-sol", reasoning_effort: "max", fork_context: false, prompt: "...", description: "..." })`. O child herda o cwd da sessão raiz e persiste as evidências no arquivo do incidente.
 
 - **Janela configurável**: default últimas 24h; em pico, 1h antes do primeiro erro.
 - **Comandos aws cli concretos** (CloudWatch genérico; fallback documentado abaixo):
@@ -90,7 +90,7 @@ Reuse `ship-pr-to-deploy` lendo `skills/ship-pr-to-deploy/SKILL.md` com `read` (
 Após o deploy, despache um subagent para **re-consultar o CloudWatch** na janela pós-deploy configurável (ex.: 15–30 min, ou conforme o repo), comparando **antes/depois** (contagem/tendência de erros por mensagem) no `incident.md`.
 
 - **Gate "tudo corrigido"** apenas quando **ambos**: (1) evidência de monitoramento pós-deploy **aprovada pelo `workflow-validator`** (erros zerados/abaixados com evidência conferida) **OU** causa externa provada (não causada pela nossa mudança); e (2) itens do `validation.md` todos `pass`.
-- Sem isso → **nova iteração** (com ceiling/anti-thrash, ex.: max 3 iterações) ou **rollback** (reverter o SHA/PR anterior conforme o repo). Nunca declarar concluído sem evidência aprovada.
+- Sem isso → **nova iteração** (com ceiling/anti-thrash, ex.: high 3 iterações) ou **rollback** (reverter o SHA/PR anterior conforme o repo). Nunca declarar concluído sem evidência aprovada.
 
 ## Encerramento (h)
 
@@ -105,7 +105,7 @@ Após o deploy, despache um subagent para **re-consultar o CloudWatch** na janel
 - "**tudo corrigido**" exige evidência de monitoramento pós-deploy aprovada + itens do `validation.md` todos `pass` (ver gate (g)).
 - Reuso por leitura dos `SKILL.md` (sem invocações textuais entre skills) e sem duplicação das receitas de plan/validation/execute/ship.
 - Preflight real antes do primeiro dispatch de cada papel; contexto mínimo; child herda cwd da sessão raiz; sem a extensão → `bloqueado` com instrução de instalação.
-- Pedido de modelo específico do usuário deve ser respeitado quando disponível e registrado no checkpoint; a regra padrão permanece `gpt-6-sol`/`max` para autoria/guardians e `gpt-6-luna`/`max` para execução/validação.
+- Pedido de modelo específico do usuário deve ser respeitado quando disponível e registrado no checkpoint; a regra padrão permanece `gpt-6.1-sol`/`high` para autoria/guardians e ``gpt-6.1-sol``/`high` para execução/validação.
 - Instruções do repo-alvo têm precedência sobre os defaults desta skill (CloudWatch/observability, janelas, rollback, deploy).
 - Min config work; menor sobrecarga (doc do incidente + evidência).
 
@@ -131,7 +131,7 @@ Ou reuse o fluxo de feature do pacote (spec/plan/validation) quando o repo-alvo 
 
 - **Resolvido**: gate "tudo corrigido" (g) aprovado + encerramento (h) + Final Response com evidências.
 - **Blocked**: decisão de produto/externo ou alvo ambíguo bloqueando avanço seguro; registre o blocker exato, pergunte ao usuário.
-- **Ceiling**: sem novo progresso após o budget de iterações (ex.: max 3) → registre `Status: ceiling`, reporte estado e próximo passo.
+- **Ceiling**: sem novo progresso após o budget de iterações (ex.: high 3) → registre `Status: ceiling`, reporte estado e próximo passo.
 - **Rollback**: causa não corrigível na iteração atual com evidência segura → reverta o SHA/PR anterior conforme o repo.
 
 ## Final Response

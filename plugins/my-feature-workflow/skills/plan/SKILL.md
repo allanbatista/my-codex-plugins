@@ -9,7 +9,7 @@ description: Cria, revisa e mantém apenas o `plan.md` técnico de uma feature e
 
 Read and follow `../../references/CODEX_ADAPTATION.md` for Codex runtime, delegation, isolation, state reconciliation and checkpoints.
 
-Autoria e guardian usam `spawn_agent` com `model: "gpt-6-sol"`, `reasoning_effort: "max"` e `fork_turns: "none"`.
+Autoria e guardian usam `spawn_agent` com `model: "gpt-6.1-sol"`, `reasoning_effort: "max"` e `fork_turns: "none"`.
 
 Scope: feature workflow docs only — never product code, tests, configs, migrations or files outside the feature folder.
 

@@ -10,7 +10,7 @@ Definir a fronteira entre comandos humanos, managers raiz e children isolados na
 
 ## Relações
 
-`$my-feature-workflow:<skill>` inicia o workflow para o usuário; somente os managers chamam ferramentas de colaboração. O modelo é explícito por papel: autoria/guardian `gpt-6-sol` + `max`; implementação/validação `gpt-6-luna` + `max`.
+`$my-feature-workflow:<skill>` inicia o workflow para o usuário; somente os managers chamam ferramentas de colaboração. O modelo é explícito por papel: autoria/guardian `gpt-6.1-sol` + `high`; implementação/validação `gpt-6.1-sol` + `low`.
 
 ## Fluxo
 

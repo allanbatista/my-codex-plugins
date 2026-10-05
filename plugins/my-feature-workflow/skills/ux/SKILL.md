@@ -8,7 +8,7 @@ description: Cria, revisa e mantém apenas o documento `ux.md` de usabilidade da
 ## Runtime & Delegation
 
 - Follow `../../references/CODEX_ADAPTATION.md` for Codex runtime, delegation, isolation, state reconciliation and checkpoints.
-- Autoria e guardian usam `spawn_agent` com `model: "gpt-6-sol"`, `reasoning_effort: "max"` e `fork_turns: "none"`.
+- Autoria e guardian usam `spawn_agent` com `model: "gpt-6.1-sol"`, `reasoning_effort: "max"` e `fork_turns: "none"`.
 - Close feature **usability** before the technical plan, when frontend is affected. Usability only — aesthetics, tokens or pixels go to `frontend-design` at execution.
 - Edit only feature workflow documents. Never product code, tests, configs, migrations or files outside the feature dir.
 - No guessing: investigate first, cite concrete evidence; mark `pending` any claim unconfirmed by file, command, log, test, browser or user answer.

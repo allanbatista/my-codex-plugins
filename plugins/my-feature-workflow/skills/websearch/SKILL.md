@@ -27,7 +27,7 @@ Default model: `~deepseek/deepseek-v4-flash-latest` (OpenRouter provider balanci
 | `--query` | required | search question/term; include context and date when relevant |
 | `--model` | `~deepseek/deepseek-v4-flash-latest` | model that answers from the results |
 | `--engine` | auto | `exa`, `native`, `firecrawl`, `parallel` or `perplexity`; without flag, uses native when the model supports it, else Exa |
-| `--max-results` | `5` | max results (1–10) |
+| `--max-results` | `5` | high results (1–10) |
 | `--include-domain` | — | restrict to domains (repeatable; supports `*.substack.com` and path `openai.com/blog`) |
 | `--exclude-domain` | — | exclude domains (repeatable) |
 | `--json` | — | print full result as JSON (content + citations with `url`, `title`, `content`) |

@@ -6,8 +6,8 @@ Definir o modelo e o effort usados pelo workflow conforme a etapa executada.
 
 ## Entidades
 
-- Planejamento: `gpt-6-sol` com `reasoning_effort: max`.
-- Implementação: `gpt-6-luna` com `reasoning_effort: max`.
+- Planejamento: `gpt-6.1-sol` com `reasoning_effort: high.
+- Implementação: ``gpt-6.1-sol`` com `reasoning_effort: high.
 
 ## Relações
 

@@ -17,7 +17,7 @@ Manager `write`/`edit` allowlist: selected `loop.md`, `manifest.md`, `plan.md`, 
 
 No guessing: investigate before delegating or concluding; demand concrete evidence from workers/validators; record a blocker for any premise unconfirmable via file, command, log, test, browser, or user answer. "Done" = practical validation with working evidence on the affected path, not "the code looks right".
 
-Workers e validators recebem somente contexto mínimo (ver Context Isolation). Use `../../references/CODEX_ADAPTATION.md`: worker e `workflow-validator` devem ser lançados com `model: "gpt-6-luna"`, `reasoning_effort: "max"` e `fork_context: false`.
+Workers e validators recebem somente contexto mínimo (ver Context Isolation). Use `../../references/CODEX_ADAPTATION.md`: worker e `workflow-validator` devem ser lançados com `model: "`gpt-6.1-sol`"`, `reasoning_effort: "max"` e `fork_context: false`.
 
 ## Workflow
 
@@ -27,11 +27,11 @@ Workers e validators recebem somente contexto mínimo (ver Context Isolation). U
 4. Authorship divergence/gap → persist `blocked`, return to `manifest`; never fix leaf artifacts nor execute by assumption.
 5. Resuming a `running` task: verify owner, diff, persisted evidence before relaunch; do not duplicate applied work.
 6. Capture worktree baseline; update `manifest.md`/`plan.md`: task/phase `running`, owner, write set, resume point, required evidence.
-7. **Runtime canary (obrigatório)**: antes do primeiro dispatch real de um run/resume, lance `spawn_agent({ role: "worker", model: "gpt-6-luna", reasoning_effort: "max", fork_context: false, prompt: "Canary: sem escrever nada, reporte pwd; git rev-parse --show-toplevel; git branch --show-current; conectividade.", description: "canary cwd/modelo", max_turns: 3 })`. Confirme (1) cwd == project root/worktree esperado, (2) modelo/reasoning_effort == `gpt-6-luna`/`max`, (3) conectividade. Divergência → `blocked` com instrução de reiniciar o Codex no diretório correto e retomar do checkpoint; nunca rode E2E no cwd errado.
-8. Lance **worker** via `spawn_agent({ role: "worker", model: "gpt-6-luna", reasoning_effort: "max", fork_context: false, prompt, description, max_turns })`, com escopo fechado: task, write set, DoD, evidência prática, slices relevantes e testes focados permitidos. Todo dispatch declara `max_turns` explícito; tasks amplas viram fases com checkpoints. O child herda o cwd da sessão raiz — o manager deve estar no project root, nunca no feature dir.
+7. **Runtime canary (obrigatório)**: antes do primeiro dispatch real de um run/resume, lance `spawn_agent({ role: "worker", model: "`gpt-6.1-sol`", reasoning_effort: "max", fork_context: false, prompt: "Canary: sem escrever nada, reporte pwd; git rev-parse --show-toplevel; git branch --show-current; conectividade.", description: "canary cwd/modelo", max_turns: 3 })`. Confirme (1) cwd == project root/worktree esperado, (2) modelo/reasoning_effort == ``gpt-6.1-sol``/`high`, (3) conectividade. Divergência → `blocked` com instrução de reiniciar o Codex no diretório correto e retomar do checkpoint; nunca rode E2E no cwd errado.
+8. Lance **worker** via `spawn_agent({ role: "worker", model: "`gpt-6.1-sol`", reasoning_effort: "max", fork_context: false, prompt, description, max_turns })`, com escopo fechado: task, write set, DoD, evidência prática, slices relevantes e testes focados permitidos. Todo dispatch declara `max_turns` explícito; tasks amplas viram fases com checkpoints. O child herda o cwd da sessão raiz — o manager deve estar no project root, nunca no feature dir.
 9. Batch paralelo = dois ou mais `spawn_agent` com execução em background e write sets disjuntos; faça todos os dispatches antes de aguardar, depois use `wait_agent({ agent_id })`.
 10. Após cada worker síncrono: compare diff real com baseline/write set e persista arquivos, comandos, resultados e evidências. `(no output)` ou envelope ausente **não é falha nem autorização de retry** — inspecione write set/evidência e prossiga ao validador se houver resultado. Nunca aguarde por nome; use o identificador real. Relato de child não promove status. Registre no `Validation Progress` o status e a evidência produzida por item.
-11. Lance **exatamente um `workflow-validator` por task/tentativa** via `spawn_agent({ role: "workflow-validator", model: "gpt-6-luna", reasoning_effort: "max", fork_context: false, ... })`, com artefatos/evidências reais. Aguarde e consuma seu retorno; não duplique nem relance apenas para mudar o formato. Ele inspeciona a evidência persistida em modo read-only, confere o `Validation Progress` item a item e só aprova com confirmação positiva explícita. `pending`, `blocked`, silêncio ou retorno ambíguo não promovem a task.
+11. Lance **exatamente um `workflow-validator` por task/tentativa** via `spawn_agent({ role: "workflow-validator", model: "`gpt-6.1-sol`", reasoning_effort: "max", fork_context: false, ... })`, com artefatos/evidências reais. Aguarde e consuma seu retorno; não duplique nem relance apenas para mudar o formato. Ele inspeciona a evidência persistida em modo read-only, confere o `Validation Progress` item a item e só aprova com confirmação positiva explícita. `pending`, `blocked`, silêncio ou retorno ambíguo não promovem a task.
 12. From the validator's per-item verdicts, update the `validation.md` `Validation Progress`: `pass|fail|pending` status + produced evidence per item, and refresh the header `Updated:`. Then, on rejection or diff/write-set/path divergence → record cause, delegate the minimal fix to a new worker. Never fix directly (not one line, not a move/copy); same cause repeated without new evidence becomes a blocker.
 13. Phase close: delegate the plan's final gate to the worker; no full suites per task out of habit.
 14. Mark `done` only after validator `approved`. All phases and evidence approved → close state atomically before returning control: `Status:` of `plan.md` and `manifest.md` to `done`, `manifest.md > State > Plan: done`, resume points with no next task, all tasks/phases `done`; re-read both — any divergence keeps execution `running`.
@@ -67,7 +67,7 @@ Validation worker:
 
 ```text
 You are the independent validator of this task/phase.
-Modelo esperado: `gpt-6-luna` com `reasoning_effort: max` para validação.
+Modelo esperado: ``gpt-6.1-sol`` com `reasoning_effort: high para validação.
 Read AGENTS.md, spec.md, plan.md, validation.md (Validation Plan + Validation Progress), and the worker result.
 Do not implement fixes; do not run commands or tests (worker or phase gate owns them).
 Check the executable/observable evidence already produced: browser, API, consumer, logs, manual smoke, commands with outputs, artifacts.
@@ -80,7 +80,7 @@ Return only `DELEGATION_RESULT` with approved/rejected, evidence checked, and mi
 ## Rules
 
 - Every implementation via worker; every acceptance via separate validator.
-- Worker e validator seguem `../../references/CODEX_ADAPTATION.md` (`gpt-6-luna` + `max`).
+- Worker e validator seguem `../../references/CODEX_ADAPTATION.md` (`gpt-6.1-sol` + `low`).
 - Runtime canary before the first dispatch of a run/resume; every dispatch declares explicit `max_turns`; tasks too broad for one phase are split with checkpoints (see `../../references/CODEX_ADAPTATION.md`).
 - Ambos são children separados via `spawn_agent`, com contexto mínimo e `fork_context: false`; nunca repasse o histórico completo do manager.
 - Parallel batches: spawn first, wait after; never serialize independent tasks.

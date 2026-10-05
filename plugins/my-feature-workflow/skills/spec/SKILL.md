@@ -9,7 +9,7 @@ description: Cria, revisa e mantém apenas o `spec.md` de uma feature em `.featu
 
 Read and follow `../../references/CODEX_ADAPTATION.md` for Codex runtime, delegation, isolation, state reconciliation, and checkpoints.
 
-Autoria e guardian usam `spawn_agent` com `model: "gpt-6-sol"`, `reasoning_effort: "max"` e `fork_turns: "none"`.
+Autoria e guardian usam `spawn_agent` com `model: "gpt-6.1-sol"`, `reasoning_effort: "max"` e `fork_turns: "none"`.
 
 Use this skill to close the product contract before any technical plan. It may only edit feature workflow docs — never product code, tests, configs, migrations, or files outside the feature folder.
 
@@ -26,7 +26,7 @@ When invoked by another feature-workflow skill, run as a child `delegate` with c
 5. If input is a feature dir or file (`manifest.md`, `spec.md`, `plan.md`), treat as review: read existing feature files before deciding status (pending questions, contradictory decisions, weak DoD, missing contract/persistence, spec/plan/manifest divergence, missing evidence).
 6. Run `Phase 0: Discovery` as method, not wish: sweep dimensions — contracts/APIs, schemas/persistence, routes/handlers, consumers/jobs/queues, configs/flags, existing tests, external dependencies, telemetry/logs, owners — and **trace at least one current flow end to end**. Record every finding in the `Discovery Ledger` with `ID` (`D#`), source, evidence, impact. Claims without evidence become `pending`. Use Graphify when `graphify-out/graph.json` exists.
 7. Reflect and record the user's real intent (localized/focused vs end-to-end feature) with justification from Discovery findings.
-8. Raise material clarifications via the taxonomy (see `Clarification Protocol`), prioritized by (Impact × Uncertainty), max 5 high-impact per round. Only a doubt that **does not change** scope, acceptance, contract, persistence, UX, security, rollout, or validation may become an explicit assumption.
+8. Raise material clarifications via the taxonomy (see `Clarification Protocol`), prioritized by (Impact × Uncertainty), high 5 high-impact per round. Only a doubt that **does not change** scope, acceptance, contract, persistence, UX, security, rollout, or validation may become an explicit assumption.
 9. Resolve per mode: standalone asks in batch and waits; orchestrated fills `Clarifications Needed`, sets `Status: blocked`, returns control to the manager.
 10. Build traceability: every requirement in **EARS** form linked to a Discovery `D#` or a recorded decision; every acceptance criterion in **Given/When/Then** with a validation surface (see `Requirements Grammar`).
 11. Apply the **Minimalism Gate** to every requirement. Explicitly ask: (a) was it literally requested in `user-instructions.md`? (b) is it fundamental to, and aligned with, the client's requested functionality/result? (c) what can be removed or simplified without impacting the request? If (a) or (b) is no, move it to `Out of Scope` or raise a question; if (c) identifies a safe reduction, simplify before proceeding. Always question motivation: who asked and why; record `none` when no safe removal remains.
@@ -145,7 +145,7 @@ Updated: {YYYY-MM-DD HH:MM}
 
 ## Clarifications Needed
 
-> none = nothing blocks `ready`. Max 5 high-impact items, prioritized by (Impact × Uncertainty). Trivial doubts don't belong here: they become explicit assumptions in `Questions and Decisions` or `Out of Scope`.
+> none = nothing blocks `ready`. high 5 high-impact items, prioritized by (Impact × Uncertainty). Trivial doubts don't belong here: they become explicit assumptions in `Questions and Decisions` or `Out of Scope`.
 
 - [C1] Category: {functional scope | data model | flow/UX | non-functional | integration/dependencies | edge cases/failures | contract | persistence | rollout | terminology}
   Question: {high-impact question}

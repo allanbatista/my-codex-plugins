@@ -5,50 +5,40 @@ description: "Manager de incidente e causa raiz na sessão raiz: descobre erros 
 
 # Incidente em Produção
 
-Manager de operação na **sessão raiz** que generaliza o fluxo de incidente em produção, orquestrando (por `read`) as skills do workflow do pacote: `skills/loop/SKILL.md` (controlador de resultado ponta a ponta/fail-closed), `skills/plan/SKILL.md`, `skills/validation/SKILL.md`, `skills/execute/SKILL.md`, `skills/ship-pr-to-deploy/SKILL.md`, `skills/memory/SKILL.md` e `skills/discord-webhook-messages/SKILL.md`. Nunca implementa produto nem valida o próprio trabalho: toda correção via `worker`, toda aceitação via `workflow-validator`/`artifact-guardian`, com evidência prática e reproduzível.
+Manager de operação na **sessão raiz** que generaliza o fluxo de incidente em produção, orquestrando (por `read`) as skills do workflow do pacote: `../loop/SKILL.md` (controlador de resultado ponta a ponta/fail-closed), `../plan/SKILL.md`, `../validation/SKILL.md`, `../execute/SKILL.md`, `../ship-pr-to-deploy/SKILL.md`, `../memory/SKILL.md` e `../discord-webhook-messages/SKILL.md`. Nunca implementa produto nem valida o próprio trabalho: toda correção via `worker`, toda aceitação via `workflow-validator`/`artifact-guardian`, com evidência prática e reproduzível.
+
+Paths `../<skill>/SKILL.md` são relativos ao diretório desta skill, nunca ao cwd do produto.
+
+Persista `Authorized scope: investigate | fix | ship | rollback` conforme o pedido. Investigação é read-only; corrigir não autoriza deploy, e ler ship não amplia escopo. Prepare resultado/diagnóstico concreto antes de solicitar autorização ainda ausente.
 
 ## Runtime & Delegation
 
 Leia `../../references/CODEX_ADAPTATION.md` para o contrato de delegação, isolamento, reconciliação de estado e checkpoints do Codex.
 
-O manager recebe o incidente e garante sua resolução com evidência: identifica serviço/ambiente, descobre erros, investiga a causa raiz, planeja a correção enxuta, implementa, publica e monitora até o gate "tudo corrigido" (ou causa externa comprovada, ceiling, blocker ou rollback). O controlador é `skills/loop/SKILL.md`, carregado por leitura e aplicado fail-closed. Managers ficam na raiz; children (`delegate`/`worker`/`workflow-validator`/`artifact-guardian`/`reviewer`) recebem contexto mínimo. Skills reutilizadas são lidas pelo path, sem emitir invocações textuais entre skills.
+O manager recebe o incidente e garante sua resolução com evidência: identifica serviço/ambiente, descobre erros, investiga a causa raiz, planeja a correção enxuta, implementa, publica e monitora até o gate "tudo corrigido" (ou causa externa comprovada, ceiling, blocker ou rollback). O controlador é `../loop/SKILL.md`, carregado por leitura e aplicado fail-closed. Managers ficam na raiz; children (`delegate`/`worker`/`workflow-validator`/`artifact-guardian`/`reviewer`) recebem contexto mínimo. Skills reutilizadas são lidas pelo path, sem emitir invocações textuais entre skills.
 
-Sem as ferramentas `spawn_agent`/`wait_agent`/`send_message` ou sem um papel obrigatório disponível → grave `blocked` e peça retomada com as ferramentas habilitadas. Nunca simule worker/validator/guardian inline e nunca marque `ready`/`done` sem children reais.
+Sem ferramentas de colaboração obrigatórias, persista `blocked`; não simule child ou aprovação. Papéis são contratos na message, não perfis selecionáveis da API. Confirme ferramentas e paths; grave checkpoint antes de delegar, declare write set e exija read-only de guardians/validators, conferindo o diff após o retorno.
 
-## Preflight real (antes do primeiro dispatch de cada papel)
-
-1. Confirme as ferramentas `spawn_agent`, `wait_agent` e `send_message` presentes no harness.
-2. Para cada papel usado (`delegate`, `worker`, `workflow-validator`, `artifact-guardian` e `reviewer` no ship), confirme que o papel está disponível no runtime e que suas permissões correspondem ao uso; não confie somente no nome exibido.
-3. Confirme `worker`/`delegate` com tools de escrita (`read, bash, edit, write, grep, find, ls`) e `workflow-validator`/`artifact-guardian` com tools exatamente `read, grep, find, ls` e `extensions: false` (read-only).
-4. Tools, path ou frontmatter divergentes indicam shadowing/configuração insegura → `blocked`, nunca despache.
-
-## Modelo e reasoning_effort por papel
-
-Os papéis disponíveis no runtime não pinam modelos; esta skill exige explicitamente `gpt-6.1-sol`/`high` para autoria e guardians e ``gpt-6.1-sol``/`high` para workers e validação.
-
-- **Autoria** (`delegate`) e **guardians** (`artifact-guardian`): herdam o modelo ativo da sessão raiz.
-- **Worker**: ``gpt-6.1-sol`` + `reasoning_effort: high.
-- **Workflow-validator**: ``gpt-6.1-sol`` + `reasoning_effort: high.
-- O pedido explícito do usuário prevalece, mas a rotina deste plugin registra sempre o modelo e o esforço efetivos no checkpoint.
+Autoria, workers e validação usam `gpt-6.1-sol`/`high`, salvo instrução explícita do usuário/projeto. Registre parâmetros solicitados e confirmações do runtime; autorrelato não comprova modelo efetivo.
 
 ## Entrada e identificação do alvo (a)
 
-1. Leia o relato do usuário no `$my-feature-workflow:incident`. Registrar o incidente em `.features/{YYYY-MM-DD}_{HHMM}-{short-desc}/incident.md` (ou reusar o fluxo de feature do pacote — spec/plan/validation — quando o repo-alvo usar).
+1. Leia o relato e confirme o root canônico do alvo com inspeção read-only (`git -C <root> rev-parse --show-toplevel`). Resolva artefatos contra esse root, nunca contra cwd incidental. Toda message informa o worktree absoluto e exige workdir correspondente em comandos/leitura/escrita. Registrar o incidente em `.features/{YYYY-MM-DD}_{HHMM}-{short-desc}/incident.md` (ou reusar o fluxo de feature do pacote — spec/plan/validation — quando o repo-alvo usar).
 2. Identifique o **serviço/ambiente-alvo**: repo (o do usuário), `AGENTS.md` do projeto-alvo (instruções e convenções locais — **vencem**), worktree/branch, grupo/stream CloudWatch e ambiente (prod/staging). Instruções do repo-alvo têm precedência sobre os defaults desta skill.
 3. **Alvo ambíguo** (repo, serviço, componente ou ambiente incerto) → registre as perguntas no `incident.md`, copie ao usuário e retorne `blocked` **sem despachar subagents**. Não invente o alvo.
 
 ## Descoberta/CloudWatch (b) — subagent investigador
 
-Após o alvo identificado, despache um subagent investigador via `spawn_agent({ role: "delegate", model: "gpt-6.1-sol", reasoning_effort: "max", fork_context: false, prompt: "...", description: "..." })`. O child herda o cwd da sessão raiz e persiste as evidências no arquivo do incidente.
+Após o alvo identificado, despache um subagent investigador via `spawn_agent({ task_name: "incident_discovery_a01", message: "Papel: investigador. Alvo/janela, paths autorizados, write set e evidência exigida; não altere produção.", model: "gpt-6.1-sol", reasoning_effort: "high", fork_turns: "none" })`. O child herda o cwd da sessão raiz e persiste as evidências no arquivo do incidente.
 
 - **Janela configurável**: default últimas 24h; em pico, 1h antes do primeiro erro.
 - **Comandos aws cli concretos** (CloudWatch genérico; fallback documentado abaixo):
   - Erros por grupo/stream: `aws logs filter-log-events --log-group-name <grupo> --filter-pattern ERROR --start-time <ms> --end-time <ms>`
-  - Consulta agregada (Logs Insights): `aws logs start-query --log-group-name <grupo> --start-time <ms> --end-time <ms> --query-string "fields @message | filter @message like /ERROR/ | stats count(*) by @message"` → `aws logs get-query-results --query-id <id>`
+  - Consulta agregada (Logs Insights): `aws logs start-query --log-group-name <grupo> --start-time <epoch-segundos> --end-time <epoch-segundos> --query-string "fields @message | filter @message like /ERROR/ | stats count(*) by @message"` → `aws logs get-query-results --query-id <id>` até status terminal; Scheduled/Running ainda não são resultado final. Insights usa epoch em segundos, enquanto filter-log-events usa milissegundos ([AWS CLI](https://docs.aws.amazon.com/cli/latest/reference/logs/start-query.html)).
   - Métricas: `aws cloudwatch get-metric-statistics --namespace <ns> --metric-name <metric> --start-time <ts> --end-time <ts> --period 300 --statistics Sum`
   - Alarmes: `aws cloudwatch describe-alarms --state-value ALARM`
 - **Agrupar por mensagem/frequência/impacto** e **classificar** cada erro: regressão (mudança recente de código/versão), configuração (env var/secret/feature flag/IaC), infraestrutura (recurso esgotado, rede, dependência externa), dependência (serviço upstream/terceiro).
-- **Persistir a evidência** em arquivo do incidente, ex.: `.features/{incident}/evidence/cloudwatch-*.log`, com saída crua e resumo (grupo/stream, janela, contagens, top erros por mensagem).
+- **Persistir a evidência** em arquivo do incidente, ex.: `.features/{incident}/evidence/cloudwatch-*.log`, com evidência necessária e sanitizada, timestamps/IDs e resumo. Não grave tokens, credenciais, headers ou payloads com dados pessoais; mantenha material sensível fora do Git.
 - **Fallback documentado para outro observability**: quando o repo-alvo indicar outro stack (Datadog, New Relic, Grafana/Loki, Sentry, etc.) ou instrução local, siga a instrução do repo e registre a fonte no `incident.md`. Instruções do repo-alvo vencem.
 - Sem evidência coletada (acesso ausente, comando sem output) → `blocked` com a falha exata; não prossiga por suposição.
 
@@ -73,14 +63,14 @@ Quando a triagem ou investigação deixar dúvida semântica, o manager/investig
 Antes de qualquer correção implementada:
 
 1. **Formulação ANTES de implementar** — obrigatória: o que validar/testar antes de declarar "tudo corrigido".
-2. Reuse `plan` lendo `skills/plan/SKILL.md` com `read` (aplica inline; ou delega via `delegate`) para montar um **plano enxuto** de correção para o `plan.md` do incidente.
-3. Reuse `validation` lendo `skills/validation/SKILL.md` com `read` para criar o `validation.md` do incidente (`Validation Plan` enxuto, 3–5 itens para fix puntual — ≤ 3–5 itens, formulado ANTES). Sem `validation.md` aprovado pelo `artifact-guardian`, não inicia a implementação.
+2. Reuse `plan` lendo `../plan/SKILL.md` com `read` (aplica inline; ou delega via `delegate`) para montar um **plano enxuto** de correção para o `plan.md` do incidente.
+3. Reuse `validation` lendo `../validation/SKILL.md` com `read` para criar o `validation.md` do incidente (menor conjunto suficiente de V#, sem contagem fixa, formulado antes; inclua E2E afetado com Browser ou HTTP → workers/consumers → persistência, somente nos estágios existentes). Sem `validation.md` aprovado pelo `artifact-guardian`, não inicia a implementação.
 
 Reuso por leitura dos `SKILL.md` — nunca emita invocações textuais entre skills. Não duplique as receitas de plan/validation: orquestre-as.
 
 ## Implementação via execute (e)
 
-Reuse `execute` lendo `skills/execute/SKILL.md` com `read` (aplica inline):
+Reuse `execute` lendo `../execute/SKILL.md` com `read` (aplica inline):
 
 - **Manager registra** (status/resume point/write set no `plan.md`/`manifest.md`/`validation.md` do incidente), **worker implementa** a correção com evidência prática (arquivos alterados + comandos + resultados), **workflow-validator confere cada item do `validation.md` item a item** com aprovação positiva explícita (`pass`).
 - O manager **nunca implementa produto** nem **auto-valida**; toda correção via `worker`; toda aceitação via `workflow-validator`/`artifact-guardian`.
@@ -88,22 +78,25 @@ Reuse `execute` lendo `skills/execute/SKILL.md` com `read` (aplica inline):
 
 ## Deploy via ship-pr-to-deploy (f)
 
-Reuse `ship-pr-to-deploy` lendo `skills/ship-pr-to-deploy/SKILL.md` com `read` (aplica inline) no repo da mudança:
+Aplique esta seção somente quando `Authorized scope` incluir ship. Caso contrário, pare antes de commit/push/PR, registre o resultado autorizado já obtido e o próximo passo; a investigação/correção pode encerrar sem entrega quando esse for o escopo pedido.
 
-- commit → PR → CR via `reviewer` (independente, comentando no PR) → fix/resolver threads → CI → merge (exatamente o SHA revisado e aprovado) → tag → deploy → release note Discord em `releases`.
+Reuse `ship-pr-to-deploy` lendo `../ship-pr-to-deploy/SKILL.md` com `read` (aplica inline) no repo da mudança:
+
+- commit → PR → CR via `reviewer` (independente, comentando no PR) → fix/resolver threads → CI → merge do head revisado/aprovado, capturando o merge_sha resultante → tag → deploy → release note Discord em `releases`.
 - Alcançar estado terminal com evidência: `DEPLOY COMPLETED`, `DEPLOY NOT APPLICABLE` ou `BLOCKED`. Nunca declarar deploy sem evidência.
 
 ## Monitoramento pós-deploy e gate "tudo corrigido" (g)
 
-Após o deploy, despache um subagent para **re-consultar o CloudWatch** na janela pós-deploy configurável (ex.: 15–30 min, ou conforme o repo), comparando **antes/depois** (contagem/tendência de erros por mensagem) no `incident.md`.
+Após deploy autorizado, um worker coleta janela pós-deploy sanitizada e um validator a confere. Compare a assinatura exata antes/depois, volume e taxa de erros, com tráfego representativo ou smoke correlacionado por request/run/entity ID. Janela sem tráfego é prova insuficiente.
 
-- **Gate "tudo corrigido"** apenas quando **ambos**: (1) evidência de monitoramento pós-deploy **aprovada pelo `workflow-validator`** (erros zerados/abaixados com evidência conferida) **OU** causa externa provada (não causada pela nossa mudança); e (2) itens do `validation.md` todos `pass`.
-- Sem isso → **nova iteração** (com ceiling/anti-thrash, ex.: high 3 iterações) ou **rollback** (reverter o SHA/PR anterior conforme o repo). Nunca declarar concluído sem evidência aprovada.
+Gate “tudo corrigido”: E2E atual aprovado, V# aplicáveis em pass e recuperação observada sob tráfego, com aceite independente. Causa externa comprovada com degradação ativa mantém blocked com owner/handoff; não significa incidente resolvido.
+
+Rollback exige alvo SHA/versão, impacto, procedimento versionado e autorização explícita. Use revert PR/pipeline do projeto, sem mutação manual de produção ou tags. Repita E2E e monitoramento antes de encerrar; não execute rollback automático por falha de iteração.
 
 ## Encerramento (h)
 
-1. **Memória**: reuse `memory` lendo `skills/memory/SKILL.md` com `read` — registrar o componente/incidente conforme a convenção `memory/<dominio>/` do **projeto-alvo** (skill/playbook do pacote aplicado ao alvo); criar/atualizar o doc de memória do componente afetado.
-2. **Discord opcional**: reuse `discord-webhook-messages` lendo `skills/discord-webhook-messages/SKILL.md` com `read` — resumo em `pull-requests`/`geral`; release note em `releases` já feita pelo ship.
+1. Memória: somente quando decisão/contrato/procedimento durável estiver no escopo autorizado; leia `../memory/SKILL.md` e delegue o write set. Caso contrário, registre candidato ou not-applicable.
+2. Discord: somente o principal envia uma mensagem terminal conforme `../discord-webhook-messages/SKILL.md`. Se ship já publicou, não envie outra.
 3. **Final Response** com evidências: o que estava errado (mensagens/classificação), causa raiz (com hipótese+confirmação), a correção aplicada (plano, itens do validation aprovados) e as evidências pré/pós-deploy (contagens, tendências, gate aprovado).
 
 ## Regras
@@ -112,8 +105,8 @@ Após o deploy, despache um subagent para **re-consultar o CloudWatch** na janel
 - Evidência obrigatória — nunca "parece certo": exija arquivos alterados, comandos executados com exit code, resultados observáveis.
 - "**tudo corrigido**" exige evidência de monitoramento pós-deploy aprovada + itens do `validation.md` todos `pass` (ver gate (g)).
 - Reuso por leitura dos `SKILL.md` (sem invocações textuais entre skills) e sem duplicação das receitas de plan/validation/execute/ship.
-- Preflight real antes do primeiro dispatch de cada papel; contexto mínimo; child herda cwd da sessão raiz; sem a extensão → `bloqueado` com instrução de instalação.
-- Pedido de modelo específico do usuário deve ser respeitado quando disponível e registrado no checkpoint; a regra padrão permanece `gpt-6.1-sol`/`high` para autoria/guardians e ``gpt-6.1-sol``/`high` para execução/validação.
+- Preflight real antes do primeiro dispatch de cada papel; contexto mínimo; child herda cwd da sessão raiz; sem as ferramentas → blocked com pré-requisito exato.
+- Pedido de modelo específico do usuário deve ser respeitado quando disponível e registrado no checkpoint; a regra padrão permanece `gpt-6.1-sol`/`high` para autoria/guardians e `gpt-6.1-sol`/`high` para execução/validação.
 - Instruções do repo-alvo têm precedência sobre os defaults desta skill (CloudWatch/observability, janelas, rollback, deploy).
 - Min config work; menor sobrecarga (doc do incidente + evidência).
 
@@ -129,7 +122,13 @@ Erros classificados (com evidência CloudWatch):
 - {mensagem} | {frequência} | {impacto} | {classificação} | {evidência: .features/{...}/evidence/cloudwatch-*.log}
 Causa raiz: {hipótese + confirmação com evidência}
 Correção planejada: {plano enxuto via plan; validation.md via validation}
-Status: running | done | blocked | ceiling | rollback
+Updated: {timestamp}
+Authorized scope: investigate | fix | ship | rollback
+Status: running | monitoring | resolved | blocked | ceiling
+Resume point: {próxima ação}
+Blockers: {none | lista}
+Delivery: {head_sha, reviewed_sha, green_sha, merge_sha, tag, deploy}
+Mitigation/rollback: {not-applicable | planned | deployed | validated}
 Monitoramento pós-deploy: {antes/depois, gate "tudo corrigido"}
 ```
 
@@ -139,8 +138,8 @@ Ou reuse o fluxo de feature do pacote (spec/plan/validation) quando o repo-alvo 
 
 - **Resolvido**: gate "tudo corrigido" (g) aprovado + encerramento (h) + Final Response com evidências.
 - **Blocked**: decisão de produto/externo ou alvo ambíguo bloqueando avanço seguro; registre o blocker exato, pergunte ao usuário.
-- **Ceiling**: sem novo progresso após o budget de iterações (ex.: high 3) → registre `Status: ceiling`, reporte estado e próximo passo.
-- **Rollback**: causa não corrigível na iteração atual com evidência segura → reverta o SHA/PR anterior conforme o repo.
+- **Ceiling**: sem novo progresso após o budget de iterações (ex.: no máximo 3) → registre `Status: ceiling`, reporte estado e próximo passo.
+- **Rollback**: só com autorização explícita e procedimento/evidências definidos; a operação não comprova recuperação.
 
 ## Final Response
 

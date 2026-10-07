@@ -1,284 +1,193 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# wt.sh - Gerenciador de Git Worktrees isolados com SQLite
-# Uso:
-#   wt.sh init [slot]
-#   wt.sh create <branch> [dir]
-#   wt.sh remove [dir]
-#   wt.sh status
-#   wt.sh db reset
-#   wt.sh db migrate
-
-ROOT_DIR="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
 DEFAULT_PORT_BASE=3000
+
+fail() { echo "Erro: $*" >&2; return 1; }
 
 usage() {
   cat <<'EOF'
 Uso do wt.sh:
-  ./scripts/wt.sh init [slot]          - Cria ou atualiza .env.worktree com variáveis para SQLite isolado
-  ./scripts/wt.sh create <branch> [dir] - Cria um novo git worktree e inicializa seu ambiente SQLite
-  ./scripts/wt.sh remove [dir]         - Remove um git worktree e seus arquivos SQLite temporários
-  ./scripts/wt.sh status               - Lista worktrees ativos, slots, branches e status do SQLite
-  ./scripts/wt.sh db reset             - Remove o arquivo SQLite atual e recria o diretório temporário
-  ./scripts/wt.sh db migrate           - Executa migrações locais no SQLite (via prisma/knex/typeorm/drizzle/npm run migrate)
+  init [slot]                          Inicializa ambiente SQLite ignorado pelo Git
+  create <nova-branch> <branch-base> <repo>  Delega exclusivamente a mkworktree
+  remove [--yes] [--force] <dir>        Delega exclusivamente a rmworktree
+  status                               Inspeciona worktrees e ambiente local
+  db reset --yes                       Remove apenas dev.sqlite e seus sidecars
+  db migrate -- <comando> [args...]     Executa a migração explícita, sem fallback
 EOF
 }
 
-# Descobre o próximo slot disponível examinando worktrees existentes
-find_next_slot() {
-  local used_slots=()
-  while IFS= read -r wt_path; do
-    if [ -f "$wt_path/.env.worktree" ]; then
-      local slot
-      slot=$(grep -E '^WORKTREE_SLOT=' "$wt_path/.env.worktree" 2>/dev/null | cut -d'=' -f2 || true)
-      if [[ "$slot" =~ ^[0-9]+$ ]]; then
-        used_slots+=("$slot")
-      fi
-    fi
-  done < <(git worktree list --porcelain 2>/dev/null | grep '^worktree ' | cut -d' ' -f2-)
+require_root() {
+  ROOT_DIR=$(git rev-parse --show-toplevel) || return 1
+  ROOT_DIR=$(cd "$ROOT_DIR" && pwd -P)
+  [[ "$(pwd -P)" == "$ROOT_DIR" ]] || fail "Execute na raiz do repositório/worktree."
+}
 
-  local candidate=1
-  while true; do
-    local conflict=0
-    for s in "${used_slots[@]}"; do
-      if [ "$s" -eq "$candidate" ]; then
-        conflict=1
-        break
-      fi
-    done
-    if [ "$conflict" -eq 0 ]; then
-      echo "$candidate"
-      return 0
-    fi
-    candidate=$((candidate + 1))
+resolve_helper() {
+  local helper
+  if helper=$(command -v "$1"); then
+    printf '%s\n' "$helper"
+  elif [[ -x "${HOME:?}/Apps/bin/$1" ]]; then
+    printf '%s\n' "$HOME/Apps/bin/$1"
+  else
+    fail "Helper $1 indisponível; nenhum fallback será executado."
+  fi
+}
+
+validate_slot() {
+  [[ "$1" =~ ^[1-9][0-9]{0,2}$ ]] && (( $1 <= 625 )) || fail "Slot deve ser decimal entre 1 e 625."
+}
+
+write_env() {
+  local slot="$1"
+  cat <<EOF
+# Gerado automaticamente por wt.sh
+WORKTREE_SLOT=$slot
+PORT_OFFSET=$((slot * 100))
+PORT=$((DEFAULT_PORT_BASE + slot * 100))
+DB_DRIVER=sqlite
+DB_FILE=.tmp/dev.sqlite
+DATABASE_URL="file:./.tmp/dev.sqlite"
+SQLITE_URL="sqlite:///./.tmp/dev.sqlite"
+EOF
+}
+
+load_env() {
+  require_root
+  [[ -f .env.worktree && ! -L .env.worktree ]] || fail "Ambiente .env.worktree ausente ou symlink."
+  local slot
+  slot=$(sed -n 's/^WORKTREE_SLOT=//p' .env.worktree)
+  validate_slot "$slot"
+  cmp -s .env.worktree <(write_env "$slot") || fail "Ambiente divergente; não será executado como shell."
+  [[ -d .tmp && ! -L .tmp ]] || fail "Diretório .tmp ausente ou symlink."
+  local suffix
+  for suffix in '' -wal -shm -journal; do
+    [[ ! -L ".tmp/dev.sqlite$suffix" ]] || fail "Banco/sidecar não pode ser symlink."
   done
+  export WORKTREE_SLOT="$slot" PORT_OFFSET=$((slot * 100)) PORT=$((DEFAULT_PORT_BASE + slot * 100))
+  export DB_DRIVER=sqlite DB_FILE="$ROOT_DIR/.tmp/dev.sqlite"
+  export DATABASE_URL="file:$DB_FILE" SQLITE_URL="sqlite:///$DB_FILE"
+}
+
+snapshot_worktrees() {
+  WORKTREE_SNAPSHOT=$(mktemp)
+  trap 'rm -f -- "$WORKTREE_SNAPSHOT"' EXIT
+  git worktree list --porcelain -z > "$WORKTREE_SNAPSHOT"
+}
+
+slot_available() {
+  local candidate="$1" entry wt_path slot listeners
+  while IFS= read -r -d '' entry; do
+    [[ "$entry" == 'worktree '* ]] || continue
+    wt_path="${entry#worktree }"
+    if [[ -f "$wt_path/.env.worktree" ]]; then
+      slot=$(sed -n 's/^WORKTREE_SLOT=//p' "$wt_path/.env.worktree")
+      [[ "$slot" != "$candidate" ]] || return 1
+    fi
+  done < "$WORKTREE_SNAPSHOT"
+  listeners=$(ss -H -ltn "sport = :$((DEFAULT_PORT_BASE + candidate * 100))") || return 1
+  [[ -z "$listeners" ]]
 }
 
 cmd_init() {
-  local slot="${1:-}"
-  if [ -z "$slot" ]; then
-    slot=$(find_next_slot)
+  [[ $# -le 1 ]] || fail "Uso: init [slot]."
+  require_root
+  command -v flock >/dev/null || fail "flock indisponível."
+  command -v ss >/dev/null || fail "ss indisponível para conferir a porta."
+  [[ ! -e .env.worktree && ! -L .env.worktree ]] || fail "Ambiente existente será preservado."
+  [[ ! -L .tmp && ( ! -e .tmp || -d .tmp ) ]] || fail ".tmp deve ser um diretório local."
+  git check-ignore -q .env.worktree || fail ".env.worktree deve estar ignorado pelo Git."
+  git check-ignore -q .tmp/dev.sqlite || fail ".tmp/dev.sqlite deve estar ignorado pelo Git."
+  local common lock_fd slot="${1:-}" candidate temporary
+  common=$(git rev-parse --git-common-dir)
+  exec {lock_fd}>"$common/wt-slot.lock"
+  flock -x "$lock_fd"
+  snapshot_worktrees
+  [[ ! -e .env.worktree && ! -L .env.worktree ]] || fail "Ambiente existente será preservado."
+  if [[ -n "$slot" ]]; then
+    validate_slot "$slot"
+    slot_available "$slot" || fail "Slot ou porta já utilizado."
+  else
+    for ((candidate=1; candidate<=625; candidate++)); do
+      if slot_available "$candidate"; then slot="$candidate"; break; fi
+    done
+    [[ -n "$slot" ]] || fail "Nenhum slot/porta disponível."
   fi
-
-  local cur_dir="$PWD"
-  mkdir -p "$cur_dir/.tmp"
-
-  local port_offset=$((slot * 100))
-  local app_port=$((DEFAULT_PORT_BASE + port_offset))
-  local db_file="$cur_dir/.tmp/dev.sqlite"
-  local env_file="$cur_dir/.env.worktree"
-
-  cat > "$env_file" <<EOF
-# Gerado automaticamente por wt.sh
-WORKTREE_SLOT=${slot}
-PORT_OFFSET=${port_offset}
-PORT=${app_port}
-DB_DRIVER=sqlite
-DB_FILE=${db_file}
-DATABASE_URL="file:${db_file}"
-SQLITE_URL="sqlite:///${db_file}"
-EOF
-
-  echo "[wt.sh] Ambiente isolado inicializado no slot ${slot}:"
-  echo "  - Slot: ${slot}"
-  echo "  - Porta da aplicação: ${app_port}"
-  echo "  - DATABASE_URL: file:${db_file}"
-  echo "  - Arquivo de configuração: ${env_file}"
+  mkdir -p .tmp
+  temporary=$(mktemp .env.worktree.XXXXXX)
+  write_env "$slot" > "$temporary"
+  chmod 600 "$temporary"
+  mv -- "$temporary" .env.worktree
+  flock -u "$lock_fd"
+  exec {lock_fd}>&-
+  echo "[wt.sh] Ambiente SQLite inicializado: slot $slot, porta $((DEFAULT_PORT_BASE + slot * 100))."
 }
 
 cmd_create() {
-  local branch="${1:-}"
-  local target_dir="${2:-}"
-
-  if [ -z "$branch" ]; then
-    echo "Erro: Nome da branch obrigatório." >&2
-    usage
-    exit 1
-  fi
-
-  if [ -z "$target_dir" ]; then
-    # Nome padrão baseado na branch sanitizada
-    local safe_name
-    safe_name=$(echo "$branch" | tr '/:' '-')
-    target_dir="../worktrees/$safe_name"
-  fi
-
-  echo "[wt.sh] Criando worktree para branch '$branch' em '$target_dir'..."
-  if git show-ref --verify --quiet "refs/heads/$branch"; then
-    git worktree add "$target_dir" "$branch"
-  else
-    git worktree add -b "$branch" "$target_dir"
-  fi
-
-  local abs_target
-  abs_target="$(cd "$target_dir" && pwd)"
-
-  # Inicializa slot dentro do novo worktree
-  (
-    cd "$abs_target"
-    local next_slot
-    next_slot=$(find_next_slot)
-    mkdir -p .tmp
-    cat > .env.worktree <<EOF
-# Gerado automaticamente por wt.sh
-WORKTREE_SLOT=${next_slot}
-PORT_OFFSET=$((next_slot * 100))
-PORT=$((DEFAULT_PORT_BASE + next_slot * 100))
-DB_DRIVER=sqlite
-DB_FILE=${abs_target}/.tmp/dev.sqlite
-DATABASE_URL="file:${abs_target}/.tmp/dev.sqlite"
-SQLITE_URL="sqlite:///${abs_target}/.tmp/dev.sqlite"
-EOF
-    echo "[wt.sh] Worktree configurado em $abs_target com slot $next_slot"
-  )
+  [[ $# -eq 3 ]] || fail "Uso: create <nova-branch> <branch-base> <repo>."
+  local helper
+  helper=$(resolve_helper mkworktree) || return 1
+  "$helper" "$1" "$2" "$3"
 }
 
 cmd_remove() {
-  local target_dir="${1:-}"
-  if [ -z "$target_dir" ]; then
-    echo "Erro: Caminho do diretório do worktree obrigatório." >&2
-    usage
-    exit 1
-  fi
-
-  if [ -d "$target_dir" ]; then
-    local abs_target
-    abs_target="$(cd "$target_dir" 2>/dev/null && pwd || echo "$target_dir")"
-    
-    # Remove bancos sqlite temporários se existirem
-    if [ -d "$abs_target/.tmp" ]; then
-      echo "[wt.sh] Limpando arquivos temporários SQLite em $abs_target/.tmp..."
-      rm -f "$abs_target/.tmp"/*.sqlite* || true
-    fi
-
-    echo "[wt.sh] Removendo git worktree $target_dir..."
-    git worktree remove "$target_dir" --force || rm -rf "$target_dir"
-  else
-    echo "[wt.sh] Diretório não existe, podando metadados do git worktree..."
-    git worktree prune
-  fi
-  echo "[wt.sh] Worktree removido com sucesso."
+  [[ $# -ge 1 ]] || fail "Uso: remove [--yes] [--force] <dir>."
+  local helper
+  helper=$(resolve_helper rmworktree) || return 1
+  "$helper" "$@"
 }
 
 cmd_status() {
-  echo "=== Worktrees Ativos e Status SQLite ==="
-  printf "%-35s %-20s %-8s %-12s %-25s\n" "DIRETÓRIO" "BRANCH" "SLOT" "PORTA" "SQLITE STATUS"
-  echo "------------------------------------------------------------------------------------------------------"
-
-  while IFS= read -r wt_line; do
-    [ -z "$wt_line" ] && continue
-    local wt_dir
-    wt_dir=$(echo "$wt_line" | awk '{print $1}')
-    local wt_branch
-    wt_branch=$(echo "$wt_line" | awk '{print $3}' | sed 's/\[//;s/\]//')
-
-    local slot="-"
-    local port="-"
-    local sqlite_status="não configurado"
-
-    if [ -f "$wt_dir/.env.worktree" ]; then
-      slot=$(grep -E '^WORKTREE_SLOT=' "$wt_dir/.env.worktree" 2>/dev/null | cut -d'=' -f2 || echo "-")
-      port=$(grep -E '^PORT=' "$wt_dir/.env.worktree" 2>/dev/null | cut -d'=' -f2 || echo "-")
-      local db_file
-      db_file=$(grep -E '^DB_FILE=' "$wt_dir/.env.worktree" 2>/dev/null | cut -d'=' -f2 || true)
-      if [ -n "$db_file" ] && [ -f "$db_file" ]; then
-        local sz
-        sz=$(du -h "$db_file" | cut -f1)
-        sqlite_status="existe ($sz)"
-      else
-        sqlite_status="pronto (vazio)"
-      fi
-    elif [ -f "$wt_dir/.tmp/dev.sqlite" ]; then
-      sqlite_status="existe (.tmp/dev.sqlite)"
+  [[ $# -eq 0 ]] || fail "Uso: status."
+  require_root
+  snapshot_worktrees
+  local entry wt_dir branch slot port db_status
+  printf '%-35s %-20s %-8s %-8s %s\n' DIRETÓRIO BRANCH SLOT PORTA SQLITE
+  while IFS= read -r -d '' entry; do
+    [[ "$entry" == 'worktree '* ]] || continue
+    wt_dir="${entry#worktree }"
+    branch=$(git -C "$wt_dir" symbolic-ref --short -q HEAD || git -C "$wt_dir" rev-parse --short HEAD)
+    slot=-; port=-; db_status='não configurado'
+    if [[ -f "$wt_dir/.env.worktree" ]]; then
+      slot=$(sed -n 's/^WORKTREE_SLOT=//p' "$wt_dir/.env.worktree")
+      port=$(sed -n 's/^PORT=//p' "$wt_dir/.env.worktree")
+      db_status='pronto (vazio)'
+      [[ ! -f "$wt_dir/.tmp/dev.sqlite" ]] || db_status='existe'
     fi
-
-    printf "%-35s %-20s %-8s %-12s %-25s\n" "$(basename "$wt_dir")" "$wt_branch" "$slot" "$port" "$sqlite_status"
-  done < <(git worktree list)
+    printf '%-35s %-20s %-8s %-8s %s\n' "$(basename "$wt_dir")" "$branch" "$slot" "$port" "$db_status"
+  done < "$WORKTREE_SNAPSHOT"
 }
 
 cmd_db_reset() {
-  local cur_dir="$PWD"
-  echo "[wt.sh] Resetando banco SQLite em $cur_dir/.tmp..."
-  rm -f "$cur_dir/.tmp"/*.sqlite* 2>/dev/null || true
-  mkdir -p "$cur_dir/.tmp"
-  touch "$cur_dir/.tmp/dev.sqlite"
-  echo "[wt.sh] Banco SQLite resetado em $cur_dir/.tmp/dev.sqlite"
+  [[ $# -eq 1 && "$1" == --yes ]] || fail "Reset destrutivo exige: db reset --yes."
+  load_env
+  rm -f -- "$DB_FILE" "$DB_FILE-wal" "$DB_FILE-shm" "$DB_FILE-journal"
+  echo "[wt.sh] Banco temporário e sidecars removidos; backups preservados."
 }
 
 cmd_db_migrate() {
-  local cur_dir="$PWD"
-  if [ -f "$cur_dir/.env.worktree" ]; then
-    set -a
-    # shellcheck disable=SC1091
-    source "$cur_dir/.env.worktree"
-    set +a
-  fi
-
-  echo "[wt.sh] Executando migrações SQLite para ${DATABASE_URL:-file:.tmp/dev.sqlite}..."
-  if [ -f "package.json" ]; then
-    if grep -q '"migrate"' package.json 2>/dev/null; then
-      npm run migrate
-      return 0
-    elif grep -q '"prisma"' package.json 2>/dev/null; then
-      npx prisma migrate dev --name init || npx prisma db push
-      return 0
-    elif grep -q '"drizzle-kit"' package.json 2>/dev/null; then
-      npx drizzle-kit push || npx drizzle-kit migrate
-      return 0
-    elif grep -q '"knex"' package.json 2>/dev/null; then
-      npx knex migrate:latest
-      return 0
-    fi
-  fi
-
-  echo "[wt.sh] Nenhum orm conhecido configurado no package.json. Garantindo criação do arquivo SQLite..."
-  mkdir -p "$cur_dir/.tmp"
-  touch "$cur_dir/.tmp/dev.sqlite"
-  echo "[wt.sh] Arquivo $cur_dir/.tmp/dev.sqlite pronto."
+  [[ $# -ge 2 && "$1" == -- ]] || fail "Uso: db migrate -- <comando> [args...]."
+  shift
+  load_env
+  "$@"
 }
 
-# Main dispatcher
-ACTION="${1:-}"
-shift || true
-
+ACTION="${1:-help}"
+[[ $# -eq 0 ]] || shift
 case "$ACTION" in
-  init)
-    cmd_init "$@"
-    ;;
-  create)
-    cmd_create "$@"
-    ;;
-  remove|rm)
-    cmd_remove "$@"
-    ;;
-  status)
-    cmd_status "$@"
-    ;;
+  init) cmd_init "$@" ;;
+  create) cmd_create "$@" ;;
+  remove|rm) cmd_remove "$@" ;;
+  status) cmd_status "$@" ;;
   db)
     SUBACTION="${1:-}"
-    shift || true
+    [[ $# -eq 0 ]] || shift
     case "$SUBACTION" in
-      reset)
-        cmd_db_reset "$@"
-        ;;
-      migrate)
-        cmd_db_migrate "$@"
-        ;;
-      *)
-        echo "Subcomando inválido para db: $SUBACTION" >&2
-        usage
-        exit 1
-        ;;
+      reset) cmd_db_reset "$@" ;;
+      migrate) cmd_db_migrate "$@" ;;
+      *) fail "Subcomando db inválido: $SUBACTION." ;;
     esac
     ;;
-  help|-h|--help|"")
-    usage
-    ;;
-  *)
-    echo "Comando desconhecido: $ACTION" >&2
-    usage
-    exit 1
-    ;;
+  help|-h|--help) [[ $# -eq 0 ]] || fail "Help não aceita argumentos extras."; usage ;;
+  *) fail "Comando desconhecido: $ACTION." ;;
 esac
-

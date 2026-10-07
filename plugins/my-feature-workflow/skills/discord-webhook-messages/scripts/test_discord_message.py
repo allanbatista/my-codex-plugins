@@ -256,6 +256,33 @@ class DiscordMessageTests(unittest.TestCase):
                 Mock(),
             )
 
+    def test_release_blocker_without_version_is_allowed(self):
+        for content in ("### ⛔ Bloqueado\nTag indisponível.", r"### ⛔ Bloqueado\nTag indisponível."):
+            argv = ["discord_message.py", "send", "--channel", "releases",
+                    "--name", "Revisão", "--thread-name", "Revisão",
+                    "--content", content]
+            with patch.object(sys, "argv", argv):
+                args = discord_message.parse_args()
+            self.assertFalse(args.mention_everyone)
+
+    def test_release_blocker_cannot_mention_everyone(self):
+        argv = ["discord_message.py", "send", "--channel", "releases",
+                "--name", "Revisão", "--thread-name", "Revisão",
+                "--content", "### ⛔ Bloqueado\nTag indisponível.", "--mention-everyone"]
+        with patch.object(sys, "argv", argv), redirect_stderr(io.StringIO()):
+            with self.assertRaises(SystemExit) as caught:
+                discord_message.parse_args()
+        self.assertEqual(caught.exception.code, 2)
+
+    def test_release_completion_still_requires_version(self):
+        argv = ["discord_message.py", "send", "--channel", "releases",
+                "--name", "Revisão", "--thread-name", "Revisão",
+                "--content", "### ✅ Concluído\nMudança incorporada."]
+        with patch.object(sys, "argv", argv), redirect_stderr(io.StringIO()):
+            with self.assertRaises(SystemExit) as caught:
+                discord_message.parse_args()
+        self.assertEqual(caught.exception.code, 2)
+
     def test_cli_validates_send_and_structured_options(self):
         with patch.object(sys, "argv", ["discord_message.py", "send"]):
             with redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as error:

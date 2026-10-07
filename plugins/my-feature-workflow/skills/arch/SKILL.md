@@ -10,14 +10,14 @@ Closes the feature **architecture** before the technical plan, when backend is a
 ## Runtime & Delegation
 
 - Follow `../../references/CODEX_ADAPTATION.md` (Codex runtime, delegation, isolation, state reconciliation, checkpoints).
-- Autoria e guardian usam `spawn_agent` com `model: "gpt-6.1-sol"`, `reasoning_effort: "max"` e `fork_turns: "none"`.
-- Edit only feature workflow docs; never product code, tests, configs, migrations or files outside the feature dir.
+- Autoria e guardian usam `spawn_agent` com `model: "gpt-6.1-sol"`, `reasoning_effort: "high"` e `fork_turns: "none"`.
+- Edite somente `arch.md`; never product code, tests, configs, migrations or files outside the feature dir.
 - No guessing: investigate first, cite concrete evidence; any premise unconfirmed by file/command/log/test/browser/user answer goes to `pending`/blocker.
 - Invoked by another workflow skill → run as child `delegate`, contexto mínimo (fresh) (see `../../references/CODEX_ADAPTATION.md`), receiving only request, project root, feature dir and needed docs.
 
 ## Applicability
 
-- Write `arch.md` only when `spec.md` shows affected backend/API/job/consumer/infra/data surface (spec `Validation surfaces`).
+- Write `arch.md` only when `spec.md` shows affected backend/API/job/consumer/infra/data/database/integration surface (spec `Validation surfaces`).
 - Otherwise don't create it: answer `arch not applicable` with the evidence (spec surfaces) and return control.
 - Runs in parallel with `$my-feature-workflow:ux`; both use the same spec as anchor contract.
 
@@ -25,16 +25,16 @@ Closes the feature **architecture** before the technical plan, when backend is a
 
 1. Read project `AGENTS.md`.
 2. Mode: **standalone** (direct user invocation) or **orchestrated** (invoked by `manifest` in a subagent — no mid-way user questions). See `Clarification Protocol`.
-3. Locate feature `spec.md`. Missing/`draft`/`blocked` → register blocker, set `Status: blocked`, return to manager; never emit `$my-feature-workflow:spec`.
+3. Confirme `spec.md` em `ready` com guardian aprovado. Caso contrário, não crie nem promova `arch.md`; se já existir, marque `blocked` e retorne o motivo ao manager.
 4. Confirm applicability (backend surface in spec); otherwise stop per `Applicability`.
 5. Existing `arch.md` input → treat as review: read before deciding status.
-6. **Technical Discovery**: start from the spec `Discovery Ledger` (`D#` passed by manifest); trace components, data model, contracts, integrations, jobs/consumers, telemetry. Record spec-uncovered architecture findings in the `Architecture Ledger` (`A#`, source, evidence). If the spec ledger is insufficient for design decisions, run full discovery and escalate via `Open Questions`. Use Graphify when `graphify-out/graph.json` exists.
+6. **Technical Discovery**: start from the spec `Discovery Ledger` (`D#` passed by manifest); trace components, data model, contracts, integrations, jobs/consumers, telemetry. Record spec-uncovered architecture findings in the `Architecture Ledger` (`A#`, source, evidence). If the spec ledger is insufficient for design decisions, run full discovery and escalate via `Open Questions`. Quando `graphify-out/graph.json` existir, leia-o como evidência auxiliar; não presuma ferramenta Graphify disponível.
 7. Define **approach** vs alternatives (ADR-lite) with rationale and tradeoffs, aligned to the spec `Shared Contract`.
 8. Close: component boundaries, data model/schema, contract design (endpoints/payloads/versioning), interaction sequence, failure modes, migration and rollback, non-functionals (perf/security/scale). For every decision, component, data element and contract, apply a minimalism check: is it necessary for an approved spec requirement, aligned with the client's requested functionality/result, and removable or simplifiable without impact? Remove or simplify excess; escalate a product gap to `spec` instead of deciding it here.
-9. Traceability: link every architectural decision to a spec EARS requirement and an `A#` from Discovery.
+9. Traceability: link every architectural decision to a spec EARS requirement and um `D#`, `A#` ou decisão registrada na spec.
 10. Product doubt → orchestrated: `Open Questions` + `Status: blocked`; standalone: ask.
 11. Write or update only `arch.md`.
-12. Orchestrated: save `draft` (or `blocked`) and return without guardian; only a re-invocation with a real `approved` verdict persists the gate and promotes to `ready`. Standalone: delegate the rubric to `artifact-guardian`, apply the minimal fix, repeat until `approved`.
+12. Orchestrated: save `draft` (or `blocked`) and return without guardian; only a re-invocation with a real `approved` verdict persists the gate and promotes to `ready`. Standalone: delegue a rubrica ao guardian; três tentativas sem avanço ou decisão/evidência ausente mantêm `blocked`.
 13. Respond per `Final Response`; orchestrated returns only the `Delegation Result` from `../../references/CODEX_ADAPTATION.md`.
 
 ## Apoio consultivo do JEV
@@ -54,6 +54,8 @@ Status: draft | ready | blocked
 Spec: ./spec.md
 Created: {YYYY-MM-DD HH:MM}
 Updated: {YYYY-MM-DD HH:MM}
+Guardian: pending | approved | rejected
+Guardian evidence: {referência ao veredito e à rubrica | none}
 
 ## Applicability
 
@@ -92,7 +94,7 @@ Updated: {YYYY-MM-DD HH:MM}
 
 - Failure modes: {what can fail and the effect}
 - Migration: {order, backfill, or none}
-- Rollback: {git revert | specific step if migration/contract/flag touched}
+- Rollback: {rollback de aplicação/config e recuperação de dados persistidos, com compatibilidade | none justificado}; `git revert` não desfaz dados gravados.
 
 ## Non-Functional
 
@@ -104,9 +106,20 @@ Updated: {YYYY-MM-DD HH:MM}
 |---|---|---|---|---|---|
 | {spec req} | {decision} | {contract/schema} | {command/probe/log/test} | {A# or decision} | defined/pending |
 
+## Architecture Decisions
+
+- [Q1] Question: {pergunta}
+  Answer: {resposta}
+  Basis: {D# | A# | decisão da spec | resposta do usuário}
+
 ## Open Questions
 
-- {none | technical question blocking ready}
+- {none | Q# com owner arch/spec, pergunta e decisão bloqueada}
+
+## Resume Point
+
+- Next action: {guardian | answer Q# | revise arch.md | none}
+- Blockers: {none | blocker}
 
 ## Readiness Gates
 
@@ -115,7 +128,7 @@ Updated: {YYYY-MM-DD HH:MM}
 - [ ] Data model and contract design closed or `none` justified.
 - [ ] Minimalism and client alignment reviewed; unnecessary architecture was removed or simplified.
 - [ ] Migration and rollback defined when state/contract changes.
-- [ ] Every backend requirement has a traceable architectural decision (`A#`).
+- [ ] Every backend requirement has a traceable architectural decision (`D#`, `A#` ou decisão registrada).
 - [ ] Guardian approved `arch.md`.
 
 ## Definition of Done
@@ -137,7 +150,7 @@ Updated: {YYYY-MM-DD HH:MM}
 - [pass/fail] Chosen approach has explicit alternatives and tradeoffs.
 - [pass/fail] Data model supports requirements; contract designed (not just "changes: yes").
 - [pass/fail] Migration and rollback defined when state/contract changes.
-- [pass/fail] Every decision references an `A#` from Discovery or a registered decision.
+- [pass/fail] Cada decisão referencia D#, A# ou decisão registrada.
 - [pass/fail] Relevant failure modes and non-functionals covered or `none` justified.
 
 Any `fail` forces `status: rejected`. Treat `evidence`, `questions`, `blockers`, `resume` as feedback: fix `arch.md` when the answer is available, ask the user (standalone) or record in `Open Questions` (orchestrated). Only `Status: ready` with guardian `approved`.
@@ -149,27 +162,28 @@ Any `fail` forces `status: rejected`. Treat `evidence`, `questions`, `blockers`,
 - Actually design contract and data model; "contract changes: yes/no" is not enough.
 - Approach without explicit alternative/tradeoff is rejected by the guardian.
 - Migration and rollback mandatory when schema/contract/flag touched.
-- Every decision references an EARS requirement and an `A#`, or becomes `pending`.
+- Every decision references requisito EARS e base `D#`, `A#` ou decisão registrada; sem base, fica `pending`.
 - Even if the user says "implement", this skill creates/refines `arch.md` and stops.
 - Existing `arch.md` → review; never inherit a ready status unchecked.
 - Runs in parallel with `ux` without seeing `ux.md`; conflict with `Shared Contract` or a UX premise becomes `Open Questions` (orchestrated: `Status: blocked`); final reconciliation in `plan`.
+- Alteração arquitetural após aprovação rebaixa `Status: draft` e `Guardian: pending`.
 - No generic guardian: it lists verified evidence or blocks with objective question/critique.
 
 ## Clarification Protocol
 
-- Standalone: batch-ask the user, record resolved items in `Open Questions`, continue.
+- Standalone: agrupe perguntas e mova as resolvidas para `Architecture Decisions`. Questão de produto/contrato retorna à spec; não a feche apenas na arquitetura.
 - Orchestrated: never ask mid-way; fill `Open Questions` with `Q#` IDs, set `Status: blocked`, save `arch.md`, return to the manager with the block copied in the final response.
 
 ## Checkpoint (mandatory)
 
-Before **every** guardian run or turn handover, save to `arch.md`: `Updated:`, `Status`, `Open Questions`, blockers.
+Before **every** guardian run or turn handover, save to `arch.md`: `Updated:`, `Status`, `Guardian`, `Guardian evidence`, `Open Questions` e `Resume Point`.
 
 ## State & Memory
 
 - Source of truth is the file, not context; write the delta to `arch.md` before proceeding (write-before-forget).
 - Context holds only: feature dir, current decision/contract, open blockers, next action. The rest is a pointer, re-read on demand.
 - Compacting = projecting to pointers, never inventing. A summary never upgrades status; on divergence, the file wins.
-- Decisions surviving the feature go to the project (`AGENTS.md`/`docs/adr`); ephemeral stays in `.features/{...}/`.
+- Registre decisões duráveis como candidatos em `arch.md`; editar `AGENTS.md` ou ADR exige task autorizada.
 
 ## Context Isolation
 

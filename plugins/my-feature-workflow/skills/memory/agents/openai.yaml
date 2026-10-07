@@ -1,5 +1,5 @@
 interface:
-  display_name: "Entity Memory"
+  display_name: "Memória Técnica do Projeto"
   short_description: "Mantém a memória técnica dos componentes"
-  default_prompt: "Use $my-feature-workflow:memory para atualizar a memória técnica do domínio."
+  default_prompt: "Use $my-feature-workflow:memory para atualizar a documentação técnica versionada do repositório atual."
 

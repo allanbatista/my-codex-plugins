@@ -9,6 +9,7 @@ import subprocess
 import sys
 import unittest
 from pathlib import Path
+from http.client import IncompleteRead
 from unittest.mock import patch
 from urllib.error import HTTPError, URLError
 
@@ -61,6 +62,13 @@ class RequestTests(unittest.TestCase):
             with self.subTest(change=change), self.assertRaises(ValueError):
                 jev.validate_request({**request(), **change})
 
+    def test_rejects_unknown_fields_invalid_user_and_empty_model(self):
+        for change in ({"api_key": "secret"}, {"unknown": 1}, {"user": 123},
+                       {"user": "x" * 257}, {"user": ""}, {"model": "typesafe/jev-"}):
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                jev.validate_request({**request(), **change})
+        jev.validate_request({**request(), "user": "test-user"})
+
     def test_rejects_invalid_questions(self):
         cases = [
             {"type": "noul", "instructions": ""},
@@ -74,6 +82,19 @@ class RequestTests(unittest.TestCase):
         for question in cases:
             with self.subTest(question=question), self.assertRaises(ValueError):
                 jev.validate_request({**request(), "questions": {"test": question}})
+
+    def test_remote_option_and_level_limits(self):
+        for kind, limit in (("choice", 255), ("score", 10)):
+            for count in (limit, limit + 1):
+                criteria = ({str(i): str(i) for i in range(count)} if kind == "choice"
+                            else [str(i) for i in range(count)])
+                payload = {**request(), "questions": {"q": {
+                    "type": kind, "instructions": "Classifique.", "criteria": criteria}}}
+                if count == limit:
+                    jev.validate_request(payload)
+                else:
+                    with self.assertRaises(ValueError):
+                        jev.validate_request(payload)
 
     def test_rejects_nonstandard_and_duplicate_json(self):
         for raw in ('{"state": NaN}', '{"x": Infinity}', '{"x": 1, "x": 2}', '{', b'"\xff"'):
@@ -108,6 +129,31 @@ class ResponseTests(unittest.TestCase):
             with self.subTest(key=key, change=change), self.assertRaises(ValueError):
                 jev.validate_response(result, request()["questions"])
 
+    def test_rejects_inconsistent_typed_answers(self):
+        for key, change in (("topic", {"choice": "account"}),
+                            ("topic", {"confidence": 0.1}),
+                            ("refund_explicitness", {"score": 0.1}),
+                            ("refund_explicitness", {"confidence": 0.1})):
+            result = response()
+            result["answers"][key].update(change)
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                jev.validate_response(result, request()["questions"])
+
+    def test_rejects_incomplete_distribution_with_many_options(self):
+        criteria = {str(index): str(index) for index in range(100)}
+        questions = {"q": {"type": "choice", "instructions": "Classifique.", "criteria": criteria}}
+        result = {**response(), "answers": {"q": {
+            "type": "choice", "choice": "0", "confidence": 0,
+            "probabilities": {key: 0.005 for key in criteria}}}}
+        with self.assertRaises(ValueError):
+            jev.validate_response(result, questions)
+
+    def test_accepts_rounding_and_tied_modes(self):
+        result = response()
+        result["answers"]["topic"].update(choice="billing", confidence=0,
+                                         probabilities={"billing": 0.33, "account": 0.33, "other": 0.33})
+        jev.validate_response(result, request()["questions"])
+
     def test_rejects_error_and_missing_accounting(self):
         for change in ({"error": {"code": 400}}, {"usage": None}, {"id": ""}, {"model": None},
                        {"usage": {"input_tokens": 1, "output_tokens": 1, "cost": -1}}):
@@ -129,7 +175,7 @@ class TransportTests(unittest.TestCase):
 
     def test_failures_do_not_leak_remote_body_or_retry(self):
         failures = [HTTPError(jev.ENDPOINT, code, "error", {}, io.BytesIO(b"private-key private-state"))
-                    for code in (400, 401, 402, 429, 503)] + [URLError("private-key"), TimeoutError()]
+                    for code in (400, 401, 402, 429, 503)] + [URLError("private-key"), TimeoutError(), IncompleteRead(b"private-state", 100)]
         for failure in failures:
             with self.subTest(failure=type(failure).__name__), patch.object(jev, "build_opener") as factory:
                 factory.return_value.open.side_effect = failure
@@ -137,6 +183,30 @@ class TransportTests(unittest.TestCase):
                     jev.submit(request(), "private-key", 10)
                 self.assertNotIn("private", str(caught.exception))
                 self.assertEqual(factory.return_value.open.call_count, 1)
+
+    def test_preserves_safe_retry_after_without_remote_body(self):
+        failure = HTTPError(jev.ENDPOINT, 429, "private-state", {"Retry-After": "30"},
+                            io.BytesIO(b"private-state"))
+        with patch.object(jev, "build_opener") as factory:
+            factory.return_value.open.side_effect = failure
+            with self.assertRaisesRegex(ValueError, "Retry-After: 30") as caught:
+                jev.submit(request(), "private-key", 10)
+            self.assertNotIn("private", str(caught.exception))
+            self.assertEqual(factory.return_value.open.call_count, 1)
+
+    def test_ignores_sensitive_retry_after_and_accepts_http_date(self):
+        for header, expected in (("private-state", None),
+                                 ("Wed, 07 Oct 2026 22:00:00 GMT", "Retry-After:")):
+            failure = HTTPError(jev.ENDPOINT, 429, "error", {"Retry-After": header}, None)
+            with patch.object(jev, "build_opener") as factory:
+                factory.return_value.open.side_effect = failure
+                with self.assertRaises(ValueError) as caught:
+                    jev.submit(request(), "private-key", 10)
+                self.assertNotIn("private", str(caught.exception))
+                if expected:
+                    self.assertIn(expected, str(caught.exception))
+                else:
+                    self.assertNotIn("Retry-After:", str(caught.exception))
 
     def test_rejects_redirect_and_invalid_credential(self):
         with self.assertRaises(ValueError):

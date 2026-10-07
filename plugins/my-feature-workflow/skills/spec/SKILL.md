@@ -1,6 +1,6 @@
 ---
 name: spec
-description: Cria, revisa e mantém apenas o `spec.md` de uma feature em `.features/{YYYY-MM-DD}_{HHMM}-{short-desc}/spec.md`. Use como `$my-feature-workflow:spec` para especificação, contrato de produto, Definition of Done, classificação de intenção, esclarecimento de requisitos ou revisão antes do plano técnico.
+description: Cria, revisa e mantém `spec.md` e registra a instrução literal em `user-instructions.md`, dentro de `.features/{YYYY-MM-DD}_{HHMM}-{short-desc}/`. Use como `$my-feature-workflow:spec` para especificação, contrato de produto, Definition of Done, classificação de intenção, esclarecimento de requisitos ou revisão antes do plano técnico.
 ---
 
 # Feature Spec
@@ -9,9 +9,9 @@ description: Cria, revisa e mantém apenas o `spec.md` de uma feature em `.featu
 
 Read and follow `../../references/CODEX_ADAPTATION.md` for Codex runtime, delegation, isolation, state reconciliation, and checkpoints.
 
-Autoria e guardian usam `spawn_agent` com `model: "gpt-6.1-sol"`, `reasoning_effort: "max"` e `fork_turns: "none"`.
+Autoria e guardian usam `spawn_agent` com `model: "gpt-6.1-sol"`, `reasoning_effort: "high"` e `fork_turns: "none"`.
 
-Use this skill to close the product contract before any technical plan. It may only edit feature workflow docs — never product code, tests, configs, migrations, or files outside the feature folder.
+Use this skill to close the product contract before any technical plan. Edite somente `spec.md` e `user-instructions.md` dentro da feature; nunca manifest, plan, produto, testes, configs ou migrations.
 
 No guesswork: investigate before concluding, cite concrete evidence, and record any claim you cannot confirm via file, command, log, test, browser, or user response as `pending`.
 
@@ -19,21 +19,21 @@ When invoked by another feature-workflow skill, run as a child `delegate` with c
 
 ## Workflow
 
-1. Identify project root and feature folder. In real doubt: standalone asks; orchestrated records in `Clarifications Needed`. Use an existing `.features/{YYYY-MM-DD}_{HHMM}-{short-desc}/` when indicated; otherwise create one with local date/time and kebab-case ASCII `short-desc`.
-2. Persist the literal user instruction in `user-instructions.md` (feature folder) with date/time before any processing; never summarize, edit, or remove earlier instructions.
-3. Read the project `AGENTS.md`.
+1. Leia o `AGENTS.md` do projeto.
+2. Identify project root and feature folder. In real doubt: standalone asks; orchestrated records in `Clarifications Needed`. Use an existing `.features/{YYYY-MM-DD}_{HHMM}-{short-desc}/` when indicated; otherwise create one with local date/time and kebab-case ASCII `short-desc`.
+3. Persist the literal user instruction in `user-instructions.md` (feature folder) with date/time before any processing; never summarize, edit, or remove earlier instructions.
 4. Determine execution mode: **standalone** (user invoked the skill directly; can answer questions) or **orchestrated** (invoked by another feature-workflow skill with isolated context; cannot ask mid-run). See `Clarification Protocol`.
 5. If input is a feature dir or file (`manifest.md`, `spec.md`, `plan.md`), treat as review: read existing feature files before deciding status (pending questions, contradictory decisions, weak DoD, missing contract/persistence, spec/plan/manifest divergence, missing evidence).
-6. Run `Phase 0: Discovery` as method, not wish: sweep dimensions — contracts/APIs, schemas/persistence, routes/handlers, consumers/jobs/queues, configs/flags, existing tests, external dependencies, telemetry/logs, owners — and **trace at least one current flow end to end**. Record every finding in the `Discovery Ledger` with `ID` (`D#`), source, evidence, impact. Claims without evidence become `pending`. Use Graphify when `graphify-out/graph.json` exists.
+6. Run `Phase 0: Discovery` as method, not wish: sweep dimensions — contracts/APIs, schemas/persistence, routes/handlers, consumers/jobs/queues, configs/flags, existing tests, external dependencies, telemetry/logs, owners — and **trace pelo menos um fluxo atual ponta a ponta, quando existir**. Para superfície comprovadamente nova, registre `none — greenfield` com base em `D#`; ausência de fluxo existente não é uma pendência. Record every finding in the `Discovery Ledger` with `ID` (`D#`), source, evidence, impact. Claims without evidence become `pending`. Quando `graphify-out/graph.json` existir, leia-o como evidência auxiliar; não presuma ferramenta Graphify disponível.
 7. Reflect and record the user's real intent (localized/focused vs end-to-end feature) with justification from Discovery findings.
-8. Raise material clarifications via the taxonomy (see `Clarification Protocol`), prioritized by (Impact × Uncertainty), high 5 high-impact per round. Only a doubt that **does not change** scope, acceptance, contract, persistence, UX, security, rollout, or validation may become an explicit assumption.
+8. Raise material clarifications via the taxonomy (see `Clarification Protocol`), prioritized by (Impact × Uncertainty), no máximo 5 de alto impacto per round. Only a doubt that **does not change** scope, acceptance, contract, persistence, UX, security, rollout, or validation may become an explicit assumption.
 9. Resolve per mode: standalone asks in batch and waits; orchestrated fills `Clarifications Needed`, sets `Status: blocked`, returns control to the manager.
 10. Build traceability: every requirement in **EARS** form linked to a Discovery `D#` or a recorded decision; every acceptance criterion in **Given/When/Then** with a validation surface (see `Requirements Grammar`).
-11. Apply the **Minimalism Gate** to every requirement. Explicitly ask: (a) was it literally requested in `user-instructions.md`? (b) is it fundamental to, and aligned with, the client's requested functionality/result? (c) what can be removed or simplified without impacting the request? If (a) or (b) is no, move it to `Out of Scope` or raise a question; if (c) identifies a safe reduction, simplify before proceeding. Always question motivation: who asked and why; record `none` when no safe removal remains.
+11. Apply the **Minimalism Gate** to every requirement. Explicitly ask: (a) was it literally requested in `user-instructions.md`? (b) is it fundamental to, and aligned with, the client's requested functionality/result? (c) what can be removed or simplified without impacting the request? Se (a) e (b) forem não, move it to `Out of Scope` or raise a question; if (c) identifies a safe reduction, simplify before proceeding. Always question motivation: who asked and why; record `none` when no safe removal remains.
 11b. Fill the **Scope Size Estimate** from the requirements and Discovery: count NEW surfaces the feature creates beyond the literal request (APIs/routes, tables/collections, jobs/consumers/queues, screens/pages, packages, workflows) and estimate files/lines (product vs tests vs docs/CI). Compare with the literal request magnitude. **Any expansion beyond the literal request requires user confirmation recorded in `Questions and Decisions` (origin: user) — a guardian approval is not enough.** Without it, move the expansion to `Clarifications Needed` and set `Status: blocked`.
 12. Explicitly close contract, persistence, mandatory evidence, and out-of-scope before `Status: ready`.
 13. Write or update only `spec.md`. Do not write `plan.md`.
-14. Apply the **Fail-Closed Clarification Gate**. Orchestrated: record `draft` (or `blocked`) and return without running guardian; only a re-invocation with a real `approved` verdict may persist the gate and promote to `ready`. Standalone: delegate the rubric to `artifact-guardian`, apply the minimal fix, repeat until `approved`.
+14. Apply the **Fail-Closed Clarification Gate**. Orchestrated: record `draft` (or `blocked`) and return without running guardian; only a re-invocation with a real `approved` verdict may persist the gate and promote to `ready`. Standalone: delegue a rubrica ao guardian, aplique correções acionáveis e limite a três tentativas sem avanço. Decisão ou evidência ausente mantém `blocked` com motivo exato.
 15. Respond per `Final Response`; orchestrated returns only the `Delegation Result` from `../../references/CODEX_ADAPTATION.md`.
 
 ## Apoio consultivo do JEV
@@ -76,6 +76,8 @@ Calibration:
 Status: draft | ready | blocked
 Created: {YYYY-MM-DD HH:MM}
 Updated: {YYYY-MM-DD HH:MM}
+Guardian: pending | approved | rejected
+Guardian evidence: {referência ao veredito e à rubrica | none}
 
 ## Objective
 
@@ -100,7 +102,7 @@ Updated: {YYYY-MM-DD HH:MM}
 ## Actors and Flows
 
 - Actors/systems affected: {users, systems, jobs, consumers, APIs, or none}
-- Current flow: {current flow traced end to end, referencing Discovery D#; `pending` only if the feature is provably greenfield}
+- Current flow: {fluxo atual ponta a ponta, base D# | none — greenfield comprovado, base D#}
 - Target flow: {expected behavior}
 
 ## Scope
@@ -121,20 +123,22 @@ Updated: {YYYY-MM-DD HH:MM}
 
 ## Questions and Decisions
 
+`C#` usa uma sequência única com `Clarifications Needed`; ao resolver, mova o item sem alterar seu ID.
+
 - [C1] Q: {question}
   A: {answer/decision} — origin: {user | recorded decision | explicit assumption}
 
 ## Requirements Traceability
 
-| Need | Requirement (EARS) | Acceptance criterion (Given/When/Then) | Validation surface | Basis | Status |
-|---|---|---|---|---|---|
-| {user/system need} | {EARS requirement} | {Given/When/Then criterion} | {frontend/backend/job/infra/browser/API/consumer} | {Discovery D# or decision} | defined/pending |
+| ID | Need | Requirement (EARS) | Acceptance criterion (Given/When/Then) | Validation surface | Basis | Status |
+|---|---|---|---|---|---|---|
+| R1 | {user/system need} | {EARS requirement} | AC1.1 — {Given/When/Then criterion} | {superfície aplicável} | {D# ou C#} | defined/pending |
 
 ## Contract and Persistence
 
 - Changed contracts: {public/internal contracts or none}
 - Persistence: {where state/config/data lives, or none}
-- Validation surfaces: {frontend/backend/job/infra/browser/API/consumer}
+- Validation surfaces: {frontend/backend/job/infra/browser/API/consumer/data/database/integration/CLI/documentation}
 - Ambiguities: {none | pending decision}
 
 ## Shared Contract
@@ -147,15 +151,11 @@ Updated: {YYYY-MM-DD HH:MM}
 - Minimum sequence: {who calls whom, order, or none}
 - Basis: {D# or decision}
 
-## Acceptance Criteria
-
-- {Given <context>, When <action>, Then <observable result>}
-
 ## Clarifications Needed
 
-> none = nothing blocks `ready`. high 5 high-impact items, prioritized by (Impact × Uncertainty). Trivial doubts don't belong here: they become explicit assumptions in `Questions and Decisions` or `Out of Scope`.
+> none = nothing blocks `ready`. no máximo 5 de alto impacto items, prioritized by (Impact × Uncertainty). Trivial doubts don't belong here: they become explicit assumptions in `Questions and Decisions` or `Out of Scope`.
 
-- [C1] Category: {functional scope | data model | flow/UX | non-functional | integration/dependencies | edge cases/failures | contract | persistence | rollout | terminology}
+- [C1] Category: {functional scope | data model | flow/UX | non-functional | integration/dependencies | edge cases/failures | contract | persistence | rollout | terminology | security | constraints/tradeoffs | completion signals/DoD}
   Question: {high-impact question}
   Blocks: {scope | contract | persistence | acceptance | rollout | validation}
   Options: {A) ... | B) ... | short answer}
@@ -174,10 +174,10 @@ Updated: {YYYY-MM-DD HH:MM}
 
 ## Definition of Done
 
-- [ ] Complete product result.
+- [ ] Objetivo e requisitos cobertos por critérios de aceite observáveis.
 - [ ] Discovery and traceability support scope and acceptance criteria.
 - [ ] Changed public/internal contracts are listed.
-- [ ] Practical validation with real evidence or exact blocker recorded.
+- [ ] Métodos de validação e evidências esperadas definidos; pré-requisitos ausentes registrados.
 - [ ] Needed automated tests are split between task focus and final phase gate.
 - [ ] Required real evidence for frontend/backend/job/infra is defined.
 - [ ] Guardian approved the spec.
@@ -216,18 +216,18 @@ Any `fail` forces `status: rejected`. Treat `evidence`, `questions`, `blockers`,
 - Persist the literal user instruction in `user-instructions.md` (feature folder) before any processing; define scope and requirements against it and question motivation.
 - Do not mark requirements, scope, contracts, persistence, or validation as defined without evidence or a recorded decision.
 - No `Status: ready` without `Discovery Ledger`, `Requirements Traceability`, and `Spec Readiness Gates` filled and `Clarifications Needed` = none.
-- Done = behavior validated in practice with evidence, not code review.
+- Spec `ready` significa contrato e critérios aprovados. Produto `done`, fora desta skill, exige validação prática com evidências.
 - Even if the user says "fix", "implement", or "execute", create/refine `spec.md` and stop; no product patches.
 - Start with the smallest scope faithful to the request; do not turn a localized fix into an end-to-end feature without evidence or an explicit decision.
 - Any requirement beyond the minimum to complete the task goes to `Out of Scope`, even if useful; it returns only with an explicit user request or decision (check the literal instruction). A requirement simplifiable without losing acceptance must be simplified. Always question motivation.
 - Scope expansion beyond the literal request (new APIs/tables/jobs/screens/packages/workflows not mentioned by the user) is a material decision: ask the user or record `Clarifications Needed`. Guardian approval is not user confirmation.
 - If real intent is ambiguous between point fix and end-to-end feature, record `pending` in `Intent Classification` and ask before `Status: ready`.
 - `Status: ready` only when `plan.md` can be written without pending product decisions and the guardian approves.
-- No `Status: ready` if contract, persistence, harness, affected user, or out-of-scope is ambiguous.
+- No `Status: ready` if contract, persistence, validation surface or required evidence, affected user, or out-of-scope is ambiguous.
 - When ambiguity blocks safe execution, ask the user (standalone) or record in `Clarifications Needed` and set `Status: blocked` (orchestrated).
 - On receiving an existing file or directory, treat as review: fix/refine `spec.md` before concluding; never accept an inherited ready status unchecked.
 - If `plan.md` or `manifest.md` reveals a product gap, pull it into `spec.md` as a pending question/decision.
-- If `manifest.md` exists, update only spec links/status as needed for consistency.
+- Se o manifesto precisar de reconciliação, retorne links/status ao manager; esta skill não edita `manifest.md`.
 - Do not accept a generic guardian; it must list checked evidence or block with an objective question/critique.
 
 ## Clarification Protocol
@@ -248,16 +248,16 @@ Resume (orchestrated), when re-invoked with answers referenced by `C#`:
 
 ## Checkpoint (mandatory)
 
-Before **each** guardian or yielding the turn, record in `spec.md`: `Updated:`, `Status`, implicit resume point (next clarification or guardian), and blockers. Never run guardian with an outdated `spec.md`.
+Before **each** guardian or yielding the turn, record in `spec.md`: `Updated:`, `Status`, `Guardian`, `Guardian evidence`, implicit resume point (next clarification or guardian), and blockers. Never run guardian with an outdated `spec.md`.
 
 ## State & Memory
 
 - The file is the source of truth, not the context. Write the delta into `spec.md` (Discovery Ledger, decisions, status) before moving on (write-before-forget).
 - Context keeps only: feature dir, current requirement/clarification, open blockers, next action. Everything else is a pointer (path) re-read on demand.
 - Compacting = projecting into pointers, never inventing. A summary never upgrades status (pending→confirmed/ready). On divergence, the file wins and is re-read.
-- This spec's `Validation surfaces` are the gate signal for `ux` (frontend) and `arch` (backend/API/job/consumer/infra) at the solution stage; keep them explicit. Mapping: `frontend`→`ux`; `backend`/`API`/`job`/`consumer`/`infra`→`arch`; `browser` without UI change→harness in `plan`/`execute`; `browser` with UI→also `ux`.
+- This spec's `Validation surfaces` are the gate signal for `ux` (frontend) and `arch` (backend/API/job/consumer/infra) at the solution stage; keep them explicit. Mapping: `frontend`→`ux`; `backend`/`API`/`job`/`consumer`/`infra`/`data`/`database`/`integration`→`arch`; `browser` without UI change→harness in `plan`/`execute`; `browser` with UI→also `ux`.
 - `Shared Contract` must be closed before the manifest spawns `ux`∥`arch`; conflicts unresolved here become `pending` and block `ready`.
-- What survives the feature (convention, domain terminology) goes to the project (`AGENTS.md`); ephemeral content stays in `.features/{...}/`.
+- Retorne convenções e terminologia duráveis ao manager como candidatos; não edite `AGENTS.md` ou arquivos fora da feature.
 
 ## Context Isolation
 

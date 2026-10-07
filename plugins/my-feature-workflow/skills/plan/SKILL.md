@@ -9,9 +9,9 @@ description: Cria, revisa e mantém apenas o `plan.md` técnico de uma feature e
 
 Read and follow `../../references/CODEX_ADAPTATION.md` for Codex runtime, delegation, isolation, state reconciliation and checkpoints.
 
-Autoria e guardian usam `spawn_agent` com `model: "gpt-6.1-sol"`, `reasoning_effort: "max"` e `fork_turns: "none"`.
+Autoria e guardian usam `spawn_agent` com `model: "gpt-6.1-sol"`, `reasoning_effort: "high"` e `fork_turns: "none"`.
 
-Scope: feature workflow docs only — never product code, tests, configs, migrations or files outside the feature folder.
+Escopo: somente `plan.md` — never product code, tests, configs, migrations or files outside the feature folder.
 
 No guessing: investigate before concluding, cite concrete evidence, register as blocker any premise unconfirmable via file, command, log, test, browser or user answer.
 
@@ -22,19 +22,19 @@ Invoked by another feature-workflow skill? Run as child `delegate`, contexto mí
 1. Read project `AGENTS.md`.
 2. Determine mode: **standalone** (direct invocation) or **orchestrated** (child of `manifest`). If input is a feature dir or file, read existing artifacts before deciding status.
 3. Locate the feature `spec.md`. If missing, register blocker and return to manager; do not emit `$my-feature-workflow:spec`. Read `ux.md` and `arch.md` when present (solution sources: usability/architecture); reconcile contract conflicts, register blocker if unresolvable.
-4. Review existing state: open questions, contradictory decisions, weak DoD, missing contract/persistence/harness, spec/plan/manifest divergence, missing evidence.
+4. Review existing state: open questions, contradictory decisions, weak DoD, missing contract/persistence/validation handoff, spec/plan/manifest divergence, missing evidence.
 5. If `spec.md` is `draft` or `blocked`, do not invent product decisions; record the block.
 6. Preflight before planning implementation: AGENTS, Graphify when present, worktree, affected contracts, existing/new files, available validation commands.
 7. Produce `Impact Map` before phases/tasks: affected surfaces, evidence, files/owners, need for change, validation, risk. Backend tasks derive from `arch.md` decisions; frontend tasks from `ux.md`. The plan reconciles both parallel solutions.
 8. Each task/phase derives from one or more `Impact Map` rows.
 9. Build a DAG of phases/tasks: dependencies, write sets, shared validations, sync points.
 10. Group parallel batches when tasks/phases are independent, have disjoint write sets and own validation.
-11. If contract, persistence, harness, Impact Map or target files are ambiguous, register blocker in `plan.md` with `Escalation: spec | ux | arch | manifest` and return to manager — this skill never edits `spec.md`/`ux.md`/`arch.md`; never create an executable plan by guessing.
+11. If contract, persistence, validation handoff, Impact Map or target files are ambiguous, register blocker in `plan.md` with `Escalation: spec | ux | arch | manifest` and return to manager — this skill never edits `spec.md`/`ux.md`/`arch.md`; never create an executable plan by guessing.
 12. Create/update only `plan.md`.
 13. Orchestrated: record `draft` (or `blocked`) and return without guardian; only a re-invocation with real verdict `approved` persists the gate and promotes to `ready`. Standalone: delegate the rubric to `artifact-guardian`.
-14. Once `plan.md` is `ready` + `approved`, the next authorship stage is `validation`: a `delegate` that authors `validation.md` (the single source of truth for the validation harness/evidence) and submits it to its own `artifact-guardian`. Do `not` run `validation` while the plan guardian is `pending`/`rejected`.
-15. Standalone: if guardian rejects, apply the smallest needed fix in `plan.md` or register blocker and re-validate. Never conclude with guardian pending or rejected.
-16. Update status before and after each task during execution.
+14. Após `plan.md` ficar `ready` com guardian `approved`, encerre esta skill. O manager despacha `validation`; standalone indica essa próxima etapa. Esta skill não escreve nem delega `validation.md`. Execução permanece bloqueada até o plano de validação estar `ready` e aprovado.
+15. Standalone: rejeição exige o menor ajuste; três tentativas sem avanço ou decisão/evidência ausente mantêm `blocked`.
+16. Durante execução, `execute` atualiza status e evidência antes/depois de cada task.
 17. Orchestrated: return only the `Delegation Result` (see `../../references/CODEX_ADAPTATION.md`); else respond per `Final Response`.
 
 ## Apoio consultivo do JEV
@@ -60,7 +60,7 @@ Updated: {YYYY-MM-DD HH:MM}
 - Never mark `done` without practical working evidence.
 - Record real files when they diverge from planned.
 - Record blockers with cause, impact and next action.
-- Do not start implementation if contract, persistence, harness or target files require guessing.
+- Do not start implementation if contract, persistence, validation handoff or target files require guessing.
 - Focused automated tests belong to the task worker; the broad suite belongs to the phase-final gate.
 
 ## Readiness Gates
@@ -78,7 +78,7 @@ Updated: {YYYY-MM-DD HH:MM}
 
 ## Impact Map
 
-| Surface | Evidence | Why it matters | Files/Owners | Change? | Validation | Risk/Notes |
+| Surface / R# / AC# | Evidence | Why it matters | Files/Owners | Change? | Validation | Risk/Notes |
 |---|---|---|---|---|---|---|
 | {backend/frontend/job/infra/API/browser/etc.} | {file, command, log, test, browser or decision} | {impact on requirement} | {paths/owners} | {yes/no/pending} | {concrete check} | {risk or blocker} |
 
@@ -86,10 +86,10 @@ Updated: {YYYY-MM-DD HH:MM}
 
 | Phase | New product files | New test files | Est. product lines | New surfaces | Vs literal request |
 |---|---|---|---|---|---|
-| {Phase N} | {n} | {n} | {n} | {APIs/tables/jobs/screens/packages/workflows} | {same magnitude | expansion} |
+| {Phase N} | {n} | {n} | {n} | {APIs/tables/jobs/screens/packages/workflows} | {same magnitude / expansion} |
 | **Total** | {n} | {n} | {n} | {count} | {verdict} |
 
-Scope Budget Gate (mandatory before `ready`): est. product lines > 2,000 OR new surfaces > 3 OR new product files > 8 AND the spec lacks user-confirmed expansion → blocker `Escalation: manifest` (user scope confirmation). Never `ready` with an open budget blocker.
+Scope Budget Gate: (`est. product lines > 2,000` OR `new surfaces > 3` OR `new product files > 8`) AND sem confirmação explícita do usuário em `spec.md` ou `manifest.md` → `Status: blocked`, `Escalation: manifest`. Nunca `ready` com esse blocker aberto.
 
 ## Phase 0: Preflight
 
@@ -121,6 +121,8 @@ Blockers:
 - {none}
 
 ### Task 1.1: {Name}
+
+Requirements: {R# / AC#}
 
 Status: pending | running | done | fail
 Owner/Subagent: {main | subagent-name | unassigned}
@@ -158,6 +160,8 @@ Pointer to `./validation.md` (single source of truth for the validation harness 
 ## Guardian Review
 
 Status: pending | approved | rejected
+Evidence:
+- {critério: pass|fail — prova inspecionada}
 Questions:
 - {none | questions blocking execution}
 Critiques:
@@ -176,16 +180,17 @@ Required Changes:
 
 Standalone runs `artifact-guardian` after updating `plan.md`; orchestrated leaves the guardian to the manager after receiving the artifact.
 
-Guardian never edits files. It validates adherence to spec and applicable solutions (`ux`/`arch`), Impact Map, target files, write sets, DAG, parallel batches, sync points, harness, DoD, blockers, resume point and evidence without guessing.
+Guardian never edits files. It validates adherence to spec and applicable solutions (`ux`/`arch`), Impact Map, target files, write sets, DAG, parallel batches, sync points, validation handoff, DoD, blockers, resume point and evidence without guessing.
 
 Mandatory rubric; record each result in the `evidence` field of the canonical `DELEGATION_RESULT`:
 
+- [pass/fail] Cada R#/AC# tem Impact Map e task/fase correspondente ou not-applicable justificado; toda task referencia seus R#/AC#.
 - [pass/fail] Impact Map covers all `Validation surfaces` of the spec (or justifies `not-applicable`).
 - [pass/fail] Frontend tasks derive from `ux.md`; backend tasks from `arch.md` (or spec when solution N/A).
 - [pass/fail] `ux`↔`arch`↔`Shared Contract` conflicts resolved in the plan or escalated with explicit `Escalation`.
 - [pass/fail] Write sets, DAG, batches and sync points are explicit and safe.
 - [pass/fail] `Size Estimate` is filled per phase and consistent with the Impact Map and the spec `Scope Size Estimate`; when the Scope Budget Gate trips and the spec lacks user-confirmed expansion, the plan must be `blocked` with `Escalation: manifest` — a `ready` plan that tripped the budget without user confirmation is a fail.
-- [pass/fail] `validation.md` is defined (or `not-applicable`) as the single source of truth for the harness/evidence, and its own `artifact-guardian` holds `approved` (concrete commands/checks live in the `validation.md` guardian rubric, not here).
+- [pass/fail] O plano mapeia requisitos/superfícies para o futuro `validation.md`, com aplicabilidade e resultado observável esperado. Esse arquivo não precisa existir durante o guardian do plano.
 
 Any `fail` forces `status: rejected`. Copy `evidence`, `questions`, `blockers` and `resume` to `Guardian Review`; fix `plan.md` when the answer is available or register blocker with `Escalation` when decision/evidence is missing. Use `Status: ready`/`done` only with guardian `approved`.
 
@@ -194,7 +199,7 @@ Any `fail` forces `status: rejected`. Copy `evidence`, `questions`, `blockers` a
 - Allowed statuses: `draft`, `ready`, `blocked`, `running`, `done`, `fail`.
 - Never plan files/commands/harness/dependencies/parallelism by assumption; confirm in repo or register blocker.
 - Never mark `plan.md` executable without a complete `Impact Map` and a complete `Size Estimate`.
-- Scope Budget Gate is mandatory: est. product lines > 2,000 OR new surfaces > 3 OR new product files > 8, without user-confirmed expansion in the spec, blocks the plan (`Escalation: manifest`). The user, not a guardian, confirms expansion.
+- Scope Budget Gate usa a expressão do template e bloqueia somente sem confirmação explícita do usuário (`Escalation: manifest`). The user, not a guardian, confirms expansion.
 - Every task/phase must reference a mapped surface; surface without evidence becomes blocker/pending.
 - Prefer parallelizable plans when safe: split tasks by disjoint write set, independent contract and own validation.
 - Do not serialize independent tasks for convenience; record an explicit parallel batch.
@@ -212,7 +217,7 @@ Any `fail` forces `status: rejected`. Copy `evidence`, `questions`, `blockers` a
 - On receiving an existing file/dir, treat as review: fix/refine `plan.md` before concluding; never accept inherited ready status unchecked.
 - If review reveals a pending product decision, register blocker in `plan.md` with `Escalation: spec` (or `ux`/`arch`) and return to `manifest` — do not edit other artifacts.
 - Never mark `done` if any phase/task still has a blocker, `pending` evidence, unproven DoD or unapproved guardian.
-- If `manifest.md` exists, update only status/resume point when needed.
+- Não edite `manifest.md`; retorne status, blockers e resume point ao manager.
 - Execution, operational resume or worker coordination requests: forward to `$my-feature-workflow:execute`.
 - Do not accept a generic guardian; it must list verified evidence or block with objective question/critique.
 
@@ -221,7 +226,7 @@ Any `fail` forces `status: rejected`. Copy `evidence`, `questions`, `blockers` a
 Repetitive work becomes a project skill, not boilerplate copied into the plan.
 
 - Trigger: the same recipe (sequence of steps/commands/validation) appears in ≥ 2–3 tasks/phases of the plan, or in previous features. Record the candidate as a note in `plan.md`.
-- Action: plan an extraction task delegating to a subagent (environment `create-skill`/`skill-creator` conventions) to implement a project-local skill in `{project}/skills/{skill-name}/`, with validation guardian. Subsequent tasks call the skill instead of re-deriving.
+- Ação: registre somente o candidato. Task de extração exige autorização específica, write set exclusivo e worker → validator.
 - Extraction runs **only** in the main worktree (base branch), **after** merging parallel features, **one at a time** — never parallel to another extraction or sub-feature worktrees. Exclusive write set: `{project}/skills/{skill-name}/`.
 - Guardrail (skill YAGNI): one-off does not become a skill. Plan extraction only with real repetition and a stable procedure.
 
@@ -235,7 +240,7 @@ Before **every** guardian, parallel batch or turn handoff, record in `plan.md`: 
 - Context holds only: feature dir, current phase/task, open blockers, next action. Everything else is a pointer (path + resume point) re-read on demand.
 - Before handing off/compacting: ensure real resume point/evidence in file; collapse `Loop Ledger` to last 10 + per-phase rollup; discard subagent transcripts (keep only {files, commands, evidence}).
 - Compact = project into pointers, never invent. A summary never upgrades status (pending→done). On divergence, the file wins; re-read.
-- Memory routing: what outlives the feature (durable architecture decision, repeated procedure turned skill) goes to the project; ephemera stays in `.features/{...}/`.
+- Registre candidatos duráveis no plano; promoção para documentação ou skills de projeto exige task autorizada.
 
 ## Context Isolation
 
@@ -251,7 +256,7 @@ Reply with:
 - `Summary`: technical goal of the plan and status.
 - `Will do`: main phases/tasks, parallel batches and sync order.
 - `Mapped impact`: affected surfaces and main evidence.
-- `Planned validation`: commands, browser/API/consumer checks, expected evidence.
+- `Planned validation`: superfícies e resultado observável esperado, com próximo passo em `./validation.md`; não duplique comandos.
 - `Open items`: blockers, open decisions or `none`.
 - `Evidence`: files read/updated and confirmed facts supporting the plan.
 

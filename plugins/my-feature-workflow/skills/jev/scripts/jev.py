@@ -5,13 +5,18 @@ import argparse
 import json
 import math
 import os
+import re
 import sys
+from email.utils import format_datetime, parsedate_to_datetime
 from pathlib import Path
+from http.client import HTTPException
 from urllib.error import HTTPError, URLError
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 ENDPOINT = "https://openrouter.ai/api/alpha/decisions"
 DEFAULT_MODEL = "typesafe/jev-1.13"
+REQUEST_FIELDS = frozenset({"model", "state", "questions", "provider", "session_id", "trace", "user"})
+MODEL_PATTERN = re.compile(r"~?typesafe/jev-[A-Za-z0-9][A-Za-z0-9._-]*\Z")
 
 
 def require(condition, message):
@@ -48,9 +53,10 @@ def parse_json(raw):
 
 def validate_request(payload):
     require(isinstance(payload, dict), "A requisição deve ser um objeto JSON.")
-    require(isinstance(payload.get("model"), str) and payload["model"].startswith(
-        ("typesafe/jev-", "~typesafe/jev-")
-    ), "Informe um modelo JEV da TypeSafe.")
+    require(not (set(payload) - REQUEST_FIELDS), "Campos de requisição não suportados.")
+    model = payload.get("model")
+    require(isinstance(model, str) and MODEL_PATTERN.fullmatch(model),
+            "Informe um modelo JEV da TypeSafe.")
     require(content(payload.get("state")), "state deve ser texto, objeto ou array não vazio.")
     questions = payload.get("questions")
     require(isinstance(questions, dict) and bool(questions), "questions deve ser um objeto não vazio.")
@@ -62,13 +68,13 @@ def validate_request(payload):
         require(content(question.get("instructions")), "instructions deve conter a pergunta.")
         criteria = question.get("criteria")
         if kind == "choice":
-            require(isinstance(criteria, dict) and len(criteria) >= 2,
-                    "Choice exige ao menos duas opções.")
+            require(isinstance(criteria, dict) and 2 <= len(criteria) <= 255,
+                    "Choice exige entre 2 e 255 opções.")
             require(all(isinstance(option, str) and option.strip() for option in criteria),
                     "Choice contém opção vazia.")
         elif kind == "score":
-            require(isinstance(criteria, list) and len(criteria) >= 2,
-                    "Score exige ao menos dois níveis ordenados.")
+            require(isinstance(criteria, list) and 2 <= len(criteria) <= 10,
+                    "Score exige entre 2 e 10 níveis ordenados.")
         elif "criteria" in question:
             require(isinstance(criteria, dict) and set(criteria) == {"true", "false"},
                     "Noul criteria deve definir true e false.")
@@ -82,6 +88,9 @@ def validate_request(payload):
     if "session_id" in payload:
         require(isinstance(payload["session_id"], str) and 0 < len(payload["session_id"]) <= 256,
                 "session_id deve ter de 1 a 256 caracteres.")
+    if "user" in payload:
+        require(isinstance(payload["user"], str) and 0 < len(payload["user"]) <= 256,
+                "user deve ter de 1 a 256 caracteres.")
     json.dumps(payload, allow_nan=False)
 
 
@@ -109,16 +118,35 @@ def validate_response(result, questions):
                 "Distribuição ausente ou diferente dos critérios.")
         require(all(number(value, 0, 1) for value in probabilities.values()),
                 "Probabilidade fora do intervalo 0 a 1.")
-        require(math.isclose(sum(probabilities.values()), 1, rel_tol=0,
-                             abs_tol=0.005 * len(options) + 1e-9),
+        total = sum(probabilities.values())
+        require(math.isclose(total, 1, rel_tol=0, abs_tol=0.02),
                 "Distribuição de probabilidades não soma aproximadamente 1.")
+        normalized = {option: value / total for option, value in probabilities.items()}
         if kind == "choice":
-            require(isinstance(answer.get("choice"), str) and answer["choice"] in options,
+            choice = answer.get("choice")
+            require(isinstance(choice, str) and choice in options,
                     "Choice retornou uma opção desconhecida.")
+            require(normalized[choice] == max(normalized.values()),
+                    "Choice não corresponde à opção mais provável.")
+            count = len(normalized)
+            expected_confidence = (max(normalized.values()) - 1 / count) / (1 - 1 / count)
         else:
-            require(number(answer.get("score"), 0, len(criteria) - 1), "Score fora da escala.")
+            score = answer.get("score")
+            require(number(score, 0, len(criteria) - 1), "Score fora da escala.")
+            values = [normalized[str(index)] for index in range(len(criteria))]
+            expected_score = sum(index * value for index, value in enumerate(values))
+            require(math.isclose(score, expected_score, rel_tol=0,
+                                 abs_tol=0.01 * (len(criteria) - 1) + 0.01),
+                    "Score não corresponde à distribuição.")
+            mode = values.index(max(values))
+            spread = sum(value * abs(index - mode) for index, value in enumerate(values))
+            even_spread = sum(abs(index - (len(values) - 1) / 2)
+                              for index in range(len(values))) / len(values)
+            expected_confidence = max(0.0, 1 - spread / even_spread)
             require(answer.get("legend") == {str(i): value for i, value in enumerate(criteria)},
                     "Legenda ausente ou diferente da escala enviada.")
+        require(math.isclose(answer["confidence"], expected_confidence, rel_tol=0, abs_tol=0.03),
+                "Confiança não corresponde à distribuição.")
     usage = result.get("usage")
     require(isinstance(usage, dict), "usage ausente.")
     require(number(usage.get("cost"), 0, float("inf")), "Custo ausente ou inválido.")
@@ -141,8 +169,19 @@ def submit(payload, key, timeout):
         with build_opener(NoRedirect()).open(request, timeout=timeout) as response:
             result = parse_json(response.read())
     except HTTPError as error:
-        raise ValueError(f"OpenRouter retornou HTTP {error.code}; julgamento interrompido.") from error
-    except (URLError, TimeoutError, OSError) as error:
+        retry_after = error.headers.get("Retry-After", "").strip() if error.headers else ""
+        detail = ""
+        if retry_after and len(retry_after) <= 128 and retry_after.isascii():
+            if retry_after.isdigit():
+                detail = f" Retry-After: {retry_after}."
+            else:
+                try:
+                    parsed = parsedate_to_datetime(retry_after)
+                    detail = f" Retry-After: {format_datetime(parsed)}."
+                except (TypeError, ValueError, OverflowError):
+                    pass
+        raise ValueError(f"OpenRouter retornou HTTP {error.code}; julgamento interrompido.{detail}") from error
+    except (URLError, TimeoutError, OSError, HTTPException) as error:
         raise ValueError("Falha de rede ou timeout; julgamento não disponível.") from error
     validate_response(result, payload["questions"])
     return result

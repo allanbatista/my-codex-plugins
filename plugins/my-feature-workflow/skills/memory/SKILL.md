@@ -1,6 +1,6 @@
 ---
 name: memory
-description: Mantém memória técnica de entidades, componentes, contratos e relacionamentos em memory/dominio/. Use como `$my-feature-workflow:memory` quando uma mudança criar, alterar, remover ou documentar componentes do domínio.
+description: Documenta entidades, componentes, contratos e relações do repositório em memory/dominio/ quando solicitado ou incluído no write set de um workflow autorizado. Use como `$my-feature-workflow:memory` para memória técnica do projeto; não para memória pessoal do Codex ou preferências do usuário.
 ---
 
 # Entity Memory Playbook
@@ -11,6 +11,8 @@ Keep memory short, navigable, and traceable to current code so the next agent un
 
 ## Workflow
 
+Antes de escrever, leia `AGENTS.md`, confirme root e autorização do write set `memory/<dominio>/`, registre o estado Git e preserve trabalho alheio. Fora desse escopo, retorne somente o delta proposto. Esta skill não atualiza memória pessoal do Codex, `~/.codex/memories`, preferências ou `.memory/`.
+
 1. **Locate repo memory.**
    - Use `memory/<dominio>/` if it exists or the repo already uses `memory/`.
    - `.memory/` is only for persistent repo-wide rules, not component maps.
@@ -18,7 +20,7 @@ Keep memory short, navigable, and traceable to current code so the next agent un
 
 2. **Map source of truth before writing.**
    - Read models/types/schemas, services, controllers/routes, jobs/consumers, UI, docs.
-   - Current code is primary; old memory and docs help but never override it.
+   - Código atual é a fonte para comportamento existente. Decisões aprovadas ainda não implementadas ficam como `Planned`, nunca como comportamento observado.
    - Don't turn grep into documentation: group by domain responsibility.
 
 3. **Define components by responsibility.**
@@ -40,7 +42,7 @@ Keep memory short, navigable, and traceable to current code so the next agent un
    - New component → add a file and link it in `README.md`.
 
 6. **Keep it short and verifiable.**
-   - Write in en-US; preserve code identifiers as-is.
+   - Siga o idioma do `AGENTS.md` do projeto; sem regra, use pt-BR. Preserve identificadores do código. Não persista segredos, tokens, URIs sensíveis, dados pessoais ou logs sensíveis.
    - Cite real paths in `Code sources`.
    - Remove placeholders, template typos, speculation.
    - Prefer simple Mermaid for core relationships.
@@ -60,7 +62,7 @@ rtk rg -n "TODO|FIXME|placeholder|path/to|single responsability|Componenets|\{um
 rtk rg -n "[ \t]+$" memory/<dominio>
 ```
 
-When citing many paths, verify they exist. Docs-only: skip the test suite; `rtk git diff --check` suffices if the repo allows it.
+Verifique todos os paths citados e se sustentam as afirmações. Os checks negativos de `rg` devem retornar sem correspondências (exit 1). Para mudança documental, confira conteúdo final e `rtk git diff --check -- memory/<dominio>`; testes de produto e E2E não se aplicam.
 
 ## Expected result
 

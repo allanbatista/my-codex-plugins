@@ -22,7 +22,7 @@ Fonte: [gate de chamadas de ferramentas](https://openrouter.ai/docs/cookbook/bui
 
 Inclua pergunta original, resposta candidata e evidências recuperadas. Julgue separadamente aderência, suporte factual e contradições, ou use Choice com `supported`, `unsupported` e `insufficient_evidence`, definidos para o caso. Uma resposta plausível sem apoio no contexto não comprova suporte factual.
 
-Em uma cascata autorizada, gere um rascunho, julgue, encaminhe o caso sem contexto e escale os demais reprovados para um modelo mais capaz. Reavalie a resposta nova; após o limite definido, encaminhe. Não aceite automaticamente a última tentativa nem crie correção infinita.
+Em uma cascata autorizada, gere um rascunho e julgue-o: encaminhe a resposta somente quando suportada acima do limiar; faça handoff quando faltar contexto; escale as demais reprovadas para um modelo mais capaz. Reavalie a resposta nova; após o limite definido, encaminhe. Não aceite automaticamente a última tentativa nem crie correção infinita.
 
 JEV só compara o material enviado; a recuperação pode estar incompleta ou desatualizada. O julgamento não valida execução de código, entrega de mensagens, estado produtivo ou efeito de uma mudança. Esses resultados exigem evidência real do fluxo correspondente.
 

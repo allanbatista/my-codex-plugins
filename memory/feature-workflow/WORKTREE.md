@@ -14,7 +14,7 @@ Worktree Git, slot, `.env.worktree`, `.tmp/dev.sqlite`, `WORKTREE_SLOT`, `PORT_O
 
 ## Fluxo
 
-Criar worktree com o helper do repositório ou `scripts/wt.sh create` → inicializar slot/env → validar banco e porta → executar worker → integrar após o batch → remover somente o worktree concluído.
+Operação solicitada → `wt.sh create <nova-branch> <branch-base> <repo>` delega exclusivamente a `mkworktree` → inicializar slot/env somente se SQLite já for suportado → executar migração explícita e inspecionar banco/porta → executar worker. Remoção é uma operação separadamente autorizada via `rmworktree`, sem fallback destrutivo.
 
 ## Fontes no código
 

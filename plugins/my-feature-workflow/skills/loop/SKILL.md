@@ -10,15 +10,15 @@ description: Controlador de resultado de uma feature ou épico em `.features/{YY
 Run in order; never skip steps or compensate a child's failure:
 
 1. Instruction paths (`../execute/SKILL.md`, `../manifest/SKILL.md`, `../../references/*`) are relative to this `loop/SKILL.md` dir, never cwd/project root/epic dir. Unreadable real package path → record `blocked`; never simulate the routine.
-2. Preflight real antes do primeiro child de cada papel (ver `../../references/CODEX_ADAPTATION.md`): confirme `spawn_agent`/`wait_agent`/`send_message` e a disponibilidade do papel com permissões compatíveis.
+2. Confirme as ferramentas de colaboração conforme CODEX_ADAPTATION. Papéis e limites são contratos em message, não perfis de permissões da API.
 3. Todo dispatch de execução usa literalmente as ferramentas do Codex e o contrato de `../../references/CODEX_ADAPTATION.md`:
-   - worker: `spawn_agent({ role: "worker", prompt: "...", description: "...", model: "`gpt-6.1-sol`", reasoning_effort: "max", fork_context: false })`;
-   - validator: `spawn_agent({ role: "workflow-validator", ... model: "`gpt-6.1-sol`", reasoning_effort: "max", fork_context: false })`;
-   - outcome: `spawn_agent({ role: "artifact-guardian", ... model: "gpt-6.1-sol", reasoning_effort: "max", fork_context: false })`.
+   - worker: `spawn_agent({ task_name: "f01_t01_worker_i01_a01", message: "Papel: worker. Contexto mínimo, paths, write set e evidência exigida.", model: "gpt-6.1-sol", reasoning_effort: "high", fork_turns: "none" })`;
+   - validator: `spawn_agent({ task_name: "f01_t01_validator_i01_a01", message: "Papel: workflow-validator. Contexto mínimo, paths, write set e evidência exigida.", model: "gpt-6.1-sol", reasoning_effort: "high", fork_turns: "none" })`;
+   - outcome: `spawn_agent({ task_name: "epic01_root_guardian_i00_a01", message: "Papel: artifact-guardian. Contexto mínimo, paths, write set e evidência exigida.", model: "gpt-6.1-sol", reasoning_effort: "high", fork_turns: "none" })`.
 4. Root correction, before the worker: check ceiling/anti-thrash; persist/re-read outcome `pending`; iteration+ledger; plan/manifest/`State.Plan` `ready`; task/phase/evidence `pending`; line `manifest=ready`, `execute=fail`, `Verify=pending`, `Status=running`.
 5. Correction child order: **worker → workflow-validator → artifact-guardian**; no child between worker and validator; outcome only after terminal closure, E2E, checkpoint.
-6. Failed call, omitted `context`, `(no output)` or wrong child never authorizes manager product writes. Inspect the write set; wrong product → persist `fail`, dispatch a new valid worker. Without positively approved validator, never mark task/sub-feature/E2E/outcome pass/done/approved.
-7. high one dispatch per role+task/attempt. Never repeat a child for different output; real error opens a new persisted attempt; ambiguous return blocks.
+6. Failed call, message sem contexto mínimo, `(no output)` or wrong child never authorizes manager product writes. Inspect the write set; wrong product → persist `fail`, dispatch a new valid worker. Without positively approved validator, never mark task/sub-feature/E2E/outcome pass/done/approved.
+7. No máximo um dispatch por papel/task/tentativa. Never repeat a child for different output; real error opens a new persisted attempt; ambiguous return blocks.
 
 ## Runtime & Delegation
 
@@ -38,15 +38,15 @@ No guesswork: objective met only with practical evidence on the affected path. R
 2. Existing `loop.md`/epic dir → select, re-read state; **never create another dir**. New objective → identify project root, create `.features/{YYYY-MM-DD}_{HHMM}-{short-desc}/loop.md`.
 3. Fix the **verifiable objective**: expected result + acceptance evidence at result level. Material ambiguity → question and `blocked`.
 4. Decide or re-read decomposition (see `Decomposition`); persist DAG, write sets, dependencies, strategy.
-5. Reconcile `loop.md`, each `manifest.md` and linked artifacts per `State Reconciliation`. Downgrade optimistic indexes; file and gates beat summaries.
+5. Reconcile `loop.md`, each `manifest.md` and linked artifacts comparando cabeçalhos, guardians, tasks, resume points e Validation Progress. Downgrade optimistic indexes; file and gates beat summaries.
 6. Each released **non-terminal** sub-feature with `execute`/`Status` not yet `done`/`done`: load `../manifest/SKILL.md` only if manifest not truly `ready`; manifest with first `Status: done` is valid terminal when its line is `done` — never reopen. Apply it inline, orchestrated: no `$my-feature-workflow:manifest` emission, no propagating its internal `Final Response`.
 7. Re-read manifest, spec, ux/arch, plan. Accept authorship only when all literal statuses, gates, persisted guardians are valid and no material clarification. Questions → copy to user, record `blocked`, yield.
-8. Autoria válida + `execute` `pending|running|fail` elegível → leia `../execute/SKILL.md` e aplique inline. Cada dispatch usa `spawn_agent({ role: "worker"|... })` com `model: "`gpt-6.1-sol`"`, `reasoning_effort: "max"` e `fork_context: false`; o child herda o cwd da sessão raiz — feature dir como `cwd` e valor efetivo divergente invalidam o dispatch. Antes do primeiro dispatch real de um run/resume, rode o canary (cwd/modelo/conectividade + `max_turns`) e bloqueie com instrução de reiniciar o Codex no worktree correto quando o cwd divergir. Execução concluída → persista `Status: done` em `manifest.md` e `plan.md`. **Não termine pedindo ao usuário para rodar a fase.**
+8. Autoria válida + `execute` `pending|running|fail` elegível → leia `../execute/SKILL.md` e aplique inline. Cada dispatch usa `spawn_agent` com `task_name` e `message` (papel, worktree, task, write set e evidência)` com `model: "gpt-6.1-sol"`, `reasoning_effort: "high"` e `fork_turns: "none"`; o child herda o cwd da sessão raiz — feature dir como `cwd` e valor efetivo divergente invalidam o dispatch. Antes do primeiro dispatch real de um run/resume, rode o canary de root/branch/acesso; modelo/esforço são parâmetros solicitados e orçamento fica na message e bloqueie com instrução de reiniciar o Codex no worktree correto quando o cwd divergir. Execução concluída → persista `Status: done` em `manifest.md` e `plan.md`. **Não termine pedindo ao usuário para rodar a fase.**
 9. Batches: spawn independents first, wait later; serialize only dependents. Parallel features → isolated worktrees.
-10. Closing a batch: re-read each sub-feature's `manifest.md`/`plan.md`; update its line atomically to `manifest=done`, `execute=done`, `Verify=pass`, `Status=done` only when the **first `Status:` field** of both and `manifest.md > State > Plan` persist `done`, all tasks/phases `done`, resume points show no work, evidence approved. Before execution `manifest=ready`; after, mirror terminal header as `done`. Local approval never updates epic `Integration`, `Outcome Guardian`, `Status` or `Iterations used`.
+10. Closing a batch: releia `manifest.md`, `plan.md` e `validation.md` de cada subfeature; update its line atomically to `manifest=done`, `execute=done`, `Verify=pass`, `Status=done` only when the **first `Status:` field** of both and `manifest.md > State > Plan` e `State > Validation` persist done, all tasks/phases `done`, resume points show no work, evidence approved. Before execution `manifest=ready`; after, mirror terminal header as `done`. Local approval never updates epic `Integration`, `Outcome Guardian`, `Status` or `Iterations used`.
 11. While any `Sub-features` line is not `done | done | pass | done`, continue to the next released sub-feature in the DAG. Root Outcome Guardian stays `pending`; no phase-final response.
-12. Somente após os gates 1–2: faça merge dos worktrees quando aplicável, rode a aceitação end-to-end diretamente na sessão raiz, persista a prova em `loop.md` e cite o `validation.md` de cada feature em `Integration > E2E`. Não lance child para executar ou aprovar o E2E. Passou → nenhum dispatch até `artifact-guardian`; falhou → invalide o checkpoint e vá ao passo 14.
-13. Após o gate 3: faça o `Pre-Guardian Checkpoint` e lance o `artifact-guardian` raiz via `spawn_agent({ role: "artifact-guardian", model: "gpt-6.1-sol", reasoning_effort: "max", fork_context: false, ... })`, com objetivo literal de `loop.md`, todas as sub-features e a evidência `Integration > E2E` desta iteração.
+12. Somente após os itens 1–3 do Root Completion Gate: faça merge dos worktrees quando aplicável, rode a aceitação end-to-end diretamente na sessão raiz, persista a prova em `loop.md` e cite o `validation.md` de cada feature em `Integration > E2E`. Não lance child para executar ou aprovar o E2E. Passou → nenhum dispatch até `artifact-guardian`; falhou → invalide o checkpoint e vá ao passo 14.
+13. Após os itens 1–4: faça o `Pre-Guardian Checkpoint` e lance o `artifact-guardian` raiz via `spawn_agent({ task_name: "epic01_root_guardian_i00_a01", message: "Papel: artifact-guardian. Contexto mínimo, paths, write set e evidência exigida.", model: "gpt-6.1-sol", reasoning_effort: "high", fork_turns: "none" })`, com objetivo literal de `loop.md`, todas as sub-features e a evidência `Integration > E2E` desta iteração.
 14. **Gap → iterate:** integration/root outcome failure → diagnose smallest cause; before incrementing or reopening any state, apply `Ceiling` and `Anti-thrash`. No guard stops → record exactly one root iteration, fully apply `Root Correction Reopen`, then route to `manifest`, `execute` or decomposition. Root manager never fixes product; all product mutation stays in `execute`'s `worker`.
 15. Repeat until a `Stop Condition`. Update `loop.md` before yielding.
 16. Conclude per `Final Response`.
@@ -59,7 +59,7 @@ No guesswork: objective met only with practical evidence on the affected path. R
 | Manifest `ready` but `Scope confirmed by user` missing while spec has expansion beyond the literal request | `blocked`; present the User Scope Gate (spec `Scope Size Estimate` + plan `Size Estimate`) and ask the user |
 | Non-terminal sub-feature + manifest missing/invalid/not `ready` | load `manifest/SKILL.md` inline |
 | Valid manifest + `execute` `pending|running|fail` retry-eligible | load `execute/SKILL.md` inline |
-| `execute` `done` + verification pending | validate only that sub-feature, update its line |
+| `execute` done + Verify pending | Releia validation: Status done e V# pass aprovados permitem ajustar somente Verify; caso contrário, retome execute no item incompleto, sem validator extra fora da tentativa |
 | Sub-feature `done` but another incomplete | don't reopen the done one; continue next released, keep root outcome `pending` |
 | All sub-features `done|done|pass|done` | run root end-to-end integration |
 | Valid root integration + outcome `pending` | run root guardian |
@@ -68,10 +68,10 @@ No guesswork: objective met only with practical evidence on the affected path. R
 
 ### Root Completion Gate — fail-closed
 
-Evaluate cumulatively: items 1–2 before root integration, 1–3 before Outcome Guardian, all before `converged`:
+Evaluate cumulatively: items 1–3 before root integration, 1–4 before Outcome Guardian, all before `converged`:
 
-1. Every `Sub-features` line: `manifest=done`, `execute=done`, `Verify=pass`, `Status=done`, mirroring the first `Status:` of each `manifest.md`/`plan.md` and `manifest.md > State > Plan`; no incomplete task/phase or resume point.
-2. All items of each feature's `Validation Progress` in `validation.md` are `pass`, conferidos pelo `workflow-validator`; any missing/divergent item fails the gate and blocks `converged`.
+1. Every `Sub-features` line: `manifest=done`, `execute=done`, `Verify=pass`, `Status=done`, mirroring the first `Status:` of each `manifest.md`/`plan.md` and `manifest.md > State > Plan`/`Validation`; no incomplete task/phase or resume point.
+2. Cada `validation.md` está `Status: done`; todos os itens V# estão `pass` com evidência atual e aprovação positiva do validator. Divergência falha o gate.
 3. No open blocker in the epic or sub-features.
 4. `Integration > E2E` holds concrete, current proof of the whole objective on the paths defined from project root, referencing each feature's `validation.md`; no isolated phase proof; never reinterpret paths from the feature dir.
 5. Outcome Guardian `approved` for `Artifact: {epic-dir}/loop.md` resolving exactly to the selected root loop, current `Iteration` and same `Evidence` as `Integration > E2E`.
@@ -83,12 +83,13 @@ Any missing/divergent/ambiguous field fails the gate. Incompatible Outcome Guard
 After root failure, before any increment or reopen mutation, evaluate `Ceiling`/`Anti-thrash` with persisted budget and ledger. Guard fires → record stop condition; no increment/reopen. Else: downgrade Outcome Guardian `pending`, increment `Iterations used` once, record one concrete ledger entry. Fix fits an already-planned task → reopen **only** the responsible sub-feature before `execute`:
 
 - `plan.md`: first `Status: ready`; affected task/phase `pending`; `Evidence: pending`; resume points to the task; keep plan guardian/readiness `approved` (existing task doesn't change the plan);
-- `manifest.md`: first `Status: ready`; `State > Plan: ready` — never `pending`; resume points to the task's `execute`; preserve all other states/guardians;
+- `validation.md`: `Status: ready`, itens afetados `pending` e evidências anteriores invalidadas; preserve guardian do roteiro quando o método não mudou;
+- `manifest.md`: first `Status: ready`; `State > Plan: ready` e `State > Validation: ready` — nunca pending; resume points to the task's `execute`; preserve all other states/guardians;
 - loop line: `manifest=ready`, `execute=fail`, `Verify=pending`, `Status=running`.
 
 Persist and re-read the whole transition **before** any correction; divergent field blocks the worker. Preserve unlisted fields; never rewrite the whole document to reopen statuses. Then, no shortcuts:
 
-1. Preflight real para `worker` e `workflow-validator` (extensão ativa + arquivos dos papéis instalados);
+1. Preflight real para `worker` e `workflow-validator` (ferramentas de colaboração e contratos comportamentais em message);
 2. `execute`: checkpoint `running` → one worker → inspect write set/evidence;
 3. child after that worker must be a single `workflow-validator`, never `artifact-guardian`; without positive approval the task doesn't close;
 4. only then return task/phase, plan/manifest/`State.Plan`, resumes, loop line to terminal;
@@ -98,7 +99,7 @@ Rejected outcome/E2E → E2E `pass`, root guardian or `converged` jump is forbid
 
 ### Pre-Guardian Checkpoint
 
-Persist `Integration > E2E`, lines, resume point first. Then, in a new tool round, re-read only `loop.md`, each full `manifest.md`/`plan.md` and evidence referenced by `Integration > E2E`; confirm gate items 1–3. Any `write`, `edit`, `bash` or child after those reads invalidates the checkpoint: mutate, repeat the whole reading round. Guardian must be the call immediately after the last `read` of a clean checkpoint.
+Persist `Integration > E2E`, lines, resume point first. Then, in a new tool round, re-read only `loop.md`, each full `manifest.md`/`plan.md` and evidence referenced by `Integration > E2E`; confirme itens 1–4. Any `write`, `edit`, `bash` or child after those reads invalidates the checkpoint: mutate, repeat the whole reading round. Guardian must be the call immediately after the last `read` of a clean checkpoint.
 
 ## Decomposition
 
@@ -148,6 +149,9 @@ Quando um gap confirmado tiver causa/camada ambígua ou parecer repetição desc
 
 ## Worktrees & Merge
 
+- Leia `../worktree/SKILL.md`; respeite helpers do projeto e slots disponíveis. Batches maiores viram waves independentes.
+- `spawn_agent` não configura cwd: informe o caminho canônico na message e exija esse workdir em todas as ferramentas do child.
+
 - Parallel features with disjoint write sets → one isolated worktree each.
 - Never let workers of different features write to the same working tree.
 - After a parallel batch, merge worktrees in DAG order; resolve conflict as blocker (never overwrite a parallel change); only then run E2E integration.
@@ -181,7 +185,7 @@ Iterations used: {0}
 |---|---|---|---|---|---|---|---|---|---|
 | {name} | {dir} | {B#} | {features or none} | {paths} | {branch/path or none} | missing/running/ready/done/blocked | pending/running/done/fail | pending/pass/fail | pending/running/done/blocked |
 
-`Dir` é **sempre a feature dir canônica** `{project-root}/.features/{YYYY-MM-DD}_{HHMM}-{short-desc}/` — nunca um `./{nome}` novo. Sub-feature no mesmo worktree (sequencial/single) usa **a própria feature dir do epic**: os artefatos (`manifest.md`, `spec.md`, `ux.md`, `arch.md`, `plan.md`, `validation.md`) ficam juntos do `loop.md`, sem subpasta. Sub-feature paralela usa worktree próprio, cada um com a sua `.features/{...}/`. Criar `{feature-dir}/{nome}/` ou `{root}/{nome}/` é estrutura inválida: mover os artefatos para a feature dir canônica e corrigir referências antes de prosseguir.
+`Dir` é uma feature dir canônica `{project-root}/.features/{YYYY-MM-DD}_{HHMM}-{short-desc}/`. Feature única pode usar a dir do epic. Cada subfeature de uma decomposição, sequencial ou paralela, recebe sua própria dir canônica irmã. Sequenciais podem compartilhar checkout, mas nunca os mesmos artefatos. Paralelas usam worktrees próprios. Não crie subdiretórios `{epic-dir}/{nome}/`.
 
 ## Convergence Ledger
 
@@ -210,10 +214,10 @@ Evidence: {same reference as Integration > E2E}
 
 ## Outcome Guardian
 
-Após os gates 1–3 e um Pre-Guardian Checkpoint limpo em rodada anterior, lance artifact-guardian via spawn_agent({ role: "artifact-guardian", model: "gpt-6.1-sol", reasoning_effort: "max", fork_context: false, ... }), com contexto mínimo — objetivo literal do épico, AGENTS.md, loop.md, manifests/plans das sub-features e evidência raiz produzida. Campos literais; nenhum omitido:
+Após os itens 1–4 e um Pre-Guardian Checkpoint limpo em rodada anterior, lance artifact-guardian via spawn_agent({ task_name: "epic01_root_guardian_i00_a01", message: "Papel: artifact-guardian. Contexto mínimo, paths, write set e evidência exigida.", model: "gpt-6.1-sol", reasoning_effort: "high", fork_turns: "none" }), com contexto mínimo — objetivo literal do épico, AGENTS.md, loop.md, manifests/plans das sub-features e evidência raiz produzida. Campos literais; nenhum omitido:
 
 ```text
-spawn_agent({ role: "artifact-guardian", prompt: "...", description: "...", model: "gpt-6.1-sol", reasoning_effort: "max", fork_context: false })
+spawn_agent({ task_name: "epic01_root_guardian_i00_a01", message: "Papel: artifact-guardian. Contexto mínimo, paths, write set e evidência exigida.", model: "gpt-6.1-sol", reasoning_effort: "high", fork_turns: "none" })
 ```
 
 Guardian never edits files nor validates isolated task/phase/sub-feature (that's `execute`'s). It validates the **end-to-end objective**: combined sub-feature result delivers the objective, integration/acceptance works, practical evidence — no guesswork. Any incomplete line or `Integration > E2E: pending` forces `rejected`, even single-feature.
@@ -223,7 +227,7 @@ Only this call's `DELEGATION_RESULT`, with `artifact` resolving to the selected 
 ## Rules
 
 - Loop objective = result achieved with evidence, not docs written or code that "looks right".
-- `$my-feature-workflow:loop` authorizes authorship, execution, validation, iteration until a `Stop Condition`; never ask a second authorization between manifest and execute.
+- A invocação autoriza autoria, execução, validação e iteração no escopo pedido. Expansão, ação destrutiva, produção e publicação externa exigem autorização específica; não solicite novamente autorização já registrada.
 - Delegate authorship to `manifest`, execution to `execute`; never write `spec`/`ux`/`arch`/`plan` directly nor implement product.
 - Every sub-feature goes through `manifest` (authorship + guardians) before `execute`.
 - Parallel batches as batches: spawn first, wait later; one worktree per parallel feature; merge only afterwards.
@@ -234,7 +238,7 @@ Only this call's `DELEGATION_RESULT`, with `artifact` resolving to the selected 
 - Hard blocker (product decision/external dependency) → stop and ask; don't invent answers.
 - Respect `Iteration budget`; count only corrections opened by root failure per `Iteration counting`.
 - Resume via dir or `loop.md`: same epic, start from resume point, revalidate state before acting.
-- What survives the objective goes to the project (`AGENTS.md`, project-local skills, `docs/adr`); what dies with the feature stays in `.features/{...}/`.
+- Aprendizados duráveis são candidatos; editar AGENTS, skills, ADRs ou memory exige task autorizada via worker.
 
 ## Checkpoint (mandatory)
 

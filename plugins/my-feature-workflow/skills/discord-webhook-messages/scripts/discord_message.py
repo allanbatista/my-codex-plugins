@@ -653,9 +653,16 @@ def parse_args():
         parser.error(
             "send in releases requires --thread-name with a user-friendly title"
         )
+    release_blocked = (
+        args.command == "send" and args.channel == "releases"
+        and normalize_markdown(args.content or "").split("\n", 1)[0].strip() == "### ⛔ Bloqueado"
+    )
+    if release_blocked and args.mention_everyone:
+        parser.error("Bloqueio pós-merge não permite --mention-everyone.")
     if (
         args.command == "send"
         and args.channel == "releases"
+        and not release_blocked
         and not RELEASE_VERSION_PATTERN.search(normalize_markdown(args.content or ""))
     ):
         parser.error("send in releases requires **Version:** `vMAJOR.MINOR.PATCH`")

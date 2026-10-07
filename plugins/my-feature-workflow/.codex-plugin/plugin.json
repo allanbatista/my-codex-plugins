@@ -1,6 +1,6 @@
 {
   "name": "my-feature-workflow",
-  "version": "0.1.0+codex.20261005183232774759",
+  "version": "0.1.0+codex.20261005183757828132",
   "description": "Feature workflow plugin: loop, manifest, spec, ux, arch, plan, validation, execute, incident, memoria, entrega, Discord, websearch e worktree para features long-running.",
   "author": {
     "name": "Local developer"

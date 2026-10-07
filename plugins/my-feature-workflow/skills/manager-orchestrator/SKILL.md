@@ -27,6 +27,12 @@ Leia `../../references/CODEX_ADAPTATION.md`. Use `spawn_agent`, `wait_agent`, `f
 8. Rejeição volta ao worker com a menor correção; mudança de contrato/requisito invalida aprovações downstream e volta à autoria.
 9. Atualize status, evidência, resume point e blockers antes de cada dispatch e antes de ceder o turno.
 
+## Apoio consultivo do JEV
+
+Quando a pendência continuar semanticamente ambígua após investigação, leia [../jev/SKILL.md](../jev/SKILL.md). Envie objetivo, task, contrato, achados e evidências; use Choice entre `requirement`, `contract`, `implementation`, `environment` e `unclear` para sugerir o encaminhamento.
+
+Use Noul para investigar se o diff corresponde à task ou se o relato excede a prova. Registre os sinais no artefato de workflow autorizado; não transforme a classificação em causa confirmada. Preserve o write set, os gates e o dispatch independente de `workflow-validator`; JEV não autoriza o manager a corrigir produto ou aceitar seu próprio trabalho.
+
 ## Resultado
 
 Retorne status, arquivos alterados, comandos e resultados, evidência verificável, validação independente, blockers e próxima ação. Nunca declare `done` apenas por leitura de código, diff, HTTP de aceitação superficial ou relato do worker.

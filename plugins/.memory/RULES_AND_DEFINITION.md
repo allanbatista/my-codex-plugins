@@ -43,6 +43,8 @@
 - `ship-pr-to-deploy` acompanha `head_sha`, `reviewed_sha` e `green_sha`; não faz merge bypass; cria tag no SHA incorporado e publica release note profissional e padronizada em `releases`.
 - `discord-webhook-messages` publica via bot em threads por sessão; não usa webhook, não expõe segredos e restringe menções.
 - `websearch` usa apenas `scripts/websearch.py`, cita o conteúdo retornado e trata erro da API como blocker.
+- `jev` consulta OpenRouter Decisions com perguntas tipadas e probabilidades; erros ou incerteza não aprovam ações, e o julgamento não substitui autorização nem validação determinística.
+- As skills usam `jev` como apoio consultivo em dúvidas semânticas de aderência, cobertura, contradição e classificação, por leitura do `../jev/SKILL.md`; preservam permissões, write sets, checkpoints, budgets e aceite independente. A consulta não promove statuses nem cria um gate obrigatório; `worktree` mantém verificações determinísticas sem consulta rotineira.
 - `memory` mantém `memory/<dominio>/README.md` e um arquivo por componente com paths reais.
 - `worktree` usa SQLite e portas isoladas; o helper do repositório (`mkworktree`, quando disponível) tem precedência para criar worktrees.
 

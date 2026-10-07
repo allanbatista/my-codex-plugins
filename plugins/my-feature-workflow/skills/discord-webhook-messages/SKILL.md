@@ -107,6 +107,12 @@ Use `Completed` in `working` until merge. After confirmed merge, post in `releas
 
 Do not repeat task, branch or context per message; the thread already keeps that timeline.
 
+## Apoio consultivo do JEV
+
+Quando a fidelidade de uma release note deixar dúvida semântica, leia [../jev/SKILL.md](../jev/SKILL.md) antes do envio terminal. Envie rascunho, mudanças incorporadas e evidências de validação; use Noul por afirmação: descreve uma mudança comprovada? Promete resultado além do observado? O texto de produto é compreensível sem detalhes internos?
+
+Revise afirmações sem apoio e registre o sinal no retorno da tarefa, sem publicar mensagem adicional de análise. JEV não escolhe canal, autoriza envio/menções, confirma merge/tag/deploy nem substitui a confirmação do bot. Preserve exatamente a publicação terminal exigida pelas instruções locais.
+
 ## Mentions
 
 Mention only when needed. In `send`, repeat `--mention-user-id` (up to 100 IDs) or use `--mention-everyone` in releases. Main user: `cafeina_infinita` (`321460958998560768`) — mention it when a problem really interrupts the task. Every new release, after merge confirmed in `main`/`master`, must use `--mention-everyone`. Do not mention for recovered transient failures. In `ask --user-id`, use only `cafeina_infinita`'s ID when continuity depends on the answer.

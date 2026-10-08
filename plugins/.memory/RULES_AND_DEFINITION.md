@@ -41,7 +41,7 @@
 ## Skills auxiliares
 
 - `incident` exige CloudWatch/observability, causa raiz confirmada, correção enxuta, validação, deploy versionado e monitoramento pós-deploy antes do gate “tudo corrigido”.
-- `ship-pr-to-deploy` acompanha `head_sha`, `reviewed_sha` e `green_sha`; não faz merge bypass; cria tag no SHA incorporado e publica release note profissional e padronizada em `releases`.
+- `ship-pr-to-deploy` acompanha `head_sha`, `reviewed_sha` e `green_sha`; exige squash com título/corpo profissionais, sem bypass; cria tag no SHA incorporado, publica GitHub Release com descrição profissional mesmo quando deploy não se aplica e divulga a release confirmada em `releases`. Política incompatível com squash ou Release ausente mantém bloqueio.
 - `discord-webhook-messages` publica exatamente uma mensagem terminal por tarefa, somente pelo principal, via bot em thread própria; não usa webhook, não expõe segredos e restringe menções.
 - `jev` consulta OpenRouter Decisions com perguntas tipadas e probabilidades; erros ou incerteza não aprovam ações, e o julgamento não substitui autorização nem validação determinística.
 - As skills usam `jev` como apoio consultivo em dúvidas semânticas de aderência, cobertura, contradição e classificação, por leitura do `../jev/SKILL.md`; preservam permissões, write sets, checkpoints, budgets e aceite independente. A consulta exige autorização de processamento externo e não promove statuses nem cria um gate obrigatório; `worktree` mantém verificações determinísticas sem consulta rotineira.

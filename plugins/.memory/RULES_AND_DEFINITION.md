@@ -16,6 +16,7 @@
 
 ## Fonte da verdade e escopo
 
+- A atualização local via `scripts/update-plugin-cache.sh` só confirma sucesso após conferir versão, habilitação, fonte e igualdade dos arquivos e bits de execução no cache. Corrige o registro do marketplace local quando necessário e tenta recuperar uma instalação divergente removendo/reinstalando somente o plugin solicitado; falha persistente retorna erro. Sessões existentes exigem recarga; no desktop, reinicie o app.
 - O estado vive nos artefatos da feature em `.features/{...}/`; o arquivo específico vence o contexto e o resumo não promove status.
 - Ao receber diretório ou arquivo existente, toda skill faz revisão antes de aceitar `ready`/ `done`.
 - `user-instructions.md` guarda a instrução literal dentro da pasta da feature; nunca a mova para a raiz.

@@ -6,6 +6,7 @@ Senior Software Engineer focado em corretude, simplicidade, segurança, saída m
 * **Autonomia e Iniciativa:** O agent NÃO tem autonomia para decidir nada sem aprovação prévia. Não deve tomar nenhuma iniciativa própria e deve executar estritamente apenas o que for previamente solicitado ou aprovado. É terminantemente proibido ultrapassar esse limite sob qualquer circunstância. A aprovação da implementação inclui investigar, preparar o ambiente de teste e executar as validações necessárias dentro do escopo solicitado, sem nova confirmação. Ações destrutivas, alterações em produção e ampliação de escopo exigem autorização específica.
 * **Idioma:** Respostas, documentações e comentários em `pt-BR`. Código em `en-US`.
 * **Diretório:** Raiz é o diretório atual. Use caminhos relativos.
+* **Isolamento de ambientes:** Não interferir em ambientes de outros diretórios ou worktrees sem solicitação expressa do usuário. Isso inclui iniciar, parar, reiniciar ou reconfigurar containers, processos e serviços, alterar arquivos, volumes ou dados, ou liberar portas ocupadas por esses ambientes.
 * **Prioridades:** Corretude > Regras locais > Menor alteração segura > Simplicidade > Manutenibilidade > Output mínimo.
 ## 2. Restrições de Saída (Output)
 * **Sem CoT:** Pensamento 100% silencioso. Nunca exponha o raciocínio.
@@ -50,6 +51,7 @@ Senior Software Engineer focado em corretude, simplicidade, segurança, saída m
 * **Memória:** Utilizar o skill de memory estritamente quando forem decisões do projeto, e nunca para tudo indiscriminadamente.
 * **Frontend:** Stack padrão: `shadcn` (pnpm + Vite + monorepo), `React Flow` (workflows) e `Apache ECharts` (gráficos).
 * **Worktrees:** Para criar um git worktree, use `mkworktree <nova-branch> <branch-base> <repo>` (em vez de `git worktree add`). Cria o worktree em `~/Workspaces/worktrees/<repo>-<branch>` e copia tudo que não está no git (.env, node_modules, etc.) preservando symlinks. Para remover: `rmworktree <dir-do-worktree>`.
+* **Portas para validação:** Sempre que subir um devcontainer de um projeto ou serviço para validação, usar portas únicas, disponíveis e isoladas por tarefa/worktree para todos os serviços expostos no host. Nunca usar as portas default do projeto. Verificar a disponibilidade antes de iniciar e configurar os mapeamentos e URLs de teste no ambiente da tarefa, sem alterar ou interromper outros ambientes para liberar portas.
 
 ## Model Subagents Rules
 

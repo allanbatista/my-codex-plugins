@@ -1,6 +1,6 @@
 {
   "name": "my-feature-workflow",
-  "version": "0.1.0+codex.20261008200740187816",
+  "version": "0.1.0+codex.20261009153213975747",
   "description": "Workflow de features: loop, manifest, spec, ux, arch, plan, validation, execute, incident, memória, entrega, Discord, JEV e worktree para tarefas longas.",
   "author": {
     "name": "Local developer"

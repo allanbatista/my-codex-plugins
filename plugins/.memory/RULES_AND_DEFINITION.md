@@ -41,6 +41,7 @@
 
 ## Skills auxiliares
 
+- `stakeholder-doc` cria DOCX editável de uma página para alinhamento de funcionalidade em alto nível, com ilustrações opcionais e revisão visual após renderização; opera independentemente do workflow técnico e não altera seus artefatos ou status.
 - `incident` exige CloudWatch/observability, causa raiz confirmada, correção enxuta, validação, deploy versionado e monitoramento pós-deploy antes do gate “tudo corrigido”.
 - `ship-pr-to-deploy` acompanha `head_sha`, `reviewed_sha` e `green_sha`; exige squash com título/corpo profissionais, sem bypass; cria tag no SHA incorporado, publica GitHub Release com descrição profissional mesmo quando deploy não se aplica e divulga a release confirmada em `releases`. Política incompatível com squash ou Release ausente mantém bloqueio.
 - `discord-webhook-messages` publica exatamente uma mensagem terminal por tarefa, somente pelo principal, via bot em thread própria; não usa webhook, não expõe segredos e restringe menções.

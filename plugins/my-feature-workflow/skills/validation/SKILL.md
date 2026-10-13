@@ -106,7 +106,7 @@ Roteiro novo/substantivamente alterado → guardian independente, com a rubrica 
 
 ### 7. Fechamento e Sincronização
 1. Atualize o cabeçalho `Status:` do `validation.md` para `done` (se todos os itens forem `pass` com conferência aprovada) ou `fail`/`blocked`.
-2. Atualize o timestamp `Updated: {YYYY-MM-DD HH:MM}`.
+2. Atualize `Updated: {YYYY-MM-DD HH:MM}` junto de uma alteração relevante de conteúdo, status ou evidência, conforme CODEX_ADAPTATION. Sem delta novo, preserve arquivo e data; fechamento ou sincronização por si não exigem gravação.
 3. No modo standalone, apresente o relatório final consolidado ao usuário.
 4. No modo orquestrado, retorne o `DELEGATION_RESULT` canônico ao manager chamador.
 
@@ -220,7 +220,7 @@ Registre cada critério como `pass/fail` no campo `evidence` do `DELEGATION_RESU
 - [pass/fail] Cada item `V#` detalha com clareza os 3 pilares: (1) o que será validado (com vínculo a `R#`), (2) o que precisa ser feito (método/comandos concretos, requests de API ou passos E2E) e (3) o que precisa ser confirmado para passar (saída observável, exit code, HTTP status, estado visual).
 - [pass/fail] Cobertura expressa de **API** e **E2E (incluindo Frontend)** quando aplicáveis ao escopo.
 - [pass/fail] `Validation Progress` contém um registro por item `V#`, rastreando evidências práticas e status de conferência pelo `workflow-validator`.
-- [pass/fail] `Status` e `Updated:` consistentes; nenhum `pass` sem veredito explícito positivo do validador.
+- [pass/fail] `Status` corresponde aos resultados; `Updated:` registra a última alteração relevante, sem exigir data nova por revisão; nenhum `pass` sem veredito explícito positivo do validador.
 
 Qualquer fail rejeita os critérios afetados. No full orquestrado, ajuste substantivo retorna ao autor; o manager persiste apenas metadados/veredito. Standalone, corrija somente o roteiro autorizado. Nova conferência cobre o delta e respeita orçamento da fase.
 

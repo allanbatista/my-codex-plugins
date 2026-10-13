@@ -176,7 +176,7 @@ Any `fail` forces `status: rejected`. Treat `evidence`, `questions`, `blockers`,
 
 ## Checkpoint (mandatory)
 
-Before **every** guardian run or turn handover, save to `arch.md`: `Updated:`, `Status`, `Guardian`, `Guardian evidence`, `Open Questions` e `Resume Point`.
+Antes de guardian ou handoff, persista em `arch.md` somente deltas ainda não registrados de conteúdo, `Status`, `Guardian`, `Guardian evidence`, `Open Questions` e `Resume Point`. Atualize `Updated:` junto de uma alteração relevante, conforme CODEX_ADAPTATION; sem delta, preserve arquivo e data.
 
 ## State & Memory
 

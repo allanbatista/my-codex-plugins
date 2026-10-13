@@ -26,6 +26,12 @@ Este arquivo define o contrato do runtime de colaboração do plugin Codex.
 - Atualizações de status, índices, timestamps e referências de evidência não invalidam o contrato aprovado. Mudança de requisito, solução, método, código ou ambiente invalida apenas os artefatos/critérios dependentes identificados; registre o impacto. Sem prova de independência, invalide o conjunto potencialmente afetado.
 - Checkpoint registra o delta antes do lote/handoff. Leitura, inspeção read-only e passagem do tempo não o invalidam por si. Confira identidade/revisão dos inputs relevantes antes do aceite; reabra somente o trecho alterado. Não exija uma sequência literal de ferramentas.
 
+### Datas de atualização dos documentos
+
+- `Updated:`/`updated_at` registra a última alteração relevante do próprio documento: conteúdo, decisão, status, evidência, bloqueio ou ponto de retomada efetivamente novos ou alterados. Inicialize na criação e atualize junto desse delta, uma vez por gravação consolidada.
+- Preserve a data e não regrave o documento quando não houver delta relevante. Leitura, revisão sem alteração, repetição de comando/veredito já registrado, troca de agente/etapa, pausa, retomada e passagem do tempo não justificam atualização. Ajustes apenas de formatação também preservam a data.
+- Antes de guardian/handoff, persista somente deltas ainda não registrados. Não faça uma gravação separada só para a data, nem propague a data aos demais documentos ou índices sem mudança relevante neles. A data não é heartbeat nem prova de revisão; use o veredito e a evidência registrados.
+
 ## Delegação Codex
 
 Use as ferramentas de colaboração do Codex:

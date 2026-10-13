@@ -17,6 +17,7 @@
 - Handshake autor → guardian. Manager confere revisão e pode persistir somente status/timestamp/campos de aprovação/veredito na folha; não reinvoca o autor para isso. Conteúdo substantivo volta ao autor. Produto, testes, configs, helpers e migrations pertencem a workers.
 - Mudança relevante invalida apenas critérios/artefatos dependentes; sem prova de independência, considere o alcance potencialmente afetado. Read-only, índices e metadados administrativos não invalidam contrato por si.
 - Checkpoint por lote/handoff registra deltas; não exige uma ordem literal de ferramentas ou releitura integral após comando read-only.
+- `Updated:`/`updated_at` registra a última alteração relevante do próprio documento, incluindo mudança real de decisão, status, evidência, bloqueio ou retomada. Grave junto do delta consolidado; sem delta, preserve arquivo e data. Leitura, revisão sem alteração, repetição de veredito, troca de agente/etapa, pausa, retomada, passagem do tempo e formatação não justificam atualizar; não propague datas entre documentos sem mudança relevante em cada um.
 - Shared Contract closed/none precede UX/Arch paralelos. Dispatch dependente só ocorre com pré-requisitos válidos. Expansão real exige autorização; tamanho ou decisão operacional dentro do escopo não exige perguntar novamente.
 
 ## Execução, ambiente e validação

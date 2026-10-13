@@ -248,7 +248,7 @@ Resume (orchestrated), when re-invoked with answers referenced by `C#`:
 
 ## Checkpoint (mandatory)
 
-Before **each** guardian or yielding the turn, record in `spec.md`: `Updated:`, `Status`, `Guardian`, `Guardian evidence`, implicit resume point (next clarification or guardian), and blockers. Never run guardian with an outdated `spec.md`.
+Antes de guardian ou handoff, persista em `spec.md` somente deltas ainda não registrados de conteúdo, `Status`, `Guardian`, `Guardian evidence`, retomada e bloqueios. Atualize `Updated:` junto de uma alteração relevante, conforme CODEX_ADAPTATION; sem delta, preserve arquivo e data. O guardian deve receber o conteúdo atual, sem exigir uma data nova a cada revisão.
 
 ## State & Memory
 

@@ -157,7 +157,7 @@ Any `fail` forces `status: rejected`. Treat `evidence`, `questions`, `blockers`,
 
 ## Checkpoint (mandatory)
 
-Before **each** guardian or yielding the turn, persist in `ux.md`: `Updated:`, `Status`, `Guardian`, `Guardian evidence`, `Open Questions` and blockers.
+Antes de guardian ou handoff, persista em `ux.md` somente deltas ainda não registrados de conteúdo, `Status`, `Guardian`, `Guardian evidence`, `Open Questions` e bloqueios. Atualize `Updated:` junto de uma alteração relevante, conforme CODEX_ADAPTATION; sem delta, preserve arquivo e data.
 
 ## State & Memory
 

@@ -1,23 +1,23 @@
 ---
 name: arch
-description: Cria, revisa e mantém apenas o `arch.md` de arquitetura da feature em `.features/{YYYY-MM-DD}_{HHMM}-{short-desc}/arch.md`, a partir de `spec.md`, quando há superfície de backend afetada. Use como `$my-feature-workflow:arch` para arquitetura, design técnico, modelo de dados, contratos/API, decisões, migração, rollback, failure modes ou revisão técnica.
+description: Cria ou revisa arch.md para decisões estruturais de contrato, persistência, segurança ou integração. Use como `$my-feature-workflow:arch` para desenho ou revisão de arquitetura.
 ---
 
 # Feature Architecture
 
-Closes the feature **architecture** before the technical plan, when backend is affected.
+Resolve decisões materiais de arquitetura antes do plano técnico.
 
 ## Runtime & Delegation
 
 - Follow `../../references/CODEX_ADAPTATION.md` (Codex runtime, delegation, isolation, state reconciliation, checkpoints).
-- Autoria e guardian usam `spawn_agent` com `model: "gpt-6.1-sol"`, `reasoning_effort: "high"` e `fork_turns: "none"`.
+- Autoria e guardian usam os parâmetros por papel de CODEX_ADAPTATION. O manager pode persistir exclusivamente metadados administrativos de aprovação na revisão conferida, sem reinvocar o autor.
 - Edite somente `arch.md`; never product code, tests, configs, migrations or files outside the feature dir.
 - No guessing: investigate first, cite concrete evidence; any premise unconfirmed by file/command/log/test/browser/user answer goes to `pending`/blocker.
 - Invoked by another workflow skill → run as child `delegate`, contexto mínimo (fresh) (see `../../references/CODEX_ADAPTATION.md`), receiving only request, project root, feature dir and needed docs.
 
 ## Applicability
 
-- Write `arch.md` only when `spec.md` shows affected backend/API/job/consumer/infra/data/database/integration surface (spec `Validation surfaces`).
+- Crie arch.md separado quando houver decisão material de contrato, persistência/migração, autorização/segurança, fronteira de componentes ou integração. Uso de backend existente não basta; solução estabelecida pode ser referenciada no plan. Pedido explícito de arquitetura mantém sua aplicabilidade.
 - Otherwise don't create it: answer `arch not applicable` with the evidence (spec surfaces) and return control.
 - Runs in parallel with `$my-feature-workflow:ux`; both use the same spec as anchor contract.
 
@@ -26,7 +26,7 @@ Closes the feature **architecture** before the technical plan, when backend is a
 1. Read project `AGENTS.md`.
 2. Mode: **standalone** (direct user invocation) or **orchestrated** (invoked by `manifest` in a subagent — no mid-way user questions). See `Clarification Protocol`.
 3. Confirme `spec.md` em `ready` com guardian aprovado. Caso contrário, não crie nem promova `arch.md`; se já existir, marque `blocked` e retorne o motivo ao manager.
-4. Confirm applicability (backend surface in spec); otherwise stop per `Applicability`.
+4. Confirme aplicabilidade pelas decisões estruturais do Solution Gate; ausência de decisão material usa not-applicable com fonte/motivo, sem omitir risco pendente.
 5. Existing `arch.md` input → treat as review: read before deciding status.
 6. **Technical Discovery**: start from the spec `Discovery Ledger` (`D#` passed by manifest); trace components, data model, contracts, integrations, jobs/consumers, telemetry. Record spec-uncovered architecture findings in the `Architecture Ledger` (`A#`, source, evidence). If the spec ledger is insufficient for design decisions, run full discovery and escalate via `Open Questions`. Quando `graphify-out/graph.json` existir, leia-o como evidência auxiliar; não presuma ferramenta Graphify disponível.
 7. Define **approach** vs alternatives (ADR-lite) with rationale and tradeoffs, aligned to the spec `Shared Contract`.
@@ -34,7 +34,7 @@ Closes the feature **architecture** before the technical plan, when backend is a
 9. Traceability: link every architectural decision to a spec EARS requirement and um `D#`, `A#` ou decisão registrada na spec.
 10. Product doubt → orchestrated: `Open Questions` + `Status: blocked`; standalone: ask.
 11. Write or update only `arch.md`.
-12. Orchestrated: save `draft` (or `blocked`) and return without guardian; only a re-invocation with a real `approved` verdict persists the gate and promotes to `ready`. Standalone: delegue a rubrica ao guardian; três tentativas sem avanço ou decisão/evidência ausente mantêm `blocked`.
+12. Orchestrated: save `draft` (or `blocked`) and return without guardian; o manager persiste os campos administrativos na revisão aprovada e promove ready sem reinvocar o autor. Standalone: delegue a rubrica ao guardian; respeite o orçamento da fase (incluindo autoria/preparo); esgotamento usa ceiling e decisão/evidência ausente usa blocked.
 13. Respond per `Final Response`; orchestrated returns only the `Delegation Result` from `../../references/CODEX_ADAPTATION.md`.
 
 ## Apoio consultivo do JEV
@@ -50,7 +50,7 @@ Quando minimalismo, cobertura ou compatibilidade da solução deixarem dúvida s
 ```markdown
 # {Feature} — Architecture
 
-Status: draft | ready | blocked
+Status: draft | ready | blocked | ceiling
 Spec: ./spec.md
 Created: {YYYY-MM-DD HH:MM}
 Updated: {YYYY-MM-DD HH:MM}

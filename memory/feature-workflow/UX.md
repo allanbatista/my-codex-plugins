@@ -2,7 +2,7 @@
 
 ## Responsabilidade
 
-Definir fluxos, estados e acessibilidade para superfícies frontend aplicáveis.
+Desenhar decisões materiais de fluxo, estados e acessibilidade. Ajustes com solução existente podem referenciar o padrão no plan.
 
 ## Entidades
 

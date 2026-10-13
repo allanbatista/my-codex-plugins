@@ -10,7 +10,7 @@ Discovery Ledger, requirements, acceptance criteria, Shared Contract e Clarifica
 
 ## Relações
 
-Ancora UX, Arch e plan; seu guardian é obrigatório antes de `ready`.
+No perfil full, ancora soluções aplicáveis e plan; seu guardian antecede ready. Compact incorpora contrato curto no plan.
 
 ## Fluxo
 

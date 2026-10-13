@@ -2,21 +2,21 @@
 
 ## Responsabilidade
 
-Transformar spec e soluções em Impact Map, DAG, tasks, write sets e harness executável.
+Definir o contrato executável proporcional e ser fonte do estado de execução.
 
 ## Entidades
 
-Phase, task, batch, blocker, evidence ledger, guardian review e resume point.
+Perfil, contrato/aceite, tasks/lotes/write sets, ambiente, orçamento, tempos e retomada.
 
 ## Relações
 
-Consome Spec, UX e Arch; fornece o contrato operacional ao Execute.
+Compact incorpora V# e dispensa spec/UX/Arch/validation separados; full consome fontes de autoria aplicáveis e referencia validation para prova.
 
 ## Fluxo
 
-Preflight → Impact Map → DAG/batches → harness → draft → guardian → ready.
+Investigue o alcance → defina tasks, ambiente existente e preparo mínimo → registre orçamento incluindo autoria/preparo/revisões → guardian → execução. Estimativas incluem produto, testes e helpers; tamanho não representa autorização de expansão.
 
 ## Fontes no código
 
 - `plugins/my-feature-workflow/skills/plan/SKILL.md`
-
+- `plugins/my-feature-workflow/references/CODEX_ADAPTATION.md`

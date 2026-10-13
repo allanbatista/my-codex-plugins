@@ -2,26 +2,21 @@
 
 ## Responsabilidade
 
-Formular e rastrear o plano e o progresso de validação de uma feature no artefato `validation.md` (`.features/{YYYY-MM-DD}_{HHMM}-{short-desc}/validation.md`) — o que validar/testar, evidências e progresso — antes de qualquer validação ser executada. Quando executada de forma independente (standalone), monta o checklist de validações (o que será validado, o que precisa ser feito e o que precisa ser confirmado para passar, com API e E2E/front), delega a execução prática ao subagent `worker`, delega a checagem independente de sucesso ao subagent `workflow-validator` e executa o loop de correção e reteste até aprovação total.
+Planejar, executar ou auditar validações no ledger do perfil, sem duplicar prova ou aprovação.
 
 ## Entidades
 
-`Validation Plan` (itens `V#` vinculados a requisitos da spec/plan — contendo o que será validado, o que precisa ser feito e o que precisa ser confirmado para passar), `Validation Progress` (um registro por item `V#`, evoluindo `pending → running → pass/fail`) e `Fix & Re-validation Log` (registro de correções e retestes).
+V#, método executável, resultado final, inputs da evidência, aceite por lote e invalidação por impacto.
 
 ## Relações
 
-Consome Spec e Plan aprovados (ou escopo standalone); alimenta o Guardian e o `workflow-validator` (conferência independente item a item); delega execução ao `worker`; orienta o Execute/Loop (gate de convergência/merge exige itens todos `pass`).
+Compact guarda roteiro/progresso no plan; full em validation.md. O guardian do plano compacto também cobre seu roteiro. Produto rejeitado retorna a execute dentro da autorização.
 
 ## Fluxo
 
-- **Orquestrado (child delegate):** spec + plan ready/approved → formular `Validation Plan` (itens `V#`) → escrever `Validation Progress` (todos `pending`) → retornar `DELEGATION_RESULT` ao manager.
-- **Independente (standalone):** formular checklist/`Validation Plan` estruturado (o que validar, o que fazer, o que confirmar para passar — cobrindo API e E2E/front) → aprovar plano com `artifact-guardian` → delegar execução ao subagent `worker` (coleta de evidência observável) → delegar checagem independente ao subagent `workflow-validator` (conferência `pass`/`fail`) → havendo falha, delegar correção ao `worker` e retestar até aprovação → consolidar resultado.
+Resolva author-review/evidence-audit/execute → use roteiro aprovado atual → worker coleta somente prova faltante → validator confere lote read-only, item a item. Nova mudança invalida o alcance dependente; prova e aceite suficientes de execute não exigem outro ciclo. Sem plan em standalone, este ledger controla orçamento/retomada.
 
 ## Fontes no código
 
 - `plugins/my-feature-workflow/skills/validation/SKILL.md`
 - `plugins/my-feature-workflow/references/CODEX_ADAPTATION.md`
-- `plugins/my-feature-workflow/references/CODEX_ADAPTATION.md`
-- `plugins/my-feature-workflow/references/CODEX_ADAPTATION.md`
-- Artefato `validation.md` da feature (`.features/{YYYY-MM-DD}_{HHMM}-{short-desc}/validation.md`)
-

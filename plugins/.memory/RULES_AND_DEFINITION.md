@@ -1,55 +1,41 @@
 # Regras duráveis do My Feature Workflow
 
-## Runtime e entry point
+## Runtime, perfil e papéis
 
-- O entry point é `$my-feature-workflow:loop`; as skills são invocadas pelo usuário com `$my-feature-workflow:<skill>`.
-- `loop`, `manifest` e `execute` atuam como managers na sessão raiz. Eles carregam outras skills por leitura de arquivo, nunca por invocação textual entre skills.
-- Delegação usa `spawn_agent`, `wait_agent`, `followup_task` e `send_message`, sempre com `fork_turns: "none"` e contexto mínimo.
-- Se as ferramentas de colaboração estiverem indisponíveis, grave `blocked`; nunca simule worker, validator ou guardian inline.
+- O entry point é `$my-feature-workflow:loop`. Managers carregam skills pelo SKILL.md da instalação e usam as ferramentas reais de colaboração; texto com nome de skill não a invoca.
+- `references/CODEX_ADAPTATION.md` é a fonte dos defaults de modelo/esforço: workers de implementação/correção/coleta usam low; autoria e revisão independente usam high. Usuário/projeto prevalecem. Registre parâmetros solicitados e confirmação disponível, nunca autorrelato como prova.
+- Delegação usa task_name/message e fork_turns none; papéis/write sets são contratos, não permissões impostas pelo runtime. Worker pode implementar; guardians/validators são read-only. Sem colaboração necessária, blocked; não simule independência.
+- O perfil compact atende mudanças locais sem nova decisão material de UX, contrato, persistência, segurança/autorização ou integração. Usa plan.md com contrato/tasks/V#/progresso e user-instructions.md. Full cobre alterações estruturais, múltiplas features dependentes ou pedido explícito completo; UX/Arch separados dependem de decisões necessárias, não da mera superfície frontend/backend.
+- Retomada preserva perfil/artefatos existentes; legado sem perfil mantém full. Promoção de compact para full preserva histórico, autorização, contadores e provas ainda válidas.
 
-## Modelo e papéis
+## Autoria e estado
 
-- Autoria, planejamento e guardians usam `gpt-6.1-sol` com `reasoning_effort: high`.
-- Implementação, correção e validação prática usam `gpt-6.1-sol` com `reasoning_effort: high`.
-- Papéis são contratos em `message`, não perfis selecionáveis da API; use task_name/message/fork_turns e confira o diff. Modelo/esforço efetivo só com confirmação do runtime, nunca autorrelato.
-- Worker pode escrever produto e executar checks focados; `workflow-validator` e `artifact-guardian` são read-only e só aprovam com evidência positiva explícita.
+- Preserve a instrução literal em user-instructions.md da feature. Descoberta se concentra no fluxo afetado; requisitos/decisões apontam para fontes e aceite observável.
+- Plan é a fonte de execução/owners/retomada/orçamento. No compacto, inclui V#; no completo, validation.md guarda roteiro/resultados V#. Manifest é índice derivado; loop registra DAG/objetivo/integração e deriva estado das subfeatures.
+- Índice desatualizado não exige repetir autoria/testes. Ausência de evidência ou decisão material na fonte mantém bloqueio. Reuse revisão aprovada e inalterada, sem reiniciar documentos por rotina.
+- Handshake autor → guardian. Manager confere revisão e pode persistir somente status/timestamp/campos de aprovação/veredito na folha; não reinvoca o autor para isso. Conteúdo substantivo volta ao autor. Produto, testes, configs, helpers e migrations pertencem a workers.
+- Mudança relevante invalida apenas critérios/artefatos dependentes; sem prova de independência, considere o alcance potencialmente afetado. Read-only, índices e metadados administrativos não invalidam contrato por si.
+- Checkpoint por lote/handoff registra deltas; não exige uma ordem literal de ferramentas ou releitura integral após comando read-only.
+- Shared Contract closed/none precede UX/Arch paralelos. Dispatch dependente só ocorre com pré-requisitos válidos. Expansão real exige autorização; tamanho ou decisão operacional dentro do escopo não exige perguntar novamente.
 
-## Fonte da verdade e escopo
+## Execução, ambiente e validação
 
-- A atualização local via `scripts/update-plugin-cache.sh` só confirma sucesso após conferir versão, habilitação, fonte e igualdade dos arquivos e bits de execução no cache. Corrige o registro do marketplace local quando necessário e tenta recuperar uma instalação divergente removendo/reinstalando somente o plugin solicitado; falha persistente retorna erro. Sessões existentes exigem recarga; no desktop, reinicie o app.
-- O estado vive nos artefatos da feature em `.features/{...}/`; o arquivo específico vence o contexto e o resumo não promove status.
-- Ao receber diretório ou arquivo existente, toda skill faz revisão antes de aceitar `ready`/ `done`.
-- `user-instructions.md` guarda a instrução literal dentro da pasta da feature; nunca a mova para a raiz.
-- `manifest`, `spec`, `ux`, `arch` e `plan` só criam/refinam documentos de workflow. Produto, testes, configs e migrations só mudam por worker via `execute`.
-- Antes de cada dispatch ou handoff, persista `Updated:`, status, resume point, blockers e evidência (write-before-forget).
+- Primeiro worker confere root/branch, ferramentas e alvos antes de efeitos; retomadas conferem condições mutáveis. Não há child exclusivo de canary.
+- Reuse stack isolada, fixtures e comandos do projeto. Todos os serviços expostos usam portas próprias disponíveis, dados/outputs autorizados e isolamento real; ambientes alheios são preservados.
+- Sandbox próprio, cópia integral de dependências e wrappers/verificações globais não são padrão. Exigem risco concreto não coberto pelo ambiente existente, método/write set e custo incluído na fase; preparo não cria feature implícita.
+- Dispare workers independentes antes de aguardar. Tasks concluídas com inputs estáveis formam um lote de aceite, conferido por um validator independente por tentativa, com pass explícito por item. Reuse owners por followup_task nas correções.
+- Testes focados pertencem aos workers; suite ampla ao fechamento pertinente. Comportamento executável exige menor E2E completo; documentação/instruções usam conteúdo final e diff, sem alegar eficácia operacional a partir disso.
+- Evidência registra código/revisão, ambiente/config/dados, escopo, método, resultado, artefatos e aceite. Reuse somente enquanto esses inputs e a cobertura forem válidos. Alteração relevante/integração não coberta exige reexecutar o alcance afetado.
+- Aceite final pode cobrir Outcome Guardian se conferir explicitamente todo o objetivo integrado e a mesma prova atual; aceite de task isolada não basta.
+- Plan registra tempos observados de planejamento, preparo, implementação, testes e revisão. Orçamento proporcional por fase (default 3 rodadas corretivas) inclui todas essas etapas e causas diferentes; root agrega rodadas únicas. Última rodada permitida pode concluir. Não reinicie contadores; nova rodada além do limite usa ceiling com diagnóstico/retomada.
 
-## Autoria e gates
+## Instalação e auxiliares
 
-- `spec` percorre discovery rastreável (contratos/APIs, persistência, rotas, jobs/filas, configs, testes, dependências, telemetria e owners), traça fluxo atual ponta a ponta quando existir; greenfield confirmado registra none — greenfield com base D#. Registra achados D#.
-- Requisitos usam EARS; critérios usam Dado/Quando/Então; fatos apontam para `D#` ou decisão registrada.
-- Clarificações materiais são priorizadas por impacto × incerteza, no máximo 5 por rodada; em modo orquestrado, `Status: blocked` e retorno ao manager.
-- `Shared Contract` deve ser `closed` ou `none` antes de `ux` e `arch` paralelos. O `manifest` usa as Validation surfaces da spec para decidir aplicabilidade.
-- Guardians aplicam rubrica verificável e minimalismo; qualquer falha rejeita o artefato. Só `ready` com guardian `approved`.
-
-## Planejamento, execução e validação
-
-- `plan` produz Impact Map, Size Estimate, DAG, write sets, batches e handoff de validação (superfícies, aplicabilidade e resultado observável; comandos concretos pertencem a validation); o Scope Budget Gate bloqueia expansão não confirmada.
-- `validation` distingue autoria/revisão, auditoria de evidências e execução solicitada; falhas de produto retornam a execute no escopo autorizado. Mantém `validation.md` como fonte única do Validation Plan/Progress. Cada `V#` tem alvo, método executável e evidência observável; só vira `pass` com aprovação independente.
-- `execute` faz spawn de todo batch independente antes de aguardar; cada task tem um worker e exatamente um validator por tentativa. Falha volta ao worker; o manager não corrige produto.
-- `loop` integra batches, roda E2E raiz, aplica anti-thrash/ceiling e só converge com Outcome Guardian aprovado.
-- Worktrees paralelos exigem write sets disjuntos, isolamento de estado/porta e merge somente após validação.
-
-## Skills auxiliares
-
-- `stakeholder-doc` cria DOCX editável de uma página para alinhamento de funcionalidade em alto nível, com ilustrações opcionais e revisão visual após renderização; opera independentemente do workflow técnico e não altera seus artefatos ou status.
-- `incident` exige CloudWatch/observability, causa raiz confirmada, correção enxuta, validação, deploy versionado e monitoramento pós-deploy antes do gate “tudo corrigido”.
-- `ship-pr-to-deploy` acompanha `head_sha`, `reviewed_sha` e `green_sha`; exige squash com título/corpo profissionais, sem bypass; cria tag no SHA incorporado, publica GitHub Release com descrição profissional mesmo quando deploy não se aplica e divulga a release confirmada em `releases`. Política incompatível com squash ou Release ausente mantém bloqueio.
-- `discord-webhook-messages` publica exatamente uma mensagem terminal por tarefa, somente pelo principal, via bot em thread própria; não usa webhook, não expõe segredos e restringe menções.
-- `jev` consulta OpenRouter Decisions com perguntas tipadas e probabilidades; erros ou incerteza não aprovam ações, e o julgamento não substitui autorização nem validação determinística.
-- As skills usam `jev` como apoio consultivo em dúvidas semânticas de aderência, cobertura, contradição e classificação, por leitura do `../jev/SKILL.md`; preservam permissões, write sets, checkpoints, budgets e aceite independente. A consulta exige autorização de processamento externo e não promove statuses nem cria um gate obrigatório; `worktree` mantém verificações determinísticas sem consulta rotineira.
-- `memory` mantém `memory/<dominio>/README.md` e um arquivo por componente com paths reais.
-- `worktree` delega criação/remoção exclusivamente a mkworktree/rmworktree. SQLite exige suporte já existente no projeto; init verifica slot/porta e não sobrescreve ambiente; migração explícita não executa env como shell nem mascara falhas; reset exige autorização e preserva backups.
-
-## Extração de skills
-
-Uma receita repetida 2–3 vezes é candidata a skill project-local; extração exige task autorizada, somente no worktree principal, após merge, uma por vez e com guardian. Não crie abstrações para one-off.
+- scripts/update-plugin-cache.sh comprova versão, habilitação, fonte e igualdade de arquivos/bits executáveis da instalação. Recuperação é limitada ao plugin solicitado. Sessão existente exige recarga; desktop exige reiniciar o app.
+- stakeholder-doc produz DOCX editável de uma página com revisão visual; não altera status do workflow técnico.
+- incident confirma causa raiz, corrige no perfil proporcional e exige deploy/monitoramento quando autorizados; preserva evidência do resultado final sob tráfego.
+- ship-pr-to-deploy exige revisão/CI do head atual, squash sem bypass, tag no SHA incorporado, deploy/smoke aplicável e GitHub Release profissional. Novos PRs começam draft; só a entrega validada promove ready.
+- Discord: somente o principal, bot, thread própria e uma mensagem terminal por tarefa; sem webhook, segredos ou menções livres.
+- JEV é consultivo em dúvida semântica concreta; não controla autorização, identidade, gates ou aceite. Processamento externo exige autorização e consultas não são etapa obrigatória.
+- Memória técnica mantém componentes e fontes reais em memory/<dominio>; memória pessoal não é alterada por esse workflow. Extração de skill/ADR exige task autorizada, repetição real e write set próprio.
+- Worktrees usam mkworktree/rmworktree; SQLite só quando já suportado. Reset/remoção exigem autorização e preservação dos dados alheios. Isolamento não autoriza parar processos ou liberar portas de outros ambientes.

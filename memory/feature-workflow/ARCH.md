@@ -2,7 +2,7 @@
 
 ## Responsabilidade
 
-Definir fronteiras, dados, contratos, sequência e failure modes do backend afetado.
+Desenhar decisões estruturais de contrato, persistência, segurança, componentes e integração; uso de backend existente não exige documento separado.
 
 ## Entidades
 

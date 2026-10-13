@@ -1,6 +1,6 @@
 ---
 name: execute
-description: Coordena a execução de uma feature a partir de `manifest.md`, `spec.md` e `plan.md`, delegando implementação a workers e validação a um subagent independente. Use como `$my-feature-workflow:execute` para executar, retomar, coordenar tasks/fases, operar em paralelo ou exigir validação independente.
+description: Executa planos compactos ou completos com workers e aceite independente por lote. Use como `$my-feature-workflow:execute` para implementar ou retomar tarefas planejadas, incluindo validação prática.
 ---
 
 # Feature Execute
@@ -13,35 +13,31 @@ Esta sessão se torna o manager de execução: coordena, registra progresso e de
 
 ### Write Boundary — fail-closed
 
-Manager `write`/`edit` allowlist: selected `loop.md`, `manifest.md`, `plan.md`, `validation.md` only. Every other path is the worker's (trivial files, tests, configs, copies, renames, path fixes). `validation.md` is the shared single-file ledger (per-item status/evidence/progress) and never belongs in a parallel worker's write set. On wrong write or incomplete change: record the rejection, launch a correction worker; the manager never moves, copies, recreates, or fixes product files.
+O manager altera somente plan.md e o ledger de validação selecionado; no full, também os índices loop/manifest existentes. No compacto, o ledger V# está no próprio plan. Esses ledgers não entram no write set de workers paralelos. Produto, testes, configs, cópias e helpers pertencem ao worker; falha retorna ao owner responsável, sem correção pelo manager.
 
 No guessing: investigate before delegating or concluding; demand concrete evidence from workers/validators; record a blocker for any premise unconfirmable via file, command, log, test, browser, or user answer. "Done" = practical validation with working evidence on the affected path, not "the code looks right".
 
-Workers e validators recebem somente contexto mínimo (ver Context Isolation). Use `../../references/CODEX_ADAPTATION.md`: worker e `workflow-validator` devem ser lançados com `model: "gpt-6.1-sol"`, `reasoning_effort: "high"` e `fork_turns: "none"`.
+Workers e validators recebem o slice da task/lote, paths e evidências pertinentes. Modelo/esforço seguem exclusivamente a tabela por papel de CODEX_ADAPTATION; não herde o esforço do manager por omissão.
 
 ## Workflow
 
-1. Leia `AGENTS.md`; confirme as ferramentas de colaboração conforme `../../references/CODEX_ADAPTATION.md`. Declare o write set do worker e o contrato read-only do validator em `message`; o runtime não seleciona permissões por papel. Capture baseline e confira o diff após cada child.
-2. Canonicalize project root, feature dir, write sets per `../../references/CODEX_ADAPTATION.md`. Input resolving to an existing feature dir/file → select and re-read state; never create another feature.
-3. Reconcilie todos os artefatos. Novo dispatch exige manifest, spec, soluções aplicáveis, plan e validation `ready`, guardians obrigatórios `approved`, gates preenchidos, Shared Contract `closed|none`, escopo confirmado ou `not-required` e nenhuma pergunta material. Em retomada, manifest/plan/validation podem estar `running` com owner, target, baseline, evidência e resume point confirmados. Correção raiz exige a transição completa `Root Correction Reopen`, com task e itens `V#` afetados em `pending`; estado `done` parcial não autoriza execução.
-4. Authorship divergence/gap → persist `blocked`, return to `manifest`; never fix leaf artifacts nor execute by assumption.
-5. Resuming a `running` task: verify owner, diff, persisted evidence before relaunch; do not duplicate applied work.
-6. Capture worktree baseline; update `manifest.md`/`plan.md`: task/phase `running`, owner, write set, resume point, required evidence.
-7. Antes do primeiro dispatch de cada worktree em um run/resume, lance `spawn_agent({ task_name: "f01_worktree_canary_r01_a01", message: "Papel: canary read-only. Sem escrever, reporte pwd, git rev-parse --show-toplevel, git branch --show-current e disponibilidade das ferramentas do plano. Encerre após estes checks.", model: "gpt-6.1-sol", reasoning_effort: "high", fork_turns: "none" })`. Confirme root/branch e acesso necessários. Registre modelo/esforço solicitados; autorrelato não comprova modelo efetivo. Divergência de diretório ou rejeição do dispatch mantém `blocked`.
-8. Lance worker com `spawn_agent({ task_name: "f01_t01_worker_i01_a01", message: "{prompt de implementação abaixo, preenchido com root, task, write set, DoD, evidência e limite de trabalho}", model: "gpt-6.1-sol", reasoning_effort: "high", fork_turns: "none" })`. Use nome único por task/tentativa. Informe o caminho canônico; o child deve confirmar o diretório antes de qualquer escrita. Tasks amplas viram fases com checkpoints.
-9. Confira slots disponíveis com `list_agents`. Batch paralelo exige write sets, bancos/schemas, fixtures, outputs, portas e operações Git disjuntos. Capture baseline por task, dispare todo o lote e só depois use `wait_agent({ timeout_ms: 30000 })`. Persista targets retornados e correlacione updates pelo remetente.
-10. Após cada worker, compare diff com baseline/write set e persista arquivos, comandos, resultados e evidência sem segredos. Silêncio ou envelope ausente não autorizam retry: inspecione o resultado e confira o owner antes de relançar. Registre itens produzidos como `pending` para conferência independente.
-11. Lance exatamente um validator por task/tentativa com `spawn_agent({ task_name: "f01_t01_validator_i01_a01", message: "{prompt de validação abaixo; read-only; artefatos e evidências reais}", model: "gpt-6.1-sol", reasoning_effort: "high", fork_turns: "none" })`. Só aprovação positiva explícita promove itens; `pending`, `blocked`, silêncio ou mutação pelo validator invalidam o aceite.
-12. Atualize `Validation Progress` e `Updated:` com o veredito por item. Rejeição exige causa e correção mínima via `followup_task` no worker disponível; novo owner só com motivo registrado. Nova evidência exige um validator da nova tentativa. Três tentativas com a mesma causa sem avanço de evidência mantêm `blocked`; o manager nunca corrige produto.
-13. Fechamento de fase: um worker executa o gate final aplicável do plano, incluindo E2E quando houver comportamento executável; persista a evidência como `pending` e submeta a um validator próprio dessa tentativa. Não repita suites amplas por task sem necessidade.
-14. Marque task/fase `done` somente após o aceite correspondente. Todos os itens `V#` em `pass` e nenhum blocker → feche `validation.md`, `plan.md`, `manifest.md` e `State > Plan`/`Validation` como `done`, com tasks/fases completas e resume points sem trabalho. Releia todos; divergência mantém execução `running`.
-15. Loaded by `loop` → emit no `Final Response`; return control to the loop in the same turn. Standalone → respond per `Final Response`.
+1. Leia AGENTS.md e resolva perfil, root, branch, paths e fontes de estado conforme CODEX_ADAPTATION. Confirme ferramentas e capture baseline; não crie canary separado.
+2. No compacto, exija plan ready com guardian aprovado, contrato/aceite e roteiro V# completos. No full, exija spec, soluções aplicáveis, plan e roteiro validation aprovados. Índices manifest/loop não são gates independentes. Decisão material ou lacuna de autoria retorna ao manifest; não implemente por suposição.
+3. Ao retomar, confira somente owner, revisão, diff e evidência relevantes. Plan running/fail com task pendente é retomável dentro da autorização/orçamento; reabra os V# afetados antes da correção. Não duplique trabalho aplicado nem apague histórico.
+4. Registre no plan o lote, tasks, write sets, owners, validação exigida, orçamento e próxima ação. O primeiro worker verifica root/branch, ferramentas, acesso, portas/DB/outputs autorizados antes de escrever; divergência bloqueia seus efeitos.
+5. Despache todos os workers independentes dentro dos slots disponíveis antes de aguardar. Write sets, fixtures, bancos, outputs, portas e operações Git devem ser disjuntos. Reuse owners existentes por followup_task; parâmetros seguem a tabela do runtime.
+6. Após cada worker, confira diff/write set e registre evidência como pending. Retorno vazio exige inspecionar artefatos/owner, não relançar automaticamente. Monte o lote de aceite apenas com tasks concluídas e inputs estáveis.
+7. Submeta esse lote a um único workflow-validator independente, read-only. O veredito deve cobrir cada task/V# explicitamente; aprovação parcial não promove os demais. O mesmo aceite pode fechar a fase quando cobrir o gate final e seu E2E.
+8. Rejeição consolidada abre uma rodada corretiva da fase, incluindo ambiente e evidência. Retorne os achados ao worker responsável; o mesmo validator independente pode conferir o delta por followup_task. Respeite orçamento/ceiling; não zere contadores ao trocar causa ou owner.
+9. Para fechar a fase, reúna a suite ampla aplicável e o menor E2E completo após a última mudança relevante. Reuse execução já válida conforme CODEX_ADAPTATION. Se faltar coleta, delegue-a ao worker existente e faça uma conferência do lote final; não repita suites ou validators já suficientes.
+10. Tasks concluídas, todos V# aplicáveis pass, E2E/aceite final atual e nenhum blocker → plan done. No compacto, registre no Resultado final o veredito independente sobre todo o objetivo. No full, feche validation e derive os índices. Ausência de prova funcional não é divergência administrativa.
+11. Grave tempo observado de preparação/implementação/testes/revisão e rodadas da fase. Carregado por loop → retorne controle no mesmo turno; standalone → relatório final.
 
 ## Validation Correction Reopen
 
-Quando validação standalone rejeitar um produto já planejado, a autorização existente deve cobrir a correção. O manager de execute confirma a causa, a task original e guardians válidos; sem task/artefatos aprovados, retorne à autoria via manifest. Novo requisito, contrato ou método invalida aprovações downstream e exige revisão da origem.
+Uma falha reabre no plan somente a task/lote responsável e, no ledger selecionado, os V# dependentes. Preserve evidência histórica como invalidada e aponte a causa/próxima ação. Índices são derivados depois; não exija regravar a mesma transição em três documentos antes de despachar.
 
-Para a mesma task e método já aprovados, persista e releia: plan/manifest/validation em `ready`; State > Plan/Validation em `ready`; task/fase e V# afetados em `pending`; evidências anteriores invalidadas; resume apontando para a correção. Preserve guardians apenas se o roteiro/contrato não mudou. Depois use worker → validator e o fechamento normal, sem escrita de produto pelo manager. Esta transição também é exigida no handoff standalone; `fail` não autoriza dispatch direto.
+Contrato/método aprovado e inalterado preserva guardian; mudança substantiva retorna à origem e invalida o alcance identificado. A autorização existente pode cobrir a correção. Orçamento da fase inclui esse retrabalho; esgotamento não autoriza repetir nem declarar done.
 
 ## Apoio consultivo do JEV
 
@@ -49,11 +45,11 @@ Após inspecionar o diff e as evidências do worker, o manager pode ler [../jev/
 
 - Use Noul: a alteração corresponde à task? Introduz escopo não aprovado? Alguma afirmação de conclusão extrapola a prova produzida?
 - Registre o sinal apenas nos documentos permitidos. Paths/write sets, execução dos testes e status continuam verificados diretamente; uma probabilidade não comprova corretude do código.
-- Preserve exatamente um validator por tentativa e a ordem worker → validator. Não despache um child extra para consultar JEV, não amplie permissões read-only e não substitua o aceite independente.
+- Preserve uma conferência independente por lote/tentativa, após os workers produtores. Não crie child para JEV nem substitua o aceite por probabilidade.
 
 ## Manager Boundaries
 
-- May edit `manifest.md`/`plan.md`/`validation.md` (status, blockers, evidence, loop ledger, resume point; validation records per-item status/evidence/progress in `validation.md`).
+- Pode registrar progresso em plan e no ledger V# selecionado, derivando os índices existentes. No compacto, ambos vivem em plan.md.
 - May ask the user for clarification when a decision blocks safe execution.
 - May not implement code, fix tests, alter product files, or deem its own validation sufficient.
 - Sem `spawn_agent`/`wait_agent` → siga `../../references/CODEX_ADAPTATION.md`, bloqueie e nunca simule worker/validator inline.
@@ -64,8 +60,8 @@ Implementation worker:
 
 ```text
 You are the worker responsible for this task/phase only.
-Leia AGENTS.md, spec.md, plan.md, validation.md e os slices relevantes de arch.md/ux.md.
-Root/worktree: {caminho canônico}; confirme-o antes de escrever.
+Leia AGENTS.md e o slice recebido de plan/contrato/V#. Consulte apenas as fontes adicionais necessárias; spec/validation separados só existem no full.
+Root/worktree: {caminho canônico}; antes de escrever, confirme root/branch e os pré-requisitos mutáveis de ambiente/ferramentas/alvos desta task.
 Efeitos externos autorizados: {nenhum | operações aprovadas}. Preserve mudanças preexistentes fora do write set; não faça ações destrutivas, produção, commit/push/PR/merge/tag/deploy ou mensagens sem autorização específica.
 Limite de trabalho/checkpoint: {task delimitada}; não amplie o escopo. Redija segredos nas evidências.
 Scope: {task/fase}
@@ -82,12 +78,12 @@ If a recipe repeats (>=2-3 times), flag it as a project-skill candidate in follo
 Validation worker:
 
 ```text
-You are the independent validator of this task/phase.
-Modelo esperado: `gpt-6.1-sol` com `reasoning_effort: high` para validação.
-Read AGENTS.md, spec.md, plan.md, validation.md (Validation Plan + Validation Progress), and the worker result.
+Você é o validator independente deste lote/fase; não implementou seus itens.
+Parâmetros de modelo/esforço: tabela de CODEX_ADAPTATION.
+Leia os critérios/tasks/V# do lote, as fontes necessárias e os resultados dos workers. No compacto, contrato e validação estão no plan.
 Não edite arquivos, implemente correções, execute testes ou comandos de mutação. Inspeção read-only de arquivos, diffs e evidências persistidas é permitida.
 Check the executable/observable evidence already produced: browser, API, consumer, logs, manual smoke, commands with outputs, artifacts.
-Confer the `validation.md` `Validation Progress` item by item: verify each item's recorded status and checked evidence, and approve each item only with explicit positive approval (`pass`); absence of rejection does not promote an item.
+Confira cada task/V# do lote e a validade dos inputs da evidência; conceda pass individualmente. Se este é o lote final, relacione todos os critérios do objetivo integrado à prova atual e declare explicitamente a cobertura; não infira outcome de testes isolados.
 Reject code-reading-only, generic evidence, or tests without proof of the affected behavior.
 Verify alignment with requirements, DoD, expected files, validation items, practical evidence, and obvious regressions.
 Return only `DELEGATION_RESULT` with approved/rejected, evidence checked, and minimal fix.
@@ -95,10 +91,10 @@ Return only `DELEGATION_RESULT` with approved/rejected, evidence checked, and mi
 
 ## Rules
 
-- Every implementation via worker; every acceptance via separate validator.
-- Worker e validator seguem `../../references/CODEX_ADAPTATION.md` (`gpt-6.1-sol` + `high`).
-- Canary antes do primeiro dispatch de cada worktree em run/resume; limites de trabalho ficam em `message` e nos artefatos, nunca em parâmetros inexistentes da API. Divida tasks amplas com checkpoints.
-- Ambos são children separados via `spawn_agent`, com contexto mínimo e `fork_turns: "none"`; nunca repasse o histórico completo do manager.
+- Implementação via worker; aceite por validator independente do lote, sem participação na implementação dos itens.
+- Parâmetros e política de reutilização seguem CODEX_ADAPTATION, incluindo worker low e revisão independente high por default.
+- Verificação de ambiente pertence ao primeiro worker; confirmação proporcional na retomada. Limites ficam na message/plano, nunca em parâmetros inexistentes da API.
+- Workers e validator são children distintos com contexto mínimo e fork_turns none. Use followup_task para continuidade do mesmo papel/owner.
 - Parallel batches: spawn first, wait after; never serialize independent tasks.
 - Workers may run focused automated tests; full suites only at phase gate or explicit requirement.
 - Validators never run automated tests; they check practical evidence and block weak delivery.
@@ -119,11 +115,11 @@ Repeatable tasks become project skills, not re-executed boilerplate.
 
 ## Checkpoint (mandatory)
 
-Before **every** worker/validator spawn or yielding the turn, record in `plan.md`/`manifest.md`: task/phase `running` or result, resume point, blockers. Never spawn with a stale resume point.
+Antes do lote/handoff, registre o delta na fonte plan.md e no ledger V# quando necessário. Um checkpoint cobre todos os dispatches independentes do lote; não duplique estado em índices nem repita leitura por timestamp.
 
 ## State & Memory
 
-- The file is the source of truth, not context. Write the delta (status, evidence, resume point) into `plan.md`/`manifest.md` before releasing the next batch (write-before-forget).
+- Plan é a fonte de execução; resultados V# ficam no ledger selecionado. Manifest/loop são índices derivados para o estado das tasks. Registre só deltas relevantes.
 - Manager context holds only: feature dir, current batch/task, open blockers, next action. Worker/validator transcripts become file deltas {files, commands, evidence} and leave context.
 - Before yielding or compacting: ensure real resume point and evidence; collapse long ledgers to last 10 + rollup. Compacting projects into pointers, never invents; summaries never upgrade status; on divergence the file wins.
 - No fechamento, registre candidatos duráveis no ledger. Promoção para `AGENTS.md`, skills de projeto ou `docs/adr` exige task e autorização específicas.

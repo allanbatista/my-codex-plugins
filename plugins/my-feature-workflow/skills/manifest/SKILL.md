@@ -1,6 +1,6 @@
 ---
 name: manifest
-description: Orquestra a autoria e revisão de manifest, spec, ux, arch, plan e validation em uma feature persistida. Use como `$my-feature-workflow:manifest` para criar, revisar ou retomar o planejamento completo; execução pertence a `$my-feature-workflow:execute`.
+description: Orquestra planejamento compacto ou completo conforme o risco, com revisão independente. Use como `$my-feature-workflow:manifest` para criar, revisar ou retomar o planejamento; execução pertence a `$my-feature-workflow:execute`.
 ---
 
 # Feature Manifest
@@ -15,21 +15,29 @@ Escopo: somente os documentos de workflow da feature — nunca produto, testes, 
 
 Sem achismo: investigue primeiro, cite evidência concreta e registre como blocker/pending toda premissa não confirmada por arquivo, comando, log, teste, browser ou resposta do usuário.
 
-## Workflow
+## Perfil e entrada
 
-1. Leia `AGENTS.md`, valide os paths e aplique o preflight de `../../references/CODEX_ADAPTATION.md` para `delegate` e `artifact-guardian`.
+Selecione `compact` ou `full` pelos critérios de `../../references/CODEX_ADAPTATION.md` antes de criar documentos. Registre a instrução literal em `user-instructions.md`, preservando entradas anteriores.
+
+- `compact`: delegue somente `plan` com pedido, fatos, paths, escopo e perfil. Após o autor, faça um guardian com a rubrica de `../../references/COMPACT_PLAN.md`; persista o veredito conforme o handshake abaixo e entregue o mesmo `plan.md` a execute. Não crie manifest/spec/UX/Arch/validation/loop paralelos.
+- `full`: aplique o workflow abaixo. Artefatos existentes sem perfil mantêm esse modo. Migração de compacto para completo preserva registros e invalida apenas os critérios afetados.
+- A fonte do progresso é plan; o manifesto completo é índice derivado. Divergência apenas de índice é corrigida pelo manager, sem dispatch de autoria.
+
+## Workflow — perfil full
+
+1. Leia AGENTS.md e confirme ferramentas/paths conforme o runtime; isso não exige child de preflight.
 2. Input com diretório/arquivo de feature existente → selecione e releia os artefatos; não crie outra feature. Novo pedido → crie `.features/{YYYY-MM-DD}_{HHMM}-{short-desc}/`. Orquestrado → use exatamente o diretório recebido; nunca derive subpastas novas.
 3. Reconcilie status, perguntas, gates, guardians e evidências conforme a reconciliação de estado; o arquivo específico vence o manifesto.
 4. Crie/atualize `manifest.md` com links, estado real e ponto de retomada.
-5. Faça dispatch a partir do primeiro artefato ausente/bloqueado/inválido ou do ponto de retomada; não reinicie spec já `ready` e aprovada.
+5. Faça dispatch somente quando os pré-requisitos da folha estiverem válidos. Reuse aprovação vinculada ao conteúdo atual; não despache autores dependentes antecipadamente para invalidar status ou aguardar outra folha.
 6. `spec`: handshake Autor → Guardian. Em `blocked`, persista `Clarifications Needed`, apresente ao usuário e ceda o turno; nunca responda por suposição.
 7. Valid spec → apply **Solution Gate**: `Shared Contract` closed|none; UX/Arch recorded `not-applicable` or `draft` before delegation.
 8. Each applicable solution: `Author → Guardian Handshake`; Dispare `ux` e `arch` com duas chamadas antes de aguardar, cada uma com write set exclusivo. Pass the spec's `Discovery Ledger` (`D#`). Product/contract questions return to spec.
 9. Plan only when: spec + applicable solutions `ready` with guardian `approved`, non-applicable solutions explicitly `not-applicable`, shared contract closed|none.
-10. `plan`: `Author → Guardian Handshake`. Product/contract blocker reopens the smallest source skill; manager never edits the leaf artifact.
+10. Plan: Author → Guardian Handshake. Blocker de produto/contrato retorna à menor origem; manager só persiste metadados administrativos na folha.
 10b. **User Scope Gate**: a autorização vive em `spec.md > Questions and Decisions` (`C#`) e o manifest espelha a referência com timestamp, ou `not-required`. Não peça novamente se o plano estiver dentro do envelope já autorizado. Expansão adicional ou `plan blocked` por Scope Budget exige evidência e confirmação sobre o resultado concreto; persista a decisão na spec via delegate e redespache o plano. Guardian não confirma escopo pelo usuário.
-11. `validation`: write `validation.md` (Validation Plan before any validation; `Validation Progress` item a item) — `Author → Guardian Handshake`. Only when plan is `ready` with guardian `approved` AND (no expansion OR `Scope confirmed by user` recorded). Product/contract blocker reopens the smallest source skill; manager never edits the leaf artifact.
-12. Re-read all artifacts; mark `ready` only with states/gates/guardians persisted and zero material questions.
+11. Validation: formule roteiro e progresso antes dos testes, após plan aprovado e escopo autorizado; aplique o handshake. Blocker substantivo retorna à origem; manager só persiste metadados administrativos.
+12. Confira revisões e gates das fontes pertinentes; derive ready somente com aprovações válidas e zero decisão material pendente. Não releia documentos inalterados fora do alcance.
 13. Loaded by `loop` → no `Final Response`; return control to the loop's next step in the same turn. Standalone → respond per `Final Response`.
 
 ### Apoio consultivo do JEV
@@ -40,7 +48,7 @@ Quando artefatos válidos estruturalmente apresentarem possível divergência se
 - Use o sinal para investigar e encaminhar a lacuna ao menor artefato responsável; o manager não corrige a folha nem resolve decisão do usuário por probabilidade.
 - Resume Dispatch, precedência das superfícies, statuses e invalidações permanecem determinísticos. Registre o sinal no manifesto sem promover gates; guardian e User Scope Gate continuam obrigatórios.
 
-### Resume Dispatch
+### Resume Dispatch — full
 
 | Real state | Next action |
 |---|---|
@@ -55,37 +63,21 @@ Quando artefatos válidos estruturalmente apresentarem possível divergência se
 
 ### Author → Guardian Handshake
 
-1. Resolva o `SKILL.md` exato desta instalação; delegue a folha via `spawn_agent({ task_name: "f01_spec_author_i01_a01", message: "Papel: delegate. Leia o SKILL.md exato; edite somente a folha selecionada; receba paths, gates, contexto e evidência exigida.", model: "gpt-6.1-sol", reasoning_effort: "high", fork_turns: "none" })`, com contexto mínimo e cwd da sessão raiz, conforme `../../references/CODEX_ADAPTATION.md`; nunca escolha skill somente pelo nome.
-2. Re-read the artifact. Material question → persist `blocked` in the manifest, skip the guardian.
+1. Resolva o SKILL.md desta instalação; delegue a folha com papel, paths, write set, perfil e evidência exigida. Preencha os parâmetros de spawn_agent pela tabela de CODEX_ADAPTATION; não selecione a skill apenas pelo nome.
+2. Confira o artefato. Questão material → blocked na fonte selecionada, sem guardian nem criação de manifesto no compacto.
 3. No questions, internal gates complete (except the self-referential approval gate) → delegate the rubric to `artifact-guardian`; it never edits files.
-4. Rejeição → incremente somente a tentativa corretiva do artefato/causa e retorne feedback ao autor; decisão/evidência ausente mantém `blocked`.
-5. Aprovado → reinvoque o autor somente para persistir o veredito, marcar o gate e promover `ready`. Compare o conteúdo com a revisão aprovada: mudança substantiva invalida o aceite e exige novo guardian. O estado no manifesto apenas espelha o guardian persistido na folha.
+4. Rejeição → consolide os achados em uma rodada corretiva da fase, incluindo autoria e preparo; retorne feedback ao autor e respeite o orçamento comum. Decisão/evidência ausente mantém `blocked`.
+5. Aprovado → confira a revisão e persista diretamente os campos administrativos de aprovação na folha, conforme CODEX_ADAPTATION. Não reinvoque o autor. Alteração substantiva retorna ao autor e reabre os critérios afetados; o manifesto apenas deriva o estado da fonte.
 
 ## Solution Gate
 
-Precedence (apply in this order):
+No perfil full, as superfícies da spec localizam o impacto; a decisão pendente determina a necessidade do documento:
 
-1. **`Validation surfaces`** define the technical scope. Mapping:
-   - `frontend` → `$my-feature-workflow:ux`
-   - `backend`, `API`, `job`, `consumer`, `infra`, `data`, `database`, `integration` → `$my-feature-workflow:arch`
-   - `browser` without UI change → validation in `plan`/`execute` (harness); does not trigger `ux`
-   - `browser` with UI/flow change → also triggers `ux`
-2. **`Intent Classification`** only reduces the solution when **both** hold:
-   - `User intent: punctual/localized`
-   - `Coverage expectation: only affected flow`
-   - And the relevant surfaces are a minimal subset (e.g., one handler, one component, one endpoint) with no new shared contract in `Shared Contract`
-3. If `Intent Classification` and surfaces diverge, **surfaces win** — run applicable `ux`/`arch` or reopen the spec.
-4. `Shared Contract` must be `closed` or `none` before spawning `ux`/`arch`; `pending` → re-invoke `spec`. Never parallelize a solution with an open shared contract.
-
-Reference cases:
-
-| Case | UX | Arch |
-|---|---|---|
-| Frontend only | `ux` | `not-applicable` |
-| Backend/infra only | `not-applicable` | `arch` |
-| Fullstack | `ux` ∥ `arch` | `ux` ∥ `arch` |
-| Pure infra/config | `not-applicable` | `arch` |
-| Correção pontual | Conforme superfícies afetadas | Conforme superfícies afetadas; somente sem superfície aplicável vai direto ao plan |
+- UX: fluxo/estado/interação/acessibilidade novo ou materialmente alterado que demande desenho. Ajuste localizado com solução estabelecida pode referenciar o padrão existente no plan.
+- Arch: decisão material de contrato, persistência/migração, autorização/segurança, fronteira de componentes ou integração. Usar um handler/backend existente não exige, por si, um arch separado.
+- Registre `not-applicable` com motivo e fonte quando a solução existente bastar. Incerteza relevante exige investigar/desenhar a solução; não use o perfil para omitir decisão necessária.
+- Shared Contract deve estar `closed|none` antes de UX/Arch paralelos. Cada folha escreve seu arquivo; divergência de contrato volta à spec.
+- O plan consome spec e soluções aplicáveis aprovadas. Não crie documento vazio para satisfazer uma superfície nominal.
 
 ## `manifest.md` Template
 
@@ -102,30 +94,19 @@ Arch: ./arch.md
 Plan: ./plan.md
 Validation: ./validation.md
 User Instructions: ./user-instructions.md
-Iteration budget per artifact and repeated cause: 3
-Iterations used: {Spec: 0, UX: 0, Arch: 0, Plan: 0, Validation: 0}
+Workflow profile: full
+Execution state: ./plan.md
+Authorship budget: {limite e rodadas da fase de planejamento; transferir ao plan sem duplicar}
 
-## State
+## Derived Index
 
-- Spec: missing | draft | ready | blocked
-- UX: missing | not-applicable | draft | ready | blocked
-- Arch: missing | not-applicable | draft | ready | blocked
-- Plan: missing | draft | ready | blocked | running | done | fail
-- Validation: missing | draft | ready | blocked | running | done | fail
-- Scope confirmed by user: {not-required | spec:C# @ timestamp | missing}
-- Spec Guardian: missing | pending | approved | rejected
-- UX Guardian: missing | not-applicable | pending | approved | rejected
-- Arch Guardian: missing | not-applicable | pending | approved | rejected
-- Plan Guardian: missing | pending | approved | rejected
-- Validation Guardian: missing | not-applicable | pending | approved | rejected
+| Artefato | Referência | Estado derivado / motivo de not-applicable |
+|---|---|---|
+| {spec/ux/arch/plan/validation} | {path} | {estado da fonte ou motivo} |
 
-## Current Resume Point
-
-- Next action: {action}
-- Owner/Subagent: {main | subagent-name | unassigned}
-- Blockers: {none | blocker}
-- Open clarifications: {none | {n} (ver spec.md)}
-- Last resume check: {timestamp, command, or none}
+- Scope confirmed by user: {not-required | spec:C# | missing}
+- Next action/source: {folha de autoria ou plan:resume}
+- Blockers: {referência à fonte ou none}
 
 ## Evidence Index
 
@@ -147,33 +128,33 @@ Iterations used: {Spec: 0, UX: 0, Arch: 0, Plan: 0, Validation: 0}
 - `plan.md` diverges from `spec.md` → stop and update the spec first.
 - On completion, the manifest must point to enough evidence to validate the DoD.
 - Never `ready` when the next run would have to guess contract, persistence, harness or target files.
-- Apply the `Solution Gate` with surfaces > intent precedence; record `not-applicable` in the manifest when the skill creates no file.
+- Aplique Solution Gate pelas decisões materiais necessárias, registrando fonte/motivo para not-applicable.
 - `not-applicable` in the manifest satisfies the solution gate; `missing` after the solution step is a blocker.
-- Spec, applicable ux/arch, plan and validation guardians are always mandatory and independent (validation guardian required when a `validation.md` applies).
+- No full, guardians independentes cobrem spec, soluções aplicáveis, plan e validation. No compacto, uma conferência do plan cobre contrato, solução local e roteiro.
 - **User Scope Gate** is mandatory on any spec expansion beyond the literal request: never dispatch `validation` or execution without `Scope confirmed by user` recorded in the manifest. Guardian approval never replaces user confirmation.
-- **Iteration budget**: conte apenas tentativas corretivas por artefato/causa. Dispatch inicial e persistência normal de aprovação não consomem o budget; três tentativas sem nova evidência mantêm `blocked`.
-- Spec changes invalidate UX/Arch/Plan/Validation and their guardians; UX/Arch changes invalidate Plan/Validation and their guardians; plan (or spec) substantive changes invalidate `validation.md` (draft + guardian `pending`) and its guardian. Persist the resets before the next dispatch.
+- **Orçamento**: use o limite da fase de planejamento de CODEX_ADAPTATION, incluindo correções de todos os artefatos e do preparo. Troca de artefato/causa não zera o contador; transfira-o ao plan quando disponível.
+- Aplique a invalidação por impacto de CODEX_ADAPTATION: requisito/decisão/método alterado reabre somente artefatos e critérios dependentes. Aprovações não afetadas permanecem válidas; alterações administrativas não exigem nova autoria.
 - Registre candidatos duráveis no manifesto; promoção para AGENTS, skills ou ADR exige task autorizada via worker.
-- Existing file/dir input → review mode: fix/refine `manifest.md`, `spec.md` and/or `plan.md` before concluding; never accept inherited `ready` unchecked.
+- Input existente → confira revisão, escopo, aprovações e evidência. Reuse fontes válidas; corrija somente divergências confirmadas, sem reescrita ou novo guardian por rotina.
 - Never mark `done` with a pending question, blocker, `pending` evidence, rejected/pending guardian or undefined resume point in spec, plan or manifest.
 - Execution, operational resumption or worker-coordination requests → route to `$my-feature-workflow:execute`.
 
 ## Checkpoint (mandatory)
 
-Antes de cada chamada `spawn_agent` ou de ceder o turno, escreva em `manifest.md`: `Updated:`, status de Spec/UX/Arch/Plan/Validation e guardians, resume point e blockers. Nunca delegue com `manifest.md` desatualizado.
+Antes do lote/handoff, registre o delta na fonte de estado: plan no compacto; manifesto durante autoria completa até existir plan. Atualize índices em conjunto, sem nova rodada por timestamp ou leitura. Registre duração observada de autoria/revisão e rodadas da fase.
 
 ## State & Memory
 
-- Source of truth is the file, not the context. Write the delta (status, resume point) to `manifest.md` before proceeding (write-before-forget).
+- Fonte de execução é plan; autoria vive na folha pertinente. Manifest é índice derivado. Grave somente o delta necessário, sem promover status por resumo.
 - Context keeps only: feature dir, current artifact/step, open blockers, next action. Everything else is a pointer (path + resume point), re-read on demand.
-- Before yielding the turn or compacting: ensure `manifest.md` reflects real state; discard subagent transcripts (keep only {produced docs, status, evidence}).
+- Antes do handoff, persista fontes e referências de resultado; derive o índice quando existir. No compacto, não crie manifesto.
 - Compacting = projecting into pointers, never inventing. A summary never upgrades status. On divergence, the file wins; re-read.
 - No fechamento, retorne candidatos duráveis; não edite arquivos fora da feature.
 
 ## Context Isolation
 
 - Never run spec/ux/arch/plan/validation inline when delegation is possible.
-- Delegue spec, ux, arch, plan, validation e guardians via `spawn_agent` com `model: "gpt-6.1-sol"`, `reasoning_effort: "high"` e `fork_turns: "none"`, sempre com contexto mínimo (prompt por path; o child herda o cwd da sessão raiz).
+- Delegue folhas e guardians com os parâmetros por papel de CODEX_ADAPTATION e contexto mínimo. Passe o slice necessário e links para consulta; não imponha releitura de artefatos inalterados fora do escopo.
 - Run applicable `ux`/`arch` in parallel when supported; otherwise serialize; pass only the spec as anchor contract plus needed docs.
 - Pass minimal context: request, paths, `AGENTS.md`, feature dir and relevant docs.
 - `spawn_agent` indisponível → siga `../../references/CODEX_ADAPTATION.md`, registre blocker e nunca simule guardian ou autoria inline.
@@ -182,7 +163,7 @@ Antes de cada chamada `spawn_agent` ou de ceder o turno, escreva em `manifest.md
 
 On completion, respond with:
 
-- `Summary`: spec/plan/manifest created or refined and overall status.
+- `Summary`: perfil, artefatos efetivamente necessários e estado da fonte.
 - `Will be done`: planned scope in product language, no excessive detail.
 - `Next action`: standalone → execution with `$my-feature-workflow:execute`; loaded by the loop → return to the controller; or needed clarification.
 - `Pending`: blockers, open questions or `none`.

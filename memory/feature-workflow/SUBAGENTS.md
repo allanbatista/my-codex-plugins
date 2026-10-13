@@ -2,24 +2,21 @@
 
 ## Responsabilidade
 
-Definir a fronteira entre comandos humanos, managers raiz e children isolados nas ferramentas de colaboração do Codex.
+Definir a colaboração real do Codex e a independência entre autoria, implementação e aceite.
 
 ## Entidades
 
-`spawn_agent`, `wait_agent`, `followup_task`, `send_message`; papéis `delegate`, `artifact-guardian`, `worker` e `workflow-validator`; `fork_context: false`; write set; `DELEGATION_RESULT`.
+spawn_agent, wait_agent, followup_task, send_message, fork_turns none, write set e DELEGATION_RESULT.
 
 ## Relações
 
-`$my-feature-workflow:<skill>` inicia o workflow para o usuário; somente os managers chamam ferramentas de colaboração. O modelo é explícito por papel: autoria/guardian `gpt-6.1-sol` + `high`; implementação/validação `gpt-6.1-sol` + `low`.
+Managers coordenam children com contexto mínimo. Modelo/esforço vêm da tabela única em CODEX_ADAPTATION; parâmetros explícitos do usuário/projeto prevalecem.
 
 ## Fluxo
 
-Preflight das ferramentas e papéis → paths canônicos → canary read-only antes do primeiro dispatch real → `spawn_agent` com contexto mínimo → `wait_agent` por ID → releitura do artefato, diff e evidência → promoção somente com envelope e evidência verificáveis. Em lotes, todos os children independentes são iniciados antes da espera.
+Checkpoint por lote → workers independentes iniciados antes da espera → primeiro worker confere ambiente antes de efeitos → diff/evidência → um validator independente por lote/tentativa. Reuse owners por followup_task; autor não retorna apenas para gravar aprovação.
 
 ## Fontes no código
 
-- `plugins/my-feature-workflow/references/CODEX_ADAPTATION.md`
-- `plugins/my-feature-workflow/skills/loop/SKILL.md`
-- `plugins/my-feature-workflow/skills/manifest/SKILL.md`
 - `plugins/my-feature-workflow/skills/execute/SKILL.md`
-
+- `plugins/my-feature-workflow/references/CODEX_ADAPTATION.md`

@@ -1,6 +1,6 @@
 ---
 name: validation
-description: Cria ou revisa validation.md, audita evidências ou executa validações quando solicitado. Use `$my-feature-workflow:validation` para planejamento, checklist, execução de API/E2E e conferência independente. Orquestrada por manifest, escreve somente o plano; falhas de produto retornam a execute dentro da autorização existente.
+description: Planeja, executa ou audita validações com aceite independente por lote. Usa V# no plan compacto ou validation.md no completo. Use `$my-feature-workflow:validation` para roteiro, testes/E2E ou auditoria; correção de produto pertence a execute.
 ---
 
 # Feature Validation
@@ -9,10 +9,16 @@ description: Cria ou revisa validation.md, audita evidências ou executa valida�
 
 Leia e siga `../../references/CODEX_ADAPTATION.md` para delegação, isolamento, reconciliação de estado e checkpoints no Codex.
 
+### Ledger selecionado
+
+Perfil compact → seções de validação/progresso do plan.md; full → validation.md. Não crie ledger duplicado. As menções abaixo a validation.md significam o ledger selecionado, exceto o template de documento completo. No compacto, a autoria normal já inclui o roteiro e um único guardian; não despache esta skill só para reproduzir essa aprovação.
+
+Em uso standalone sem plan, o escopo explícito pode ter roteiro próprio em validation.md, sem exigir uma feature completa. Aprovação/evidência existentes são reutilizadas somente pelos critérios de CODEX_ADAPTATION. Modelo/esforço seguem a tabela por papel desse runtime.
+
 ### Modos de Operação
 
 1. **Modo Orquestrado (Child de `manifest`):**
-   - Roda como child `delegate` com contexto mínimo via `spawn_agent({ task_name: "f01_validation_author_i01_a01", model: "gpt-6.1-sol", reasoning_effort: "high", fork_turns: "none", message: "Papel: delegate; escreva somente validation.md com o contexto e critérios recebidos." })`.
+   - No full, roda como delegate após plan aprovado, com contexto mínimo e parâmetros do runtime. Escreve somente o roteiro selecionado; não antecipe o dispatch para aguardar pré-requisitos.
    - Escopo: formulação exclusiva do artefato de planejamento `validation.md` da feature (nunca edita código de produto nem roda validações inline).
    - Retorna apenas o envelope canônico `DELEGATION_RESULT` para o manager.
 
@@ -25,40 +31,26 @@ Leia e siga `../../references/CODEX_ADAPTATION.md` para delegação, isolamento,
 
 ### Fronteira de Escrita e Segurança (Fail-Closed)
 
-- **Manager de Validação (sessão raiz):** edita apenas `validation.md` (status, progresso, evidências registradas, resume point e `Updated:`). Jamais edita código de produto, testes ou configurações diretamente.
+- **Manager de Validação:** edita apenas o roteiro/progresso no ledger selecionado; no compacto, não altera contrato/tasks do plan. Estado de execução pertence ao plan, quando existir; standalone sem plan usa este ledger. Jamais edita produto, testes ou configurações.
 - **Worker:** executa somente métodos e coleta de evidência autorizados, com write set explícito; não corrige produto nesta skill.
 - **Validador:** contrato read-only declarado em `message`; não edita nem executa testes/mutações. Confira o diff após o retorno; o runtime não impõe permissões por papel.
 - Sem adivinhação: toda conclusão deve ser sustentada por evidência concreta (stdout/stderr observável sem segredos, exit code, log, response de API, DOM/screenshot de frontend). Sem evidência reproduzível = blocker.
 
 ---
 
-## Preflight e Runtime Canary
+## Preflight e ambiente
 
-Antes do primeiro dispatch de subagent no modo standalone:
+Confirme ferramentas, autorização e o Execution Context: ambiente/URL, conta/entidade de teste, entrada, resultado esperado, correlação e efeitos. Pré-requisito ausente bloqueia execução dependente, não a autoria que registra a lacuna.
 
-1. Confirme as ferramentas de colaboração e contratos comportamentais de papéis conforme `../../references/CODEX_ADAPTATION.md`.
-2. Persista o `Execution Context`: ambiente/URL, conta ou entidade de teste, entrada, etapas aplicáveis, resultado esperado, ferramentas, correlação e autorização dos efeitos. Pré-requisito ausente mantém `blocked` em modo execute; não bloqueia a autoria do roteiro quando a lacuna está registrada.
-3. **Runtime Canary (somente no modo execute):** execute um canary read-only antes de iniciar as validações:
-   ```text
-  spawn_agent({
-    task_name: "f01_validation_canary_r01_a01",
-    model: "gpt-6.1-sol",
-    reasoning_effort: "high",
-    fork_turns: "none",
-    message: "Canary: sem escrever nada, reporte pwd; git rev-parse --show-toplevel; git branch --show-current; conectividade. Retorne DELEGATION_RESULT com evidence.",
-   })
-   ```
-   Confirme root/branch e acesso às superfícies necessárias. Modelo/esforço são os parâmetros solicitados no dispatch; autorrelato não comprova modelo efetivo. Divergência de diretório, falta de acesso ou rejeição da ferramenta mantém `blocked`. Use task_name único por item/tentativa, sem hífens.
-
----
+O primeiro worker confirma root/branch, acesso e alvos antes de executar; retomadas conferem apenas condições mutáveis. Reuse a stack isolada, fixtures e comandos existentes conforme CODEX_ADAPTATION. Não lance canary separado nem crie sandbox/wrappers/cópias de dependências sem risco concreto e custo no orçamento da fase.
 
 ## Workflow
 
 ### 1. Descoberta e Determinação do Modo
 1. Leia o `AGENTS.md` do projeto.
 2. Identifique o modo de execução: **standalone** (invocado diretamente pelo usuário) ou **orquestrado** (child `delegate` invocado pelo `manifest`).
-3. Localize a pasta da feature em `.features/{YYYY-MM-DD}_{HHMM}-{short-desc}/` ou o escopo indicado pelo usuário. Se já existirem `spec.md`, `plan.md` e `validation.md`, leia todos os artefatos existentes.
-4. No modo orquestrado, o `validation.md` só é formulado **após** `spec.md` e `plan.md` estarem `ready` com seus guardians `approved`.
+3. Localize a feature/escopo e o ledger correto. Leia critérios, método e evidências pertinentes; consulte outros artefatos somente para resolver impacto ou lacuna, sem reler tudo por rotina.
+4. No full orquestrado, formule validation.md somente após spec/soluções aplicáveis/plan aprovados. No compacto, o roteiro já integra a autoria do plan.
 
 ### 2. Formulação do Checklist / Validation Plan
 Monte ou atualize o `Validation Plan` em `validation.md` **antes** de qualquer execução de validação. Cada item `V#` deve cobrir uma superfície ou requisito da feature/escopo e conter obrigatoriamente os três pilares:
@@ -87,58 +79,30 @@ Quando houver dúvida semântica sobre cobertura ou suficiência do roteiro, o a
 
 Depois da coleta prática, o manager pode usar Noul para identificar afirmações do relatório que extrapolem as evidências brutas, registrando o sinal consultivo em `validation.md`. O `workflow-validator` continua sem executar comandos ou chamar o helper; verifica as evidências de forma independente. JEV não executa E2E nem promove um item a `pass`; em fluxo controlado por `loop`, preserve a ordem dos children e o checkpoint raiz.
 
-### 3. Guardião do Plano de Validação (Artifact Guardian)
+### 3. Guardião do roteiro
 
-`author-review` encerra após esta etapa com `Status: ready` e guardian aprovado. `evidence-audit` usa o roteiro existente e vai à conferência, sem iniciar testes. Apenas `execute` segue à coleta prática.
-- No modo standalone, antes de iniciar a execução dos testes, submeta o `validation.md` ao `artifact-guardian`:
- ```text
- spawn_agent({
-   task_name: "f01_validation_guardian_i01_a01",
-   model: "gpt-6.1-sol",
-   reasoning_effort: "high",
-   fork_turns: "none",
-   message: "Audite o validation.md em {path} aplicando a rubrica de validação. Verifique se todos os itens V# possuem: o que será validado, o que precisa ser feito (método/comandos concretos) e o que precisa ser confirmado para passar (evidência esperada observável), cobrindo as superfícies aplicáveis e seu resultado final. Retorne DELEGATION_RESULT.",
-  })
-  ```
-- Aprovado: persista `Artifact Guardian: approved`, evidência da rubrica e `Status: ready`. Rejeição exige ajuste mínimo; três tentativas sem avanço ou decisão/evidência ausente mantêm `blocked`.
+`author-review` encerra após conferir o roteiro, sem executar testes; `evidence-audit` vai somente à auditoria; apenas `execute` coleta evidência prática.
 
-### 4. Delegação da Execução da Validação para o Subagent `worker`
-Para cada item `V#` (ou lote de itens independentes):
-1. Atualize o `Validation Progress` em `validation.md` com status `running`.
-2. Dispare o subagent `worker` com escopo fechado para executar a validação prática:
-   ```text
-   spawn_agent({
-     task_name: "f01_v01_worker_i01_a01",
-     model: "gpt-6.1-sol",
-     reasoning_effort: "high",
-     fork_turns: "none",
-     message: "Você é o worker responsável por executar a validação prática do item {V#}.\nLeia validation.md e execute estritamente os passos do método:\n- O que fazer: {passos/comandos de API, E2E/front ou testes}\n- O que confirmar: {critérios de sucesso e saída esperada}\nColete a evidência observável relevante, com segredos e dados sensíveis redigidos (stdout/stderr relevante e sanitizado, exit codes, responses de API, logs de execução, estados de UI/DOM).\nNão edite código de produto durante a execução do teste.\nRetorne DELEGATION_RESULT com a evidência detalhada e arquivos afetados.",
-   })
-   ```
-3. Registre no `validation.md` (`Validation Progress`) a evidência prática sanitizada produzida pelo worker e marque o status preliminar (`pending` para conferência do validador).
+Roteiro novo/substantivamente alterado → guardian independente, com a rubrica abaixo e parâmetros do runtime. Reuse aprovação da revisão inalterada. No compacto, o guardian do plan já cobre o roteiro; em autoria full, o manager registra o veredito administrativo sem reinvocar o autor. Rejeição consome uma rodada da fase e retorna o delta necessário, respeitando ceiling/blocked.
 
-### 5. Delegação da Checagem Independente para o Subagent `workflow-validator`
-Para cada validação executada:
-1. Dispare exatamente um subagent `workflow-validator` (read-only):
-   ```text
-   spawn_agent({
-     task_name: "f01_v01_validator_i01_a01",
-     model: "gpt-6.1-sol",
-     reasoning_effort: "high",
-     fork_turns: "none",
-     message: "Você é o validador independente da validação do item {V#}.\nLeia AGENTS.md, spec.md, plan.md, validation.md e a evidência produzida pelo worker.\nVocê é estritamente read-only: não altere arquivos nem execute testes/comandos mutantes; inspeção read-only é permitida.\nConfira os critérios de sucesso das superfícies aplicáveis até o resultado final, com evidência correlacionada.\nExija saída observável real, exit codes, status HTTP e estados de UI comprovados.\nConceda aprovação positiva explícita ('pass') somente se comprovado; ausência de erro não é aprovação.\nRetorne DELEGATION_RESULT com approved/rejected, itens conferidos e causa mínima se rejeitado.",
-   })
-   ```
-2. Analise o retorno do validador:
-   - **Aprovado (`approved` / `pass`):** registre a conferência positiva na tabela `Validation Progress` do `validation.md` e promova o item para `pass`.
-   - **Rejeitado (`rejected` / `fail`):** registre o motivo da falha, aponte a discrepância e promova o item para `fail`, iniciando o loop de correção.
+### 4. Coleta por worker
+
+1. Selecione um lote de V# com ambiente/inputs estáveis e métodos autorizados. Reuse prova atual quando código, ambiente, escopo e método corresponderem ao aceite; não reexecute por troca de etapa.
+2. Para itens sem prova suficiente, registre running e delegue ao worker existente com write set, root, roteiro exato, resultado esperado e parâmetros do runtime. Ele confirma pré-requisitos e produz evidência sanitizada, sem corrigir produto nesta skill.
+3. Registre os resultados como pending para conferência independente, com código/revisão, ambiente/config/dados, critérios, comando, artefatos e resultado. Identifique limites e falhas reais; HTTP 2xx isolado não comprova processamento.
+
+### 5. Conferência independente do lote
+
+1. Um workflow-validator que não implementou os itens confere o lote concluído, read-only, com parâmetros do runtime e contexto necessário. Reuse o owner por followup_task nas correções; não faça um novo spawn por V#.
+2. Exija veredito positivo por task/V#, vinculado à prova e aos inputs atuais. Aceite parcial não promove outros itens. Se for aceite final, confira explicitamente todos os critérios do objetivo integrado; registre a cobertura para evitar outro guardian sobre a mesma prova.
+3. Resultado suficiente → pass dos itens conferidos. Rejeição → falha e achados consolidados; abra uma rodada corretiva da fase, não uma por comentário ou troca de causa.
 
 ### 6. Falha e Revalidação
 
 1. Persista causa observada, evidência, impacto e itens `V#` afetados; diferencie falha de produto, ambiente, dados, ferramenta e evidência insuficiente.
 2. Alteração de produto exige handoff ao manager/`execute`, com task e write set dentro do escopo autorizado. Sem autorização de correção, registre `fail`/`blocked` e entregue o diagnóstico concreto; esta skill não cria um worker de correção de produto.
-3. Após correção por `execute`, invalide os itens afetados, reexecute o menor fluxo completo e submeta nova evidência ao validator.
-4. Tentativas sem novo avanço respeitam o budget existente ou três por causa; ao esgotá-lo, mantenha `blocked`.
+3. Após correção por execute, use a nova evidência/aceite se já cobrirem o fluxo afetado e os inputs atuais. Caso contrário, reexecute o menor E2E completo afetado e faça uma conferência do lote; preserve resultados não afetados.
+4. Respeite o orçamento da fase incluindo preparo, produto e revisão, mesmo com causas diferentes. Esgotamento usa ceiling; pré-requisito externo/decisão ausente usa blocked. Registre tempos observados na fonte de estado.
 
 ### 7. Fechamento e Sincronização
 1. Atualize o cabeçalho `Status:` do `validation.md` para `done` (se todos os itens forem `pass` com conferência aprovada) ou `fail`/`blocked`.
@@ -153,7 +117,7 @@ Para cada validação executada:
 ```markdown
 # {Feature} — Plano e Progresso de Validação
 
-Status: draft | ready | running | done | fail | blocked
+Status: draft | ready | running | done | fail | blocked | ceiling
 Artifact Guardian: pending | approved | rejected
 Guardian evidence: {referência ao veredito e rubrica | none}
 Spec: ./spec.md
@@ -231,14 +195,14 @@ Rastreamento item a item. O subagent `worker` produz as evidências práticas e 
 - **Promoção:** um item só vira `pass` com evidência prática registrada (saída observável + exit code / HTTP / estado UI) e conferência positiva explícita do `workflow-validator`.
 - **Falha e Correção:** registre fail; mudança de produto exige handoff autorizado a execute e sua Validation Correction Reopen. Após correção, reabra os itens afetados e revalide.
 - **Bloqueio:** itens `pending`/`fail` bloqueiam `Status: done`, `converged` e merge.
-- **Cascata (C2/D6):** mudança substantiva em `spec.md` ou `plan.md` rebaixa `validation.md` para `draft` e o guardian para `pending`, resetando itens `pass` anteriores para `pending`.
+- **Invalidação por impacto:** mudança substantiva em requisito/solução/método/código/ambiente reabre somente V# e aprovações dependentes. Sem prova de independência, considere os itens potencialmente afetados. Metadados e índices não invalidam o roteiro.
 - **Limite de escrita:** autoria orquestrada pertence ao delegate exclusivo; progresso pertence ao manager. Este arquivo nunca entra no write set de workers paralelos.
 
 ## Resume Point
 
-- Last completed item: {none}
-- Next item: {V# | none}
-- Current blockers: {none | lista}
+- Execution state: {plan.md; sem plan, este arquivo controla retomada/tempo/orçamento}
+- Last completed item: {referência à fonte}
+- Next item/blockers: {referência à fonte ou, standalone sem plan, ação/motivo exatos}
 ```
 
 ---
@@ -258,13 +222,13 @@ Registre cada critério como `pass/fail` no campo `evidence` do `DELEGATION_RESU
 - [pass/fail] `Validation Progress` contém um registro por item `V#`, rastreando evidências práticas e status de conferência pelo `workflow-validator`.
 - [pass/fail] `Status` e `Updated:` consistentes; nenhum `pass` sem veredito explícito positivo do validador.
 
-Qualquer `fail` exige `status: rejected`. O manager aplica o ajuste mínimo em `validation.md` e revalida com o guardian.
+Qualquer fail rejeita os critérios afetados. No full orquestrado, ajuste substantivo retorna ao autor; o manager persiste apenas metadados/veredito. Standalone, corrija somente o roteiro autorizado. Nova conferência cobre o delta e respeita orçamento da fase.
 
 ---
 
 ## Regras
 
-- Status permitidos: `draft`, `ready`, `running`, `done`, `fail`, `blocked`.
+- Status permitidos: `draft`, `ready`, `running`, `done`, `fail`, `blocked`, `ceiling`.
 - Separação: manager não edita produto nem executa testes; worker coleta evidência e validator a audita. Correção de produto usa execute conforme autorização existente.
 - Formulário prévio obrigatório: nunca execute validações sem o `Validation Plan` estruturado.
 - A cobertura deriva das superfícies da spec/escopo. Comportamento executável exige o menor E2E completo; API, browser, workers, banco e storage só quando aplicáveis. CLI usa execução e artefatos reais. Documentação usa conteúdo final e diff. Registre `not-applicable` com motivo.
@@ -288,13 +252,13 @@ Receitas de validação repetitivas tornam-se skills de projeto:
 
 ## Checkpoint (obrigatório)
 
-Antes de qualquer chamada de subagent, guardian ou encerramento de turno, registre em `validation.md`: `Updated:`, ponto de retomada, status dos itens, evidências coletadas e blockers.
+Antes do lote/handoff, registre o delta de V# na fonte selecionada. Retomada/tempo/orçamento ficam no plan quando existir; não duplique esses campos em índices. Leituras e atualizações administrativas não exigem outro guardian.
 
 ---
 
 ## Estado e Memória
 
-- O arquivo `validation.md` é a fonte da verdade, não o contexto efêmero da sessão. Escreva deltas antes de prosseguir (write-before-forget).
+- O ledger selecionado é a fonte dos V#; no full, validation.md guarda método/evidência e plan.md controla execução. Índices derivam esses resultados, sem duplicá-los como gates.
 - O contexto retém apenas: diretório da feature, item atual em validação, blockers e próxima ação.
 - Divergência entre contexto e arquivo: o arquivo sempre vence.
 

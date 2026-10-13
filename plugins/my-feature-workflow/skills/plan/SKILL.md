@@ -1,6 +1,6 @@
 ---
 name: plan
-description: Cria, revisa e mantém apenas o `plan.md` técnico de uma feature em `.features/{YYYY-MM-DD}_{HHMM}-{short-desc}/plan.md`, a partir de `spec.md` e de `ux.md`/`arch.md`. Use como `$my-feature-workflow:plan` para plano, Impact Map, investigação, fases, tasks, paralelismo, validação, harness ou revisão; para executar, use `$my-feature-workflow:execute`.
+description: Cria ou revisa plan.md compacto para mudanças locais, ou plano técnico completo a partir da spec e soluções aplicáveis. Use como `$my-feature-workflow:plan` para planejar; execução pertence a `$my-feature-workflow:execute`.
 ---
 
 # Feature Plan
@@ -9,13 +9,21 @@ description: Cria, revisa e mantém apenas o `plan.md` técnico de uma feature e
 
 Read and follow `../../references/CODEX_ADAPTATION.md` for Codex runtime, delegation, isolation, state reconciliation and checkpoints.
 
-Autoria e guardian usam `spawn_agent` com `model: "gpt-6.1-sol"`, `reasoning_effort: "high"` e `fork_turns: "none"`.
+Autoria e guardian usam os parâmetros por papel de CODEX_ADAPTATION.
 
-Escopo: somente `plan.md` — never product code, tests, configs, migrations or files outside the feature folder.
+Escopo: plan.md; em autoria compacta standalone, também o registro literal user-instructions.md. Nunca produto, testes, configs ou migrations.
 
 No guessing: investigate before concluding, cite concrete evidence, register as blocker any premise unconfirmable via file, command, log, test, browser or user answer.
 
 Invoked by another feature-workflow skill? Run as child `delegate`, contexto mínimo (fresh) (see `../../references/CODEX_ADAPTATION.md`), receiving only request, project root, feature dir and needed docs.
+
+## Perfil compacto
+
+Resolva o perfil conforme CODEX_ADAPTATION antes dos pré-requisitos completos. Para `compact`, leia `../../references/COMPACT_PLAN.md`, confira elegibilidade e escreva o plano curto com contrato, tasks, ambiente, V#, orçamento e retomada. Spec/UX/Arch/validation separados não são pré-requisitos.
+
+Orquestrado: retorne draft e a revisão produzida; o manager executa o guardian e registra a aprovação sem chamar novamente o autor. Standalone: faça uma conferência independente e persista seu veredito. Correção substantiva volta à autoria; o validator da execução aprova os resultados, não o guardian do roteiro. Depois encerre esta skill e retorne a execute pelo manager.
+
+As seções restantes descrevem o perfil `full`.
 
 ## Workflow
 
@@ -31,9 +39,9 @@ Invoked by another feature-workflow skill? Run as child `delegate`, contexto mí
 10. Group parallel batches when tasks/phases are independent, have disjoint write sets and own validation.
 11. If contract, persistence, validation handoff, Impact Map or target files are ambiguous, register blocker in `plan.md` with `Escalation: spec | ux | arch | manifest` and return to manager — this skill never edits `spec.md`/`ux.md`/`arch.md`; never create an executable plan by guessing.
 12. Create/update only `plan.md`.
-13. Orchestrated: record `draft` (or `blocked`) and return without guardian; only a re-invocation with real verdict `approved` persists the gate and promotes to `ready`. Standalone: delegate the rubric to `artifact-guardian`.
+13. Orquestrado: retorne draft/blocked; o manager executa o guardian e persiste os campos administrativos na revisão aprovada. Standalone: delegue a rubrica ao guardian. Não exija reinvocação para gravar aprovação.
 14. Após `plan.md` ficar `ready` com guardian `approved`, encerre esta skill. O manager despacha `validation`; standalone indica essa próxima etapa. Esta skill não escreve nem delega `validation.md`. Execução permanece bloqueada até o plano de validação estar `ready` e aprovado.
-15. Standalone: rejeição exige o menor ajuste; três tentativas sem avanço ou decisão/evidência ausente mantêm `blocked`.
+15. Rejeição exige ajuste mínimo dentro do orçamento da fase, incluindo autoria e preparo. Siga ceiling/blocked de CODEX_ADAPTATION.
 16. Durante execução, `execute` atualiza status e evidência antes/depois de cada task.
 17. Orchestrated: return only the `Delegation Result` (see `../../references/CODEX_ADAPTATION.md`); else respond per `Final Response`.
 
@@ -50,7 +58,8 @@ Quando a reconciliação de soluções ou cobertura de tarefas deixar dúvida se
 ```markdown
 # {Feature} Execution Plan
 
-Status: draft | ready | blocked | running | done | fail
+Workflow profile: full
+Status: draft | ready | blocked | running | done | fail | ceiling
 Spec: ./spec.md
 Updated: {YYYY-MM-DD HH:MM}
 
@@ -84,12 +93,26 @@ Updated: {YYYY-MM-DD HH:MM}
 
 ## Size Estimate
 
-| Phase | New product files | New test files | Est. product lines | New surfaces | Vs literal request |
+| Phase | Product files/lines | Tests files/lines | Preparation helpers/files/lines | New surfaces | Vs literal request |
 |---|---|---|---|---|---|
-| {Phase N} | {n} | {n} | {n} | {APIs/tables/jobs/screens/packages/workflows} | {same magnitude / expansion} |
-| **Total** | {n} | {n} | {n} | {count} | {verdict} |
+| {Phase N} | {n/n} | {n/n} | {n/n/n; reutilização existente} | {APIs/tables/jobs/screens/packages/workflows} | {same magnitude / expansion} |
+| **Total** | {n/n} | {n/n} | {n/n/n} | {count} | {verdict} |
 
-Scope Budget Gate: (`est. product lines > 2,000` OR `new surfaces > 3` OR `new product files > 8`) AND sem confirmação explícita do usuário em `spec.md` ou `manifest.md` → `Status: blocked`, `Escalation: manifest`. Nunca `ready` com esse blocker aberto.
+Preparação declara método existente, resultado esperado, custo/limite e write set. Sandbox/cópia de dependências/wrappers novos precisam de risco concreto e do menor mecanismo suficiente; não são requisitos padrão. Inclua esse trabalho na fase, sem orçamento paralelo oculto.
+
+## Phase Budget and Timing
+
+- Correction budget per phase: {limite proporcional; default 3}
+- Corrections used: {inclui autoria, ambiente, código e revisão; preservar ao retomar}
+- Antes da primeira execução, incorpore as rodadas de autoria já registradas pelo manifest; não zere o contador ao criar este plano.
+
+| Etapa/fase | Início | Fim | Duração observada | Rodada / causa / próximo passo |
+|---|---|---|---|---|
+| {planejamento/preparação/implementação/testes/revisão} | {timestamp} | {timestamp/pending} | {duração/pending} | {none ou rodada consolidada} |
+
+Use CODEX_ADAPTATION para contagem, medição e ceiling. Registre só dados observados, sem executar outro agent ou teste para produzir telemetria.
+
+Scope Budget Gate: compare produto, testes e preparo com a autorização registrada. Mais de 2.000 linhas executáveis estimadas, 8 arquivos executáveis novos ou 3 superfícies novas exige revisar tamanho/decomposição e necessidade do preparo. Tamanho isolado não exige nova autorização quando o escopo já está coberto; expansão real não autorizada mantém blocked e retorna ao manifest.
 
 ## Phase 0: Preflight
 
@@ -189,17 +212,17 @@ Mandatory rubric; record each result in the `evidence` field of the canonical `D
 - [pass/fail] Frontend tasks derive from `ux.md`; backend tasks from `arch.md` (or spec when solution N/A).
 - [pass/fail] `ux`↔`arch`↔`Shared Contract` conflicts resolved in the plan or escalated with explicit `Escalation`.
 - [pass/fail] Write sets, DAG, batches and sync points are explicit and safe.
-- [pass/fail] `Size Estimate` is filled per phase and consistent with the Impact Map and the spec `Scope Size Estimate`; when the Scope Budget Gate trips and the spec lacks user-confirmed expansion, the plan must be `blocked` with `Escalation: manifest` — a `ready` plan that tripped the budget without user confirmation is a fail.
+- [pass/fail] Estimativa inclui produto, testes e preparo; método e custo são proporcionais. Escopo expandido sem autorização bloqueia; orçamento de correções inclui toda a fase.
 - [pass/fail] O plano mapeia requisitos/superfícies para o futuro `validation.md`, com aplicabilidade e resultado observável esperado. Esse arquivo não precisa existir durante o guardian do plano.
 
 Any `fail` forces `status: rejected`. Copy `evidence`, `questions`, `blockers` and `resume` to `Guardian Review`; fix `plan.md` when the answer is available or register blocker with `Escalation` when decision/evidence is missing. Use `Status: ready`/`done` only with guardian `approved`.
 
 ## Rules
 
-- Allowed statuses: `draft`, `ready`, `blocked`, `running`, `done`, `fail`.
+- Allowed statuses: `draft`, `ready`, `blocked`, `running`, `done`, `fail`, `ceiling`.
 - Never plan files/commands/harness/dependencies/parallelism by assumption; confirm in repo or register blocker.
 - Never mark `plan.md` executable without a complete `Impact Map` and a complete `Size Estimate`.
-- Scope Budget Gate usa a expressão do template e bloqueia somente sem confirmação explícita do usuário (`Escalation: manifest`). The user, not a guardian, confirms expansion.
+- Scope Budget Gate distingue tamanho de expansão real; autorização existente cobre seu envelope. Guardian não autoriza expansão nem preparo fora do escopo.
 - Every task/phase must reference a mapped surface; surface without evidence becomes blocker/pending.
 - Prefer parallelizable plans when safe: split tasks by disjoint write set, independent contract and own validation.
 - Do not serialize independent tasks for convenience; record an explicit parallel batch.
@@ -232,7 +255,7 @@ Repetitive work becomes a project skill, not boilerplate copied into the plan.
 
 ## Checkpoint (mandatory)
 
-Before **every** guardian, parallel batch or turn handoff, record in `plan.md`: `Updated:`, resume point, blockers, latest evidence. Never trigger a guardian with a stale `plan.md`.
+Antes do lote/guardian/handoff, registre o delta relevante em plan.md, incluindo tempo observado e orçamento da fase. Leituras e atualizações administrativas não invalidam aprovações.
 
 ## State & Memory
 

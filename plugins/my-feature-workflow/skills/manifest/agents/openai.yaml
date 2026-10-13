@@ -1,4 +1,4 @@
 interface:
   display_name: "Feature Manifest"
-  short_description: "Orquestra spec, ux, arch, plano e validação"
-  default_prompt: "Use $my-feature-workflow:manifest para criar o workflow completo da feature."
+  short_description: "Orquestra planejamento proporcional ao risco"
+  default_prompt: "Use $my-feature-workflow:manifest para planejar esta mudança com o perfil proporcional ao risco."

@@ -2,21 +2,21 @@
 
 ## Responsabilidade
 
-Impedir que modelos simples contornem as fronteiras do workflow por tool call.
+Preservar fronteiras de escrita e aceite com estado proporcional ao workflow.
 
 ## Entidades
 
-Ativação por `$my-feature-workflow:loop|manifest|execute`, allowlist de paths, preflight de agents, contrato de dispatch e validação pendente.
+Manager, fontes de estado, metadados administrativos, write set e veredito independente.
 
 ## Relações
 
-Complementa as instruções de `loop` e `execute` com a allowlist de escrita do manager; não se aplica aos children, que recebem write sets próprios.
+O manager coordena; delegate escreve conteúdo de autoria; worker altera produto; validator/guardian permanecem read-only. As fronteiras são contratos verificados pelo diff.
 
 ## Fluxo
 
-Ativar no input manager → permitir escrita somente nos documentos de workflow sob `.features` → bloquear mutação de produto pelo manager → após descoberta, persistir checkpoint antes do dispatch → exigir modelo, effort, `fork_context: false` e cwd corretos → manter worker pendente até aprovação positiva do `workflow-validator` → impedir promoção ou guardian prematuros.
+Selecione perfil/fontes → persista delta por lote → delegue com parâmetros do runtime → confira revisão e prova → registre metadados de aprovação. A exceção administrativa não autoriza edição substantiva nem aprovação sem veredito. Índices e leituras não invalidam evidência por si.
 
 ## Fontes no código
 
+- `plugins/my-feature-workflow/skills/loop/SKILL.md`
 - `plugins/my-feature-workflow/references/CODEX_ADAPTATION.md`
-- `test/workflow-manager-guard.test.js`

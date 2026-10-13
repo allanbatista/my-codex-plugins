@@ -11,28 +11,27 @@ Atue na sessão raiz como manager técnico. O manager investiga, decompõe, regi
 
 Leia `../../references/CODEX_ADAPTATION.md`. Use `spawn_agent`, `wait_agent`, `followup_task` e `send_message` com `fork_turns: "none"` e contexto mínimo.
 
-- Autoria, planejamento e guardians: `gpt-6.1-sol` + `reasoning_effort: high`.
-- Implementação e validação: `gpt-6.1-sol` + `reasoning_effort: high`.
+- Modelo/esforço seguem a tabela única de CODEX_ADAPTATION; implementação/coleta low, autoria e revisão high por default.
 - Se uma ferramenta de colaboração estiver indisponível, registre `blocked`; nunca simule child ou aprovação independente.
 
 ## Estado, autorização e escrita
 
 Selecione um artefato de workflow autorizado como ledger. O manager escreve somente nele; produto, testes, configs, migrations e memória pertencem a write sets de workers. A invocação não autoriza expansão, produção, ações destrutivas ou publicação externa.
 
-Cada task registra status, owner/target, write set, evidência, resume point, blockers e tentativas (budget existente ou 3). Conte tentativas corretivas; ao esgotar o budget sem avanço, mantenha `blocked`. Aprendizados duráveis são candidatos, sem atualização automática de AGENTS, ADRs, skills ou memória.
+Use plan como fonte de execução e o ledger V# do perfil; índices são derivados. Cada lote registra tasks/owners/write sets, evidência e próxima ação. Orçamento da fase inclui autoria, preparação e revisões, inclusive causas diferentes; esgotamento usa ceiling. Registre tempos observados sem instrumentação extra. Aprendizados duráveis continuam candidatos.
 
 ## Ciclo
 
 1. Leia `AGENTS.md`, o diff e os contratos relevantes. Confirme project root, branch, escopo, write sets e validação disponível.
-2. Se houver feature, use `manifest.md`, `spec.md`, `plan.md` e `validation.md` como fonte da verdade; ao receber arquivo existente, faça revisão antes de aceitar status.
+2. Resolva perfil/fontes de estado do runtime. No compacto, contrato e V# ficam no plan; no full, consulte apenas fontes necessárias e preserve aprovações/evidências ainda válidas.
 3. Registre em um artefato de workflow o objetivo verificável, tarefas, dependências, owners, checkpoints, evidência exigida e blockers.
-4. Para autoria/planejamento, use `task_name` e `message` declarando o papel delegate com `gpt-6.1-sol`/`high`; para implementação, declare worker na mensagem e use `gpt-6.1-sol`/`high`.
+4. Delegue com parâmetros por papel do runtime. O primeiro worker confirma diretório/branch, ferramentas e ambiente antes de escrever; não crie canary separado. Reuse ambiente isolado e método existente.
 5. Capture baseline por task e dispare todos os independentes dentro dos slots disponíveis antes de `wait_agent({ timeout_ms: 30000 })`. Não compartilhe write sets, estado, migrations, outputs, portas ou fixtures críticas.
 6. Releia artefatos, diff e evidências após cada child; confira paths contra baseline/write set. Mutação do validator invalida o veredito. Ausência de texto não é aprovação nem retry automático.
-7. Depois de cada worker, faça exatamente um dispatch de `workflow-validator` read-only com `gpt-6.1-sol` + `high`; valide evidência observável e só promova com aprovação positiva explícita.
-8. Rejeição volta ao worker com a menor correção; mudança de contrato/requisito invalida aprovações downstream e volta à autoria.
-9. Atualize status, tentativa, evidência, resume point e blockers antes de cada dispatch. Correção usa `followup_task({ target, message })` no worker disponível.
-10. `done` exige tasks completas, aceite da tentativa atual, E2E/gate aplicável executado por worker e auditado independentemente, sem blocker ou evidência pendente.
+7. Um validator independente read-only confere o lote de tasks concluídas, com pass por item e cobertura explícita do objetivo quando final. Reuse esse owner nas correções por followup_task.
+8. Rejeição consolidada volta ao worker e conta uma rodada da fase. Mudança de contrato/requisito reabre somente dependentes; metadata/read-only não invalida aceite.
+9. Grave delta e checkpoint por lote/handoff na fonte; aprovação documental permite persistência administrativa pelo manager, sem retorno ao autor.
+10. Done exige tasks/aceite completos e E2E atual do objetivo. Reuse evidência somente com código, ambiente, método e escopo válidos; reexecute o alcance afetado após mudança relevante.
 
 ## Apoio consultivo do JEV
 

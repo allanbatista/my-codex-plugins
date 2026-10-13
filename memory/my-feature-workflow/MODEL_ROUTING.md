@@ -2,28 +2,21 @@
 
 ## Responsabilidade
 
-Definir o modelo e o effort usados pelo workflow conforme a etapa executada.
+Apontar a fonte única de modelo/esforço por papel no workflow.
 
 ## Entidades
 
-- Planejamento: `gpt-6.1-sol` com `reasoning_effort: high.
-- Implementação: ``gpt-6.1-sol`` com `reasoning_effort: high.
+Delegate, worker, workflow-validator, artifact-guardian, reviewer e investigador.
 
 ## Relações
 
-- `loop`, `manifest`, `spec`, `ux`, `arch`, `plan` e guardians usam o par de planejamento.
-- `execute`, workers, validadores e correções usam o par de implementação.
+A tabela Papéis e modelos de CODEX_ADAPTATION define os defaults: implementação/correção/coleta usa gpt-6.1-sol low; autoria, investigação complexa e revisão independente usam gpt-6.1-sol high. Instruções explícitas do usuário/projeto prevalecem.
 
 ## Fluxo
 
-1. O manager registra o par de planejamento antes de delegar autoria ou plano.
-2. O executor delega workers, validação e correções com o par de implementação.
-3. Complexidade maior gera decomposição ou blocker; não gera fallback para modelo antigo.
+Resolva papel → preencha model/reasoning_effort explicitamente → delegue com contexto mínimo → registre parâmetros e confirmação disponível do runtime. Modelo efetivo não é comprovado por autorrelato; indisponibilidade não autoriza substituição silenciosa.
 
-## Fontes no codigo
+## Fontes no código
 
-- `plugins/my-feature-workflow/skills/manifest/SKILL.md`
-- `plugins/my-feature-workflow/skills/plan/SKILL.md`
-- `plugins/my-feature-workflow/skills/execute/SKILL.md`
-- `plugins/my-feature-workflow/skills/loop/SKILL.md`
+- `plugins/my-feature-workflow/references/CODEX_ADAPTATION.md`
 - `plugins/.memory/RULES_AND_DEFINITION.md`

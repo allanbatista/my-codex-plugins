@@ -10,11 +10,11 @@ Manager de operação que orquestra o fluxo de incidente em produção na sessã
 
 ## Relações
 
-Manager raiz que orquestra por leitura dos `SKILL.md` (sem invocações textuais entre skills): `plan` (plano enxuto), `validation` (`validation.md` do incidente), `execute` (correção via worker + workflow-validator), `ship-pr-to-deploy` (deploy após corretor), `memory` (encerramento/memória) e `discord-webhook-messages` (resumo opcional).
+Coordena investigação, planejamento proporcional, execute e entrega quando autorizada. Compact usa plan com V#; full mantém fontes especializadas aplicáveis. Incident.md registra diagnóstico/monitoramento operacional; estado das tasks fica no plan.
 
 ## Fluxo
 
-Sintoma/alvo identificado no `incident.md` → descoberta/Classificação de erros via CloudWatch (subagent) → investigação de causa raiz (logs ↔ código ↔ histórico de deploys; hipótese + confirmação) → plano enxuto via `plan` + `validation.md` via `validation` (formulado antes de implementar) → implementação via `execute` (worker corrige, workflow-validator aprova item a item) → deploy via `ship-pr-to-deploy` → monitoramento pós-deploy (re-consulta CloudWatch antes/depois) → gate "tudo corrigido" (monitoramento aprovado + itens `pass`) → encerramento/memória via `memory`. Gerencia ceiling/rollback/blocked conforme evidência.
+Identificar alvo/escopo → investigador coleta e confirma causa → plano/roteiro proporcional aprovado → workers corrigem/coletam → validator confere lote → entrega autorizada → monitoramento com prova do resultado. Preparação e revisões contam no orçamento da fase, inclusive causas diferentes; limite consumido impede nova rodada, mas a última permitida pode concluir. Rollback continua exigindo autorização.
 
 ## Fontes no código
 
@@ -26,5 +26,4 @@ Sintoma/alvo identificado no `incident.md` → descoberta/Classificação de err
 - `plugins/my-feature-workflow/skills/ship-pr-to-deploy/SKILL.md`
 - `plugins/my-feature-workflow/skills/memory/SKILL.md`
 - `plugins/my-feature-workflow/skills/discord-webhook-messages/SKILL.md`
-- `plugins/my-feature-workflow/references/CODEX_ADAPTATION.md`
 - `plugins/my-feature-workflow/references/CODEX_ADAPTATION.md`

@@ -1,4 +1,4 @@
 interface:
   display_name: "Feature Plan"
-  short_description: "Cria planos técnicos executáveis"
-  default_prompt: "Use $my-feature-workflow:plan para criar ou atualizar o plano técnico."
+  short_description: "Cria planos proporcionais ao risco da mudança"
+  default_prompt: "Use $my-feature-workflow:plan para criar ou revisar o plano proporcional desta mudança."

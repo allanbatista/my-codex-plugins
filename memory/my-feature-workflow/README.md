@@ -12,19 +12,20 @@ Indexar o fluxo de autoria, planejamento e execução de features do plugin.
 
 ```mermaid
 flowchart LR
-  manifest --> spec
-  manifest --> ux
-  manifest --> arch
-  manifest --> plan
+  loop --> manifest
+  manifest --> profile{Perfil}
+  profile -->|compact| plan
+  profile -->|full| spec
+  spec --> solutions[Soluções aplicáveis]
+  solutions --> plan
   plan --> execute
-  MODEL_ROUTING[Model Routing] --> manifest
-  MODEL_ROUTING --> plan
-  MODEL_ROUTING --> execute
+  runtime[CODEX_ADAPTATION] --> manifest
+  runtime --> execute
 ```
 
 ## Fluxo
 
-`loop`, `manifest`, `spec`, `ux`, `arch` e `plan` elaboram e validam os artefatos com `gpt-6.1-sol`/`high`; `execute` implementa e valida com ``gpt-6.1-sol``/`high`.
+Compact concentra contrato/tasks/V# no plan; full mantém fontes especializadas aplicáveis. Modelo/esforço vêm da tabela única do runtime, descrita em Model Routing. Workers produzem resultado e validator independente confere lotes; E2E e aceite são reutilizados apenas com inputs/cobertura válidos.
 
 ## Fontes no codigo
 
@@ -35,4 +36,5 @@ flowchart LR
 - `plugins/my-feature-workflow/skills/plan/SKILL.md`
 - `plugins/my-feature-workflow/skills/execute/SKILL.md`
 - `plugins/my-feature-workflow/skills/loop/SKILL.md`
+- `plugins/my-feature-workflow/references/CODEX_ADAPTATION.md`
 - `plugins/.memory/RULES_AND_DEFINITION.md`

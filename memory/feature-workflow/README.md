@@ -11,7 +11,7 @@ Mapear as skills Codex de autoria, execução, validação, incidentes, memória
 - [SPEC.md](./SPEC.md): contrato, discovery e clarificações.
 - [UX.md](./UX.md): solução de usabilidade.
 - [ARCH.md](./ARCH.md): solução técnica.
-- [PLAN.md](./PLAN.md): Impact Map, DAG e harness.
+- [PLAN.md](./PLAN.md): contrato compacto ou plano completo, execução e orçamento.
 - [VALIDATION.md](./VALIDATION.md): plano e progresso de validação.
 - [EXECUTE.md](./EXECUTE.md): coordenação de implementação e aceite.
 - [INCIDENT.md](./INCIDENT.md): incidente em produção.
@@ -26,6 +26,8 @@ Mapear as skills Codex de autoria, execução, validação, incidentes, memória
 
 ## Relações
 
+Compact usa plan.md e instrução literal; full usa documentos especializados apenas quando necessários. Índices derivam estado das fontes. O runtime centraliza modelos, ambiente, orçamento e critérios de reutilização de evidência.
+
 ```mermaid
 flowchart LR
   User --> Loop
@@ -35,11 +37,12 @@ flowchart LR
   Incident --> Execute
   Incident --> Ship
   Loop --> Manifest
-  Manifest --> Spec
-  Manifest --> UX
-  Manifest --> Arch
-  Manifest --> Plan
-  Manifest --> Validation
+  Manifest --> Profile{Perfil}
+  Profile -->|compact| Plan
+  Profile -->|full| Spec
+  Spec --> Solutions[Soluções aplicáveis]
+  Solutions --> Plan
+  Plan -->|full| Validation
   Loop --> Execute
   Plan --> Execute
   Validation --> Execute

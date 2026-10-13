@@ -19,7 +19,7 @@ O manager recebe o incidente e garante sua resolução com evidência: identific
 
 Sem ferramentas de colaboração obrigatórias, persista `blocked`; não simule child ou aprovação. Papéis são contratos na message, não perfis selecionáveis da API. Confirme ferramentas e paths; grave checkpoint antes de delegar, declare write set e exija read-only de guardians/validators, conferindo o diff após o retorno.
 
-Autoria, workers e validação usam `gpt-6.1-sol`/`high`, salvo instrução explícita do usuário/projeto. Registre parâmetros solicitados e confirmações do runtime; autorrelato não comprova modelo efetivo.
+Modelo/esforço seguem a tabela por papel de CODEX_ADAPTATION, com precedência das instruções do usuário/projeto. Investigação/revisão complexa usa high; implementação/coleta prática usa low por default.
 
 ## Entrada e identificação do alvo (a)
 
@@ -29,7 +29,7 @@ Autoria, workers e validação usam `gpt-6.1-sol`/`high`, salvo instrução expl
 
 ## Descoberta/CloudWatch (b) — subagent investigador
 
-Após o alvo identificado, despache um subagent investigador via `spawn_agent({ task_name: "incident_discovery_a01", message: "Papel: investigador. Alvo/janela, paths autorizados, write set e evidência exigida; não altere produção.", model: "gpt-6.1-sol", reasoning_effort: "high", fork_turns: "none" })`. O child herda o cwd da sessão raiz e persiste as evidências no arquivo do incidente.
+Após identificar o alvo, delegue investigação com parâmetros do runtime, janela, paths, write set e evidência exigida. Reuse o mesmo investigador da coleta até a confirmação da causa, quando tiver acesso/contexto; outro child só para trabalho independente ou competência necessária.
 
 - **Janela configurável**: default últimas 24h; em pico, 1h antes do primeiro erro.
 - **Comandos aws cli concretos** (CloudWatch genérico; fallback documentado abaixo):
@@ -44,7 +44,7 @@ Após o alvo identificado, despache um subagent investigador via `spawn_agent({ 
 
 ## Investigação de causa raiz (c)
 
-Despache outro subagent investigador para cruzar **logs ↔ código ↔ testes ↔ histórico de deploys**:
+Continue com o investigador existente para cruzar **logs ↔ código ↔ testes ↔ histórico de deploys**:
 
 - Do grupo de erros classificado, correlacione com o código correspondente (read), os testes existentes e o histórico de deploys (`git log`, tags, PRs recentes, mudanças de config) para confirmar o que mudou.
 - Registre no `incident.md`: **hipótese** de causa raiz + **confirmação** com evidência (qual trecho de código, qual deploy/PR, qual config mudou e por que isso explica os erros por mensagem/frequência).
@@ -63,8 +63,8 @@ Quando a triagem ou investigação deixar dúvida semântica, o manager/investig
 Antes de qualquer correção implementada:
 
 1. **Formulação ANTES de implementar** — obrigatória: o que validar/testar antes de declarar "tudo corrigido".
-2. Reuse `plan` lendo `../plan/SKILL.md` com `read` (aplica inline; ou delega via `delegate`) para montar um **plano enxuto** de correção para o `plan.md` do incidente.
-3. Reuse `validation` lendo `../validation/SKILL.md` com `read` para criar o `validation.md` do incidente (menor conjunto suficiente de V#, sem contagem fixa, formulado antes; inclua E2E afetado com Browser ou HTTP → workers/consumers → persistência, somente nos estágios existentes). Sem `validation.md` aprovado pelo `artifact-guardian`, não inicia a implementação.
+2. Resolva o perfil pelo runtime. Causa conhecida e correção localizada sem decisão estrutural usa plan compacto com contrato, tasks e V#; um guardian cobre esse roteiro. Alteração estrutural usa manifest/plan/validation completos com soluções aplicáveis.
+3. Preserve E2E afetado e aceite independente. Reuse ambiente/método do projeto, incluindo preparo e revisões no orçamento da fase; não crie uma infraestrutura de validação paralela por padrão.
 
 Reuso por leitura dos `SKILL.md` — nunca emita invocações textuais entre skills. Não duplique as receitas de plan/validation: orquestre-as.
 
@@ -72,7 +72,7 @@ Reuso por leitura dos `SKILL.md` — nunca emita invocações textuais entre ski
 
 Reuse `execute` lendo `../execute/SKILL.md` com `read` (aplica inline):
 
-- **Manager registra** (status/resume point/write set no `plan.md`/`manifest.md`/`validation.md` do incidente), **worker implementa** a correção com evidência prática (arquivos alterados + comandos + resultados), **workflow-validator confere cada item do `validation.md` item a item** com aprovação positiva explícita (`pass`).
+- Manager registra execução no plan e V# no ledger selecionado pelo perfil; incident.md mantém diagnóstico/monitoramento operacional, sem duplicar estado das tasks. Worker implementa/coleta; um validator independente confere o lote com pass explícito por item.
 - O manager **nunca implementa produto** nem **auto-valida**; toda correção via `worker`; toda aceitação via `workflow-validator`/`artifact-guardian`.
 - Falha/evidência pendente → nova tentativa (ceiling/anti-thrash) — nunca marcar `done` com item pendente/fail.
 
@@ -103,10 +103,10 @@ Rollback exige alvo SHA/versão, impacto, procedimento versionado e autorizaçã
 
 - Manager **nunca implementa produto** nem **valida o próprio trabalho**; toda correção via `worker`; toda aceitação via `workflow-validator`/`artifact-guardian`.
 - Evidência obrigatória — nunca "parece certo": exija arquivos alterados, comandos executados com exit code, resultados observáveis.
-- "**tudo corrigido**" exige evidência de monitoramento pós-deploy aprovada + itens do `validation.md` todos `pass` (ver gate (g)).
+- Tudo corrigido exige monitoramento pós-deploy aprovado e V# aplicáveis pass no ledger do perfil, conforme gate (g).
 - Reuso por leitura dos `SKILL.md` (sem invocações textuais entre skills) e sem duplicação das receitas de plan/validation/execute/ship.
-- Preflight real antes do primeiro dispatch de cada papel; contexto mínimo; child herda cwd da sessão raiz; sem as ferramentas → blocked com pré-requisito exato.
-- Pedido de modelo específico do usuário deve ser respeitado quando disponível e registrado no checkpoint; a regra padrão permanece `gpt-6.1-sol`/`high` para autoria/guardians e `gpt-6.1-sol`/`high` para execução/validação.
+- Primeiro worker confirma root/branch e pré-requisitos mutáveis antes de efeitos; sem ferramentas necessárias, blocked. Sem canary/dispatch administrativo adicional.
+- Use somente os defaults da tabela do runtime, respeitando modelo/esforço explícitos do usuário/projeto.
 - Instruções do repo-alvo têm precedência sobre os defaults desta skill (CloudWatch/observability, janelas, rollback, deploy).
 - Min config work; menor sobrecarga (doc do incidente + evidência).
 
@@ -121,7 +121,7 @@ Sintoma: {relato do usuário, serviço/ambiente-alvo, janela}
 Erros classificados (com evidência CloudWatch):
 - {mensagem} | {frequência} | {impacto} | {classificação} | {evidência: .features/{...}/evidence/cloudwatch-*.log}
 Causa raiz: {hipótese + confirmação com evidência}
-Correção planejada: {plano enxuto via plan; validation.md via validation}
+Correção planejada: {perfil, plan e ledger V# selecionado; compacto usa o próprio plan}
 Updated: {timestamp}
 Authorized scope: investigate | fix | ship | rollback
 Status: running | monitoring | resolved | blocked | ceiling
@@ -138,7 +138,7 @@ Ou reuse o fluxo de feature do pacote (spec/plan/validation) quando o repo-alvo 
 
 - **Resolvido**: gate "tudo corrigido" (g) aprovado + encerramento (h) + Final Response com evidências.
 - **Blocked**: decisão de produto/externo ou alvo ambíguo bloqueando avanço seguro; registre o blocker exato, pergunte ao usuário.
-- **Ceiling**: sem novo progresso após o budget de iterações (ex.: no máximo 3) → registre `Status: ceiling`, reporte estado e próximo passo.
+- **Ceiling**: antes de abrir nova rodada, orçamento da fase ou total consumido impede continuar, mesmo com progresso/causas diferentes. A última rodada permitida pode concluir. Preserve contadores e reporte diagnóstico/próximo passo conforme CODEX_ADAPTATION.
 - **Rollback**: só com autorização explícita e procedimento/evidências definidos; a operação não comprova recuperação.
 
 ## Final Response

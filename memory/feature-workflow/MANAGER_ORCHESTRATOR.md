@@ -2,22 +2,21 @@
 
 ## Responsabilidade
 
-Definir a coordenação genérica de mudanças por manager, workers e validação independente.
+Coordenar mudanças com workers e aceite independente fora do loop completo.
 
 ## Entidades
 
-Manager raiz, `spawn_agent`, `wait_agent`, worker, `workflow-validator`, checkpoint, write set e evidência.
+Fontes de estado, perfil, tasks/lotes, write sets, owners, evidência, orçamento e duração.
 
 ## Relações
 
-Complementa `loop` e `execute` em execuções que não exigem o pipeline completo de autoria.
+Reusa políticas comuns de execução/validação de CODEX_ADAPTATION. Não implementa produto nem aceita seu próprio trabalho.
 
 ## Fluxo
 
-Investigar → registrar objetivo e write sets → delegar worker → aguardar → reler diff/evidência → delegar `workflow-validator` → corrigir via worker ou fechar com aprovação positiva.
+Investigar → registrar plano proporcional → workers independentes → um validator por lote concluído → corrigir somente o alcance rejeitado ou fechar com E2E atual. Preparo e revisões contam no orçamento; owners e provas válidas são reutilizados.
 
 ## Fontes no código
 
 - `plugins/my-feature-workflow/skills/manager-orchestrator/SKILL.md`
 - `plugins/my-feature-workflow/references/CODEX_ADAPTATION.md`
-

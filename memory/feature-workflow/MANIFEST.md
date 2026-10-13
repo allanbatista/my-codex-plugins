@@ -2,22 +2,21 @@
 
 ## Responsabilidade
 
-Orquestrar a autoria e manter `manifest.md` como índice fiel dos artefatos.
+Selecionar perfil, coordenar autoria e manter índice derivado quando o fluxo completo o exige.
 
 ## Entidades
 
-Estados de spec, UX, Arch, plan, guardians, blockers e resume point.
+Perfil, instrução literal, folha/revisão, guardian, índice e orçamento de planejamento.
 
 ## Relações
 
-Delega skills folha ao agent `delegate` e rubricas ao `artifact-guardian`.
+Compact delega somente plan com contrato e V#. Full coordena spec, soluções necessárias, plan e validation; dependentes só começam após pré-requisitos válidos.
 
 ## Fluxo
 
-Reconciliar → invalidar approvals downstream quando o upstream mudou → despachar primeiro artefato incompleto → guardian avalia gates internos ignorando apenas seu gate autorreferente → autor persiste verdict → `ready` ou `blocked`.
+Descoberta proporcional → seleção do perfil → autor → guardian → manager grava exclusivamente metadados da revisão aprovada. Correção substantiva retorna ao autor. UX/Arch separados dependem de decisão material, não da presença nominal de frontend/backend.
 
 ## Fontes no código
 
 - `plugins/my-feature-workflow/skills/manifest/SKILL.md`
 - `plugins/my-feature-workflow/references/CODEX_ADAPTATION.md`
-

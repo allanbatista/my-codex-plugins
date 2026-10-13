@@ -9,7 +9,7 @@ description: Cria, revisa e mantém `spec.md` e registra a instrução literal e
 
 Read and follow `../../references/CODEX_ADAPTATION.md` for Codex runtime, delegation, isolation, state reconciliation, and checkpoints.
 
-Autoria e guardian usam `spawn_agent` com `model: "gpt-6.1-sol"`, `reasoning_effort: "high"` e `fork_turns: "none"`.
+Autoria e guardian usam os parâmetros por papel de CODEX_ADAPTATION. O manager pode persistir exclusivamente metadados administrativos de aprovação na revisão conferida, sem reinvocar o autor.
 
 Use this skill to close the product contract before any technical plan. Edite somente `spec.md` e `user-instructions.md` dentro da feature; nunca manifest, plan, produto, testes, configs ou migrations.
 
@@ -24,7 +24,7 @@ When invoked by another feature-workflow skill, run as a child `delegate` with c
 3. Persist the literal user instruction in `user-instructions.md` (feature folder) with date/time before any processing; never summarize, edit, or remove earlier instructions.
 4. Determine execution mode: **standalone** (user invoked the skill directly; can answer questions) or **orchestrated** (invoked by another feature-workflow skill with isolated context; cannot ask mid-run). See `Clarification Protocol`.
 5. If input is a feature dir or file (`manifest.md`, `spec.md`, `plan.md`), treat as review: read existing feature files before deciding status (pending questions, contradictory decisions, weak DoD, missing contract/persistence, spec/plan/manifest divergence, missing evidence).
-6. Run `Phase 0: Discovery` as method, not wish: sweep dimensions — contracts/APIs, schemas/persistence, routes/handlers, consumers/jobs/queues, configs/flags, existing tests, external dependencies, telemetry/logs, owners — and **trace pelo menos um fluxo atual ponta a ponta, quando existir**. Para superfície comprovadamente nova, registre `none — greenfield` com base em `D#`; ausência de fluxo existente não é uma pendência. Record every finding in the `Discovery Ledger` with `ID` (`D#`), source, evidence, impact. Claims without evidence become `pending`. Quando `graphify-out/graph.json` existir, leia-o como evidência auxiliar; não presuma ferramenta Graphify disponível.
+6. Faça discovery somente nas dimensões afetadas pelo pedido — contratos, persistência, rotas, jobs, configuração, testes, dependências e operação pertinentes — e trace o fluxo atual afetado quando existir. Não imponha varredura de todo o repositório para uma correção local. Para superfície comprovadamente nova, registre `none — greenfield` com base em `D#`; ausência de fluxo existente não é uma pendência. Record every finding in the `Discovery Ledger` with `ID` (`D#`), source, evidence, impact. Claims without evidence become `pending`. Quando `graphify-out/graph.json` existir, leia-o como evidência auxiliar; não presuma ferramenta Graphify disponível.
 7. Reflect and record the user's real intent (localized/focused vs end-to-end feature) with justification from Discovery findings.
 8. Raise material clarifications via the taxonomy (see `Clarification Protocol`), prioritized by (Impact × Uncertainty), no máximo 5 de alto impacto per round. Only a doubt that **does not change** scope, acceptance, contract, persistence, UX, security, rollout, or validation may become an explicit assumption.
 9. Resolve per mode: standalone asks in batch and waits; orchestrated fills `Clarifications Needed`, sets `Status: blocked`, returns control to the manager.
@@ -33,7 +33,7 @@ When invoked by another feature-workflow skill, run as a child `delegate` with c
 11b. Fill the **Scope Size Estimate** from the requirements and Discovery: count NEW surfaces the feature creates beyond the literal request (APIs/routes, tables/collections, jobs/consumers/queues, screens/pages, packages, workflows) and estimate files/lines (product vs tests vs docs/CI). Compare with the literal request magnitude. **Any expansion beyond the literal request requires user confirmation recorded in `Questions and Decisions` (origin: user) — a guardian approval is not enough.** Without it, move the expansion to `Clarifications Needed` and set `Status: blocked`.
 12. Explicitly close contract, persistence, mandatory evidence, and out-of-scope before `Status: ready`.
 13. Write or update only `spec.md`. Do not write `plan.md`.
-14. Apply the **Fail-Closed Clarification Gate**. Orchestrated: record `draft` (or `blocked`) and return without running guardian; only a re-invocation with a real `approved` verdict may persist the gate and promote to `ready`. Standalone: delegue a rubrica ao guardian, aplique correções acionáveis e limite a três tentativas sem avanço. Decisão ou evidência ausente mantém `blocked` com motivo exato.
+14. Apply the **Fail-Closed Clarification Gate**. Orchestrated: record `draft` (or `blocked`) and return without running guardian; o manager persiste os campos administrativos na revisão aprovada e promove ready sem reinvocar o autor. Standalone: delegue a rubrica ao guardian, aplique correções acionáveis e use o orçamento da fase incluindo toda a autoria/preparo. Esgotamento usa ceiling; decisão ou evidência ausente mantém blocked com motivo exato.
 15. Respond per `Final Response`; orchestrated returns only the `Delegation Result` from `../../references/CODEX_ADAPTATION.md`.
 
 ## Apoio consultivo do JEV
@@ -73,7 +73,7 @@ Calibration:
 ```markdown
 # {Feature}
 
-Status: draft | ready | blocked
+Status: draft | ready | blocked | ceiling
 Created: {YYYY-MM-DD HH:MM}
 Updated: {YYYY-MM-DD HH:MM}
 Guardian: pending | approved | rejected
@@ -255,7 +255,7 @@ Before **each** guardian or yielding the turn, record in `spec.md`: `Updated:`, 
 - The file is the source of truth, not the context. Write the delta into `spec.md` (Discovery Ledger, decisions, status) before moving on (write-before-forget).
 - Context keeps only: feature dir, current requirement/clarification, open blockers, next action. Everything else is a pointer (path) re-read on demand.
 - Compacting = projecting into pointers, never inventing. A summary never upgrades status (pending→confirmed/ready). On divergence, the file wins and is re-read.
-- This spec's `Validation surfaces` are the gate signal for `ux` (frontend) and `arch` (backend/API/job/consumer/infra) at the solution stage; keep them explicit. Mapping: `frontend`→`ux`; `backend`/`API`/`job`/`consumer`/`infra`/`data`/`database`/`integration`→`arch`; `browser` without UI change→harness in `plan`/`execute`; `browser` with UI→also `ux`.
+- Validation surfaces localizam o impacto. Documentos UX/Arch separados dependem de decisão material de fluxo/acessibilidade ou arquitetura/contrato/persistência/segurança/integração, conforme Solution Gate; mera presença de frontend/backend não os torna obrigatórios.
 - `Shared Contract` must be closed before the manifest spawns `ux`∥`arch`; conflicts unresolved here become `pending` and block `ready`.
 - Retorne convenções e terminologia duráveis ao manager como candidatos; não edite `AGENTS.md` ou arquivos fora da feature.
 

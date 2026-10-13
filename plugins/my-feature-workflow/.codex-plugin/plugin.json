@@ -9,7 +9,7 @@
   "interface": {
     "displayName": "My Feature Workflow",
     "shortDescription": "Garante objetivos via autoria, validacao, execucao e entrega.",
-    "longDescription": "My Feature Workflow garante objetivos ponta a ponta: loop orquestra manifest (spec, ux, arch, plan e validation) e execute, com guardians, escopo confirmado, evidencia pratica, incidentes, memoria tecnica, worktrees e entrega ate deploy.",
+    "longDescription": "My Feature Workflow conduz mudanças com plano compacto para correções locais e planejamento completo para decisões estruturais, execução com workers, validação independente por lote e entrega até deploy quando autorizada.",
     "developerName": "Local developer",
     "category": "Productivity",
     "capabilities": [],

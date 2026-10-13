@@ -25,12 +25,12 @@ Track `head_sha`, `reviewed_sha`, `green_sha`. Any new commit changes `head_sha`
 2. Identify only files belonging to the request. Block if mixed changes cannot be safely separated.
 3. Execute os gates do projeto. Comportamento executável exige E2E atual após a última mudança relevante, com ambiente, entrada/ação, resultado esperado/observado e IDs/artefatos inspecionáveis. Build, mocks e HTTP 2xx isolado não substituem E2E; pré-requisito ausente mantém BLOCKED. Mudança documental usa conteúdo final e diff.
 4. Add files explicitly, create one focused commit, push the branch without force.
-5. Reuse the branch's open PR or create a review-ready PR with summary, validations and real risks. When the change contains a feature with `validation.md`, reference it in the PR summary (e.g. "validations do validation.md") so reviewers can see the validation plan/progress.
+5. Reuse o PR da branch ou crie um draft com problema, comportamento final, validações e riscos reais. Referencie o ledger V# selecionado (plan compacto ou validation completo). Só este fluxo de entrega promove ready após gates aplicáveis comprovados.
 6. Capture number, URL, base, `head_sha`, mergeability and checks with `gh`.
 
 ### 2. Code review via subagent
 
-Leia `../../references/CODEX_ADAPTATION.md`. Use `spawn_agent({ task_name: "review_pr_123_a01", message: "Papel: reviewer independente. Aplique o contrato abaixo ao repo, PR e head_sha fornecidos; não edite o checkout.", model: "gpt-6.1-sol", reasoning_effort: "high", fork_turns: "none" })`, com nome único. Papel/read-only ficam na message; confira o diff após o retorno. Passe somente repo, PR, SHA e instruções locais, sem conclusões esperadas.
+Leia `../../references/CODEX_ADAPTATION.md` desta instalação e delegue reviewer independente com os parâmetros dessa tabela, repo/PR/head_sha e contrato abaixo, sem conclusões esperadas. Pode reutilizar o reviewer existente por followup_task para novo SHA; isso não dispensa revisão atual nem publicação no GitHub. Confira o diff após o retorno.
 
 Reviewer prompt contract:
 
@@ -89,7 +89,7 @@ Merge only when, for the same SHA:
 - no actionable open thread;
 - all local gates and applicable checks pass;
 - mergeability, approvals and base protection are satisfied;
-- E2E comportamental aplicável aprovado para o head final; quando validation.md existir, todos os V# também são pass.
+- E2E comportamental atual cobrindo o código/ambiente/escopo finais; todos os V# aplicáveis pass no ledger selecionado. Prova anterior só é reutilizada com validade demonstrada conforme o runtime; novo commit continua exigindo revisão/CI do head atual.
 
 Se a base exigir atualização, atualize sem descartar trabalho e repita revisão e CI. Use sempre squash; nunca substitua por merge commit ou rebase. Squash desabilitado ou política incompatível mantém BLOCKED, sem alterar proteção nem usar bypass administrativo.
 

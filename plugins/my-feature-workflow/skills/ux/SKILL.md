@@ -1,6 +1,6 @@
 ---
 name: ux
-description: Cria, revisa e mantém apenas o documento `ux.md` de usabilidade da feature em `.features/{YYYY-MM-DD}_{HHMM}-{short-desc}/ux.md`, a partir de `spec.md`, quando há superfície de frontend afetada. Use como `$my-feature-workflow:ux` para fluxos, estados de tela, prevenção de erros, feedback, acessibilidade ou revisão da experiência.
+description: Cria ou revisa ux.md para decisões materiais de fluxo, estados, interação e acessibilidade. Use como `$my-feature-workflow:ux` para desenhar ou revisar usabilidade.
 ---
 
 # Feature UX
@@ -8,16 +8,16 @@ description: Cria, revisa e mantém apenas o documento `ux.md` de usabilidade da
 ## Runtime & Delegation
 
 - Follow `../../references/CODEX_ADAPTATION.md` for Codex runtime, delegation, isolation, state reconciliation and checkpoints.
-- Autoria e guardian usam `spawn_agent` com `model: "gpt-6.1-sol"`, `reasoning_effort: "high"` e `fork_turns: "none"`.
-- Close feature **usability** before the technical plan, when frontend is affected. Usabilidade somente; estética, tokens e pixels ficam para a implementação autorizada conforme ferramentas e instruções disponíveis no projeto.
+- Autoria e guardian usam os parâmetros por papel de CODEX_ADAPTATION. O manager pode persistir exclusivamente metadados administrativos de aprovação na revisão conferida, sem reinvocar o autor.
+- Resolva decisões materiais de usabilidade antes do plano técnico. Estética, tokens e pixels ficam para a implementação autorizada conforme ferramentas disponíveis.
 - Edite somente `ux.md`. Never product code, tests, configs, migrations or files outside the feature dir.
 - No guessing: investigate first, cite concrete evidence; mark `pending` any claim unconfirmed by file, command, log, test, browser or user answer.
 - Invoked by another feature-workflow skill → run as child `delegate` with contexto mínimo (fresh) (see `../../references/CODEX_ADAPTATION.md`), receiving only request, project root, feature dir and needed docs.
 
 ## Applicability
 
-- Create `ux.md` only when `spec.md` shows an affected frontend/UI surface (spec's `Validation surfaces`).
-- Sem frontend afetado → não crie o arquivo. Standalone: informe `not-applicable` com evidência; orquestrado: retorne `DELEGATION_RESULT` com esse status para o manager persistir.
+- Crie ux.md separado quando houver decisão material de fluxo, estados, interação ou acessibilidade a desenhar. Ajuste com solução estabelecida referencia o padrão no plan; justifique not-applicable. Pedido explícito de UX mantém sua aplicabilidade.
+- Sem decisão de UX aplicável → não crie o arquivo. Retorne not-applicable com fonte/motivo; lacuna material não pode ser ocultada por esse status.
 - Runs in parallel with `$my-feature-workflow:arch`; both anchor on the same spec contract.
 
 ## Workflow
@@ -25,14 +25,14 @@ description: Cria, revisa e mantém apenas o documento `ux.md` de usabilidade da
 1. Read the project `AGENTS.md`.
 2. Determine mode: **standalone** (user invoked directly) or **orchestrated** (`manifest` subagent — don't ask mid-run). See `Clarification Protocol`.
 3. Confirme `spec.md` em `ready` com guardian aprovado. Caso contrário, não crie nem promova `ux.md`; se já existir, marque `blocked` e retorne o motivo ao manager.
-4. Confirm applicability (frontend surface in spec). Not applicable → stop per `Applicability`.
+4. Confirme aplicabilidade pelo Solution Gate e pelas decisões de UX necessárias. Sem decisão material, registre a referência ao padrão existente no retorno ao plan e use not-applicable.
 5. Input is an existing `ux.md` → treat as review: read before deciding status.
 6. **Usability Discovery**: start from the spec `Discovery Ledger` (`D#` received via manifest). Trace usage flows, screens/routes, reusable components, states and a11y baseline. Log UX findings not covered by the spec in the `Usability Ledger` as `U#` with source and evidence. Spec ledger insufficient for the design decision → full discovery, escalate with `Open Questions`. Quando `graphify-out/graph.json` existir, leia-o como evidência auxiliar; não presuma ferramenta Graphify disponível.
 7. For each spec frontend requirement (EARS form), design usability aligned to the spec `Shared Contract`: efficient task flow, states (empty/loading/error/success), error prevention and recovery, feedback and state visibility, consistency, cognitive load, accessibility.
 8. Build traceability: cada decisão ligada a requisito EARS e base `D#`, `U#` ou decisão registrada.
 9. Close states, a11y and out of scope before `Status: ready`. Product doubt → orchestrated: `Open Questions` + `Status: blocked`; standalone: ask.
 10. Write or update only `ux.md`.
-11. Orchestrated: save `draft` (or `blocked`) and return without guardian; only a re-invocation with a real verdict `approved` may persist the gate and promote to `ready`. Standalone: delegue a rubrica ao guardian e aplique o menor ajuste; três tentativas sem avanço ou decisão/evidência ausente mantêm `blocked`.
+11. Orchestrated: save `draft` (or `blocked`) and return without guardian; o manager persiste os campos administrativos na revisão aprovada e promove ready sem reinvocar o autor. Standalone: delegue a rubrica ao guardian e aplique o menor ajuste; respeite o orçamento da fase (incluindo autoria/preparo); esgotamento usa ceiling e decisão/evidência ausente usa blocked.
 12. Respond per `Final Response`; orchestrated: return only the `Delegation Result` from `../../references/CODEX_ADAPTATION.md`.
 
 ## Apoio consultivo do JEV
@@ -48,7 +48,7 @@ Quando a cobertura textual de um fluxo deixar dúvida semântica, leia [../jev/S
 ```markdown
 # {Feature} — UX
 
-Status: draft | ready | blocked
+Status: draft | ready | blocked | ceiling
 Spec: ./spec.md
 Created: {YYYY-MM-DD HH:MM}
 Updated: {YYYY-MM-DD HH:MM}

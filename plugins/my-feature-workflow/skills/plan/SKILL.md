@@ -21,6 +21,8 @@ Invoked by another feature-workflow skill? Run as child `delegate`, contexto mí
 
 Resolva o perfil conforme CODEX_ADAPTATION antes dos pré-requisitos completos. Para `compact`, leia `../../references/COMPACT_PLAN.md`, confira elegibilidade e escreva o plano curto com contrato, tasks, ambiente, V#, orçamento e retomada. Spec/UX/Arch/validation separados não são pré-requisitos.
 
+Planeje no checkout/branch atuais quando adequados. Proposta de branch/worktree novo não autoriza sua criação: exige pedido específico ou resposta afirmativa do usuário a uma pergunta explícita. Registre esse pré-requisito antes de planejar execução dependente; não interprete desenvolvimento, isolamento ou paralelismo como autorização.
+
 Orquestrado: retorne draft e a revisão produzida; o manager executa o guardian e registra a aprovação sem chamar novamente o autor. Standalone: faça uma conferência independente e persista seu veredito. Correção substantiva volta à autoria; o validator da execução aprova os resultados, não o guardian do roteiro. Depois encerre esta skill e retorne a execute pelo manager.
 
 As seções restantes descrevem o perfil `full`.

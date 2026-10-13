@@ -7,6 +7,7 @@
 - Delegação usa task_name/message e fork_turns none; papéis/write sets são contratos, não permissões impostas pelo runtime. Worker pode implementar; guardians/validators são read-only. Sem colaboração necessária, blocked; não simule independência.
 - O perfil compact atende mudanças locais sem nova decisão material de UX, contrato, persistência, segurança/autorização ou integração. Usa plan.md com contrato/tasks/V#/progresso e user-instructions.md. Full cobre alterações estruturais, múltiplas features dependentes ou pedido explícito completo; UX/Arch separados dependem de decisões necessárias, não da mera superfície frontend/backend.
 - Retomada preserva perfil/artefatos existentes; legado sem perfil mantém full. Promoção de compact para full preserva histórico, autorização, contadores e provas ainda válidas.
+- Criação de branch e/ou worktree só ocorre com pedido específico do usuário ou resposta afirmativa a uma pergunta explícita. Desenvolvimento, correção, testes, isolamento, paralelismo e entrega não concedem essa permissão implicitamente. Use checkout/branch atuais quando adequados; se criar for necessário, pergunte e aguarde, inclusive quando um helper cria a branch junto do worktree.
 
 ## Autoria e estado
 

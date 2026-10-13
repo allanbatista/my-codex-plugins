@@ -22,7 +22,7 @@ Use plan como fonte de execução e o ledger V# do perfil; índices são derivad
 
 ## Ciclo
 
-1. Leia `AGENTS.md`, o diff e os contratos relevantes. Confirme project root, branch, escopo, write sets e validação disponível.
+1. Leia `AGENTS.md`, o diff e os contratos relevantes. Confirme project root, branch, escopo, write sets e validação disponível. Use checkout/branch atuais; criação de branch/worktree exige pedido específico ou resposta afirmativa do usuário, não autorização genérica de desenvolvimento.
 2. Resolva perfil/fontes de estado do runtime. No compacto, contrato e V# ficam no plan; no full, consulte apenas fontes necessárias e preserve aprovações/evidências ainda válidas.
 3. Registre em um artefato de workflow o objetivo verificável, tarefas, dependências, owners, checkpoints, evidência exigida e blockers.
 4. Delegue com parâmetros por papel do runtime. O primeiro worker confirma diretório/branch, ferramentas e ambiente antes de escrever; não crie canary separado. Reuse ambiente isolado e método existente.

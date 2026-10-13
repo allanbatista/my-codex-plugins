@@ -33,7 +33,7 @@ No guesswork: objective met only with practical evidence on the affected path. R
 4. Derive o estado de cada subfeature de plan e do ledger V# selecionado. Corrija índices desatualizados diretamente; falta de evidência ou decisão material na fonte permanece bloqueante.
 5. Para autoria ausente/inválida, aplique manifest no primeiro ponto realmente afetado. Respeite dependências antes do dispatch; preserve aprovações de revisões inalteradas.
 6. Para plano aprovado com tarefas pendentes, aplique execute no mesmo turno. Produto e preparo vão a workers; aceite por lote a validator independente. Registre seus resultados na fonte antes do próximo lote dependente.
-7. Dispare independentes antes de aguardar, com write sets/estado/portas isolados. Batches entre features usam worktrees próprios e integração na ordem da DAG.
+7. Dispare independentes antes de aguardar, com write sets/estado/portas isolados. Entre features, use worktrees existentes autorizados; criar novos ou suas branches requer pedido específico ou resposta afirmativa do usuário. Sem isso, execute sequencialmente no checkout atual quando seguro, ou pergunte se a criação for necessária.
 8. Atualize o índice da subfeature a partir da fonte: done exige tasks concluídas e V# aplicáveis pass com evidência/aceite atuais. Não exija igualdade de campos duplicados de manifest/loop como gate funcional.
 9. Enquanto houver subfeature incompleta e orçamento, continue no próximo ponto liberado. Não execute outcome de um objetivo parcialmente entregue.
 10. Após concluir subfeatures, integre worktrees quando aplicável. Reuse E2E de fase somente se a prova atual já cobrir código, ambiente e objetivo integrado completos. Se houver mudança relevante/cobertura faltante, um worker coleta o menor E2E integrado necessário no checkout correto.
@@ -85,7 +85,7 @@ Decide by criteria, not convenience:
 | Cohesive surface, small/medium, no independent increments | 1 feature (single manifest) |
 | Independent surfaces, large, or increments that deliver/validate alone | N sub-features |
 | Sub-feature B needs A's contract, or shares write set | sequential |
-| Disjoint write sets + independent validation | parallel → 1 worktree per feature |
+| Write sets disjuntos e validação independente | paralelo se houver worktrees autorizados; criação depende de autorização explícita do usuário |
 
 Same disjoint write-set rule as `plan` (task parallelism), raised to feature level. Never parallelize features sharing file, migration, contract or validation sequence.
 
@@ -122,10 +122,10 @@ Quando um gap confirmado tiver causa/camada ambígua ou parecer repetição desc
 
 ## Worktrees & Merge
 
-- Leia `../worktree/SKILL.md`; respeite helpers do projeto e slots disponíveis. Batches maiores viram waves independentes.
+- Leia `../worktree/SKILL.md`. Não crie branch/worktree por iniciativa própria: somente com pedido específico ou resposta afirmativa do usuário à pergunta sobre a criação. Desenvolvimento, isolamento e paralelismo não autorizam implicitamente; ausência de resposta não permite executar.
 - `spawn_agent` não configura cwd: informe o caminho canônico na message e exija esse workdir em todas as ferramentas do child.
 
-- Parallel features with disjoint write sets → one isolated worktree each.
+- Features paralelas usam worktrees isolados já disponíveis/autorizados ou cuja criação foi especificamente autorizada. Sem ambiente adequado, ajuste para execução sequencial segura ou pergunte antes de criar.
 - Never let workers of different features write to the same working tree.
 - After a parallel batch, merge worktrees in DAG order; resolve conflict as blocker (never overwrite a parallel change); only then run E2E integration.
 - Integration fails → record gap, route fix to the right feature/layer; never fix inline.
@@ -158,7 +158,7 @@ Corrections used: {soma das rodadas únicas nas fases}
 |---|---|---|---|---|---|---|---|
 | {name} | {dir / compact ou full} | {B#} | {features or none} | {paths} | {branch/path or none} | {plan + ledger V#} | {estado da fonte} |
 
-`Dir` é uma feature dir canônica `{project-root}/.features/{YYYY-MM-DD}_{HHMM}-{short-desc}/`. Feature única pode usar a dir do epic. Cada subfeature de uma decomposição, sequencial ou paralela, recebe sua própria dir canônica irmã. Sequenciais podem compartilhar checkout, mas nunca os mesmos artefatos. Paralelas usam worktrees próprios. Não crie subdiretórios `{epic-dir}/{nome}/`.
+`Dir` é uma feature dir canônica `{project-root}/.features/{YYYY-MM-DD}_{HHMM}-{short-desc}/`. Feature única pode usar a dir do epic. Cada subfeature de uma decomposição, sequencial ou paralela, recebe sua própria dir canônica irmã. Sequenciais podem compartilhar checkout, mas nunca os mesmos artefatos. Paralelas usam worktrees próprios autorizados, sem criação implícita de branch/worktree. Não crie subdiretórios `{epic-dir}/{nome}/`.
 
 ## Convergence Ledger
 
@@ -199,7 +199,7 @@ O veredito read-only identifica artefatos, revisão/inputs, critérios conferido
 - A invocação autoriza autoria, execução, validação e iteração no escopo pedido. Expansão, ação destrutiva, produção e publicação externa exigem autorização específica; não solicite novamente autorização já registrada.
 - Manifest coordena autoria; execute coordena workers. Manager só altera estado, índices e metadados administrativos permitidos, nunca conteúdo substantivo ou produto.
 - Cada subfeature tem plano aprovado conforme seu perfil antes da execução; reutilize autoria válida.
-- Parallel batches as batches: spawn first, wait later; one worktree per parallel feature; merge only afterwards.
+- Dispare lotes independentes antes de aguardar. Worktrees de features paralelas precisam estar autorizados; integração ocorre depois, sem criar branch/worktree implicitamente.
 - Never parallelize features sharing file, migration, contract or validation.
 - Each iteration fixes the smallest point closing the gap; don't replan everything out of habit.
 - Mudança relevante de contrato/código/ambiente/cobertura reabre o aceite dependente. Índices, leituras e metadados administrativos não invalidam prova por si.

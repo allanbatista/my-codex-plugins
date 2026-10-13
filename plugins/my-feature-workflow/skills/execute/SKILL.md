@@ -22,6 +22,7 @@ Workers e validators recebem o slice da task/lote, paths e evidências pertinent
 ## Workflow
 
 1. Leia AGENTS.md e resolva perfil, root, branch, paths e fontes de estado conforme CODEX_ADAPTATION. Confirme ferramentas e capture baseline; não crie canary separado.
+   Use o checkout/branch atuais. Criar branch/worktree depende de pedido específico ou resposta afirmativa do usuário, inclusive quando sugerido por isolamento, paralelismo ou preparação; repasse a autorização ao worker ou pergunte antes de criar.
 2. No compacto, exija plan ready com guardian aprovado, contrato/aceite e roteiro V# completos. No full, exija spec, soluções aplicáveis, plan e roteiro validation aprovados. Índices manifest/loop não são gates independentes. Decisão material ou lacuna de autoria retorna ao manifest; não implemente por suposição.
 3. Ao retomar, confira somente owner, revisão, diff e evidência relevantes. Plan running/fail com task pendente é retomável dentro da autorização/orçamento; reabra os V# afetados antes da correção. Não duplique trabalho aplicado nem apague histórico.
 4. Registre no plan o lote, tasks, write sets, owners, validação exigida, orçamento e próxima ação. O primeiro worker verifica root/branch, ferramentas, acesso, portas/DB/outputs autorizados antes de escrever; divergência bloqueia seus efeitos.
@@ -62,7 +63,7 @@ Implementation worker:
 You are the worker responsible for this task/phase only.
 Leia AGENTS.md e o slice recebido de plan/contrato/V#. Consulte apenas as fontes adicionais necessárias; spec/validation separados só existem no full.
 Root/worktree: {caminho canônico}; antes de escrever, confirme root/branch e os pré-requisitos mutáveis de ambiente/ferramentas/alvos desta task.
-Efeitos externos autorizados: {nenhum | operações aprovadas}. Preserve mudanças preexistentes fora do write set; não faça ações destrutivas, produção, commit/push/PR/merge/tag/deploy ou mensagens sem autorização específica.
+Efeitos autorizados: {nenhum | operações aprovadas e origem da autorização}. Preserve mudanças preexistentes fora do write set; não crie branch/worktree nem faça ações destrutivas, produção, commit/push/PR/merge/tag/deploy ou mensagens sem autorização específica. Criação de branch/worktree requer pedido específico ou resposta afirmativa do usuário; autorização genérica de desenvolvimento não basta.
 Limite de trabalho/checkpoint: {task delimitada}; não amplie o escopo. Redija segredos nas evidências.
 Scope: {task/fase}
 Parallel batch: {batch-id | sequential}

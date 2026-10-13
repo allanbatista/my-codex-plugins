@@ -8,6 +8,7 @@ Este arquivo define o contrato do runtime de colaboração do plugin Codex.
 - `loop`, `manifest` e `execute` permanecem na sessão raiz como managers.
 - Skills folha, workers, validadores e guardians recebem somente o contexto mínimo da tarefa com `fork_turns: "none"`.
 - Use o perfil e as fontes de estado abaixo; não replique a mesma decisão em vários ledgers.
+- Não crie branch e/ou worktree automaticamente. Exija pedido específico do usuário ou resposta afirmativa a uma pergunta explícita sobre a criação; registre a autorização e repasse-a ao child responsável. Implementar, corrigir, testar, isolar, paralelizar ou entregar não implica essa permissão. Use checkout/branch atuais quando adequados; se precisar criar outro, pergunte e aguarde. Silêncio não autoriza. A regra vale também para helpers que criam branches como efeito da criação de worktrees.
 
 ## Perfil proporcional
 
@@ -98,4 +99,4 @@ Children retornam, quando solicitados, um `DELEGATION_RESULT` com `status`, `art
 
 - Sem as ferramentas de colaboração, registre `blocked` no artefato e peça retomada com o runtime habilitado; nunca simule independência inline.
 - Managers podem editar somente documentos de workflow autorizados pela skill. Produto, testes, configs e migrations pertencem ao write set do worker.
-- Worktrees paralelos devem usar isolamento real e write sets disjuntos; guardians e validadores permanecem no checkout de leitura.
+- Worktrees paralelos devem usar isolamento real e write sets disjuntos, em ambientes existentes autorizados ou com criação especificamente autorizada pelo usuário. Sem essa autorização, prefira execução sequencial segura no checkout atual; se isso impedir a tarefa, pergunte antes de criar. Guardians e validadores permanecem no checkout de leitura.

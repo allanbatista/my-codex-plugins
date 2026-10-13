@@ -50,8 +50,8 @@ flowchart LR
   Execute --> Validator
   Ship --> Reviewer
   Ship --> Discord
-  Loop --> Worktree
-  Execute --> Worktree
+  Loop -->|operação autorizada| Worktree
+  Execute -->|operação autorizada| Worktree
   Memory --> MemoryDir[(memory/<dominio>/)]
 ```
 

@@ -14,6 +14,8 @@ Carrega manifest quando há autoria pendente e execute para implementação. Com
 
 ## Fluxo
 
+Branch/worktree novos exigem pedido específico ou resposta afirmativa do usuário. Paralelismo usa ambientes existentes autorizados; sem eles, sequência segura no checkout atual ou pergunta antes de criar.
+
 Retome fontes válidas → execute próximos lotes → integre quando necessário → reutilize prova atual de cobertura completa ou execute o E2E afetado → confira objetivo integrado. Plan controla execução; loop deriva subfeatures e consolida rodadas únicas das fases, incluindo autoria/preparo/revisões. Alteração administrativa não reabre resultado.
 
 ## Fontes no código

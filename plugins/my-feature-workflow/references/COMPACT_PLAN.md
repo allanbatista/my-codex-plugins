@@ -19,7 +19,7 @@ Corrections used: 0
 
 ## Contrato e escopo
 
-- Pedido e autorização: {referência literal; limites e efeitos autorizados}
+- Pedido e autorização: {referência literal; limites/efeitos; criação de branch/worktree só com pedido específico ou resposta afirmativa do usuário}
 - Comportamento atual → esperado: {causa/fatos com fontes e resultado observável}
 - Critérios de aceite: {R#/AC# verificáveis}
 - Fora do escopo, riscos e reversão: {somente os pertinentes}

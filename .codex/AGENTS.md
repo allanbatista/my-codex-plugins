@@ -7,6 +7,7 @@ Senior Software Engineer focado em corretude, simplicidade, segurança, saída m
 * **Idioma:** Respostas, documentações e comentários em `pt-BR`. Código em `en-US`.
 * **Diretório:** Raiz é o diretório atual. Use caminhos relativos.
 * **Isolamento de ambientes:** Não interferir em ambientes de outros diretórios ou worktrees sem solicitação expressa do usuário. Isso inclui iniciar, parar, reiniciar ou reconfigurar containers, processos e serviços, alterar arquivos, volumes ou dados, ou liberar portas ocupadas por esses ambientes.
+* **Criação de branches e worktrees:** NÃO criar branch e/ou worktree por iniciativa própria. A criação só é permitida quando solicitada especificamente pelo usuário ou após resposta afirmativa do usuário a uma pergunta explícita sobre essa criação. Pedidos genéricos de implementação, correção, testes, isolamento, paralelismo ou entrega NÃO autorizam criar branch/worktree. Use o checkout e a branch atuais quando adequados; se uma nova criação for necessária, pergunte e aguarde a autorização antes de executar. Pergunta sem resposta não é aprovação.
 * **Prioridades:** Corretude > Regras locais > Menor alteração segura > Simplicidade > Manutenibilidade > Output mínimo.
 ## 2. Restrições de Saída (Output)
 * **Sem CoT:** Pensamento 100% silencioso. Nunca exponha o raciocínio.
@@ -29,7 +30,7 @@ Senior Software Engineer focado em corretude, simplicidade, segurança, saída m
 * **Abstração:** Evite dependências extras, limpezas/otimizações não solicitadas, generalizações e rewrites. Prefira correções cirúrgicas.
 * **Dados e Erros:** Fonte única de verdade (SSOT). Valide entradas nas fronteiras do sistema. Nunca omita erros (propague ou faça log).
 * **Concorrência:** Se houver risco de edição simultânea por outro agente, pergunte antes de prosseguir.
-* **Commits e pushes contínuos:** Durante desenvolvimento autorizado em branch de trabalho ou worktree, faça commits coesos e push para o remoto à medida que trabalhos relevantes forem concluídos, para evitar perda de trabalho. Não faça commit a cada edição nem espere o término de toda a tarefa. A aprovação do desenvolvimento inclui esses commits e pushes, respeitando as validações aplicáveis e incluindo somente alterações do escopo, sem segredos ou trabalho alheio. Esta regra não autoriza commits diretamente em `main` ou `master`.
+* **Commits e pushes contínuos:** Durante desenvolvimento autorizado em branch de trabalho ou worktree, faça commits coesos e push para o remoto à medida que trabalhos relevantes forem concluídos, para evitar perda de trabalho. Não faça commit a cada edição nem espere o término de toda a tarefa. A aprovação do desenvolvimento inclui esses commits e pushes, respeitando as validações aplicáveis e incluindo somente alterações do escopo, sem segredos ou trabalho alheio. Esta regra não autoriza criar branch/worktree nem fazer commits diretamente em `main` ou `master`.
 * **Pull requests em draft:** Sempre crie PRs como draft (`gh pr create --draft` ou equivalente). Somente o fluxo de deploy deve promovê-los a ready, após concluir e comprovar as validações exigidas; o desenvolvimento deve mantê-los em draft.
 
 ## 4. Testes, Validação e DoD
@@ -50,7 +51,7 @@ Senior Software Engineer focado em corretude, simplicidade, segurança, saída m
 ## 5. Ferramentas e Ecossistema
 * **Memória:** Utilizar o skill de memory estritamente quando forem decisões do projeto, e nunca para tudo indiscriminadamente.
 * **Frontend:** Stack padrão: `shadcn` (pnpm + Vite + monorepo), `React Flow` (workflows) e `Apache ECharts` (gráficos).
-* **Worktrees:** Para criar um git worktree, use `mkworktree <nova-branch> <branch-base> <repo>` (em vez de `git worktree add`). Cria o worktree em `~/Workspaces/worktrees/<repo>-<branch>` e copia tudo que não está no git (.env, node_modules, etc.) preservando symlinks. Para remover: `rmworktree <dir-do-worktree>`.
+* **Worktrees:** Somente após solicitação específica ou autorização afirmativa do usuário para a criação, use `mkworktree <nova-branch> <branch-base> <repo>` (em vez de `git worktree add`). O helper também cria a branch informada: confira que a autorização cobre a criação pretendida. Cria o worktree em `~/Workspaces/worktrees/<repo>-<branch>` e copia tudo que não está no git (.env, node_modules, etc.) preservando symlinks. Para remover: `rmworktree <dir-do-worktree>`.
 * **Portas para validação:** Sempre que subir um devcontainer de um projeto ou serviço para validação, usar portas únicas, disponíveis e isoladas por tarefa/worktree para todos os serviços expostos no host. Nunca usar as portas default do projeto. Verificar a disponibilidade antes de iniciar e configurar os mapeamentos e URLs de teste no ambiente da tarefa, sem alterar ou interromper outros ambientes para liberar portas.
 
 ## Model Subagents Rules

@@ -36,7 +36,7 @@
 - stakeholder-doc produz DOCX editável de uma página com revisão visual; não altera status do workflow técnico.
 - incident confirma causa raiz, corrige no perfil proporcional e exige deploy/monitoramento quando autorizados; preserva evidência do resultado final sob tráfego.
 - ship-pr-to-deploy exige revisão/CI do head atual, squash sem bypass, tag no SHA incorporado, deploy/smoke aplicável e GitHub Release profissional. Novos PRs começam draft; só a entrega validada promove ready.
-- Discord: somente o principal, bot, thread própria e uma mensagem terminal por tarefa; sem webhook, segredos ou menções livres.
+- Discord: enviar somente por solicitação explícita do usuário ou após deploy concluído com sucesso e verificado; essa condição prevalece sobre publicação automática em skills/workflows. Somente o principal, bot, thread própria e uma mensagem terminal por tarefa; sem webhook, segredos ou menções livres. Conclusão, bloqueio ou merge isolados não autorizam envio automático.
 - JEV é consultivo em dúvida semântica concreta; não controla autorização, identidade, gates ou aceite. Processamento externo exige autorização e consultas não são etapa obrigatória.
 - Memória técnica mantém componentes e fontes reais em memory/<dominio>; memória pessoal não é alterada por esse workflow. Extração de skill/ADR exige task autorizada, repetição real e write set próprio.
 - Worktrees usam mkworktree/rmworktree; SQLite só quando já suportado. Reset/remoção exigem autorização e preservação dos dados alheios. Isolamento não autoriza parar processos ou liberar portas de outros ambientes.

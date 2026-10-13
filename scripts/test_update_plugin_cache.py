@@ -191,6 +191,44 @@ class UpdatePluginCacheTests(unittest.TestCase):
                 self.assertEqual(self.manifest.read_bytes(), original)
                 self.assertFalse((self.home / "test-state.json").exists())
 
+    def commit_manifest(self):
+        for arguments in (
+            ["init", "--quiet"],
+            ["add", "plugins/sample/.codex-plugin/plugin.json"],
+            ["-c", "user.name=Test", "-c", "user.email=test@example.invalid", "commit", "--quiet", "-m", "Add manifest"],
+        ):
+            subprocess.run(["git", *arguments], cwd=self.root, check=True, capture_output=True, timeout=10)
+
+    def test_missing_tracked_manifest_is_restored(self):
+        self.commit_manifest()
+        self.manifest.unlink()
+        self.manifest.parent.rmdir()
+        result = self.run_script()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("Manifesto restaurado do Git", result.stdout)
+        self.assert_valid_cache()
+
+    def test_missing_untracked_manifest_does_not_install(self):
+        self.manifest.unlink()
+        result = self.run_script()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("Manifesto ausente", result.stderr)
+        self.assertNotIn("Traceback", result.stderr)
+        self.assertFalse(self.manifest.exists())
+        self.assertFalse((self.home / "test-state.json").exists())
+
+    def test_invalid_tracked_manifest_is_not_restored(self):
+        for content in ("{", "[]", '{"name": "other", "version": "1.2.3"}'):
+            with self.subTest(content=content):
+                self.manifest.write_text(content)
+                self.commit_manifest()
+                self.manifest.unlink()
+                result = self.run_script()
+                self.assertNotEqual(result.returncode, 0)
+                self.assertNotIn("Traceback", result.stderr)
+                self.assertFalse(self.manifest.exists())
+                self.assertFalse((self.home / "test-state.json").exists())
+
     def test_parallel_updates_are_serialized(self):
         arguments = ["bash", str(self.root / "scripts/update-plugin-cache.sh"), "sample", "local-test"]
         environment = dict(self.environment, TEST_MODE="slow")

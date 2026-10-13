@@ -125,10 +125,34 @@ def install():
 
 with (lock_dir / f".update-{marketplace}.lock").open("a") as lock:
     fcntl.flock(lock, fcntl.LOCK_EX)
-    initial_manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    missing_manifest = not manifest_path.exists()
+    try:
+        if missing_manifest:
+            relative_manifest = manifest_path.relative_to(root).as_posix()
+            restored = subprocess.run(
+                ["git", "show", f"HEAD:{relative_manifest}"],
+                cwd=root, text=True, capture_output=True, timeout=10,
+            )
+            if restored.returncode:
+                raise SystemExit(f"Manifesto ausente: {relative_manifest}. Restaure e versione esse arquivo no Git antes de atualizar o cache.")
+            initial_manifest = json.loads(restored.stdout)
+        else:
+            initial_manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    except (OSError, ValueError, subprocess.TimeoutExpired) as error:
+        raise SystemExit(f"Não foi possível ler ou restaurar o manifesto: {error}")
+    if not isinstance(initial_manifest, dict):
+        raise SystemExit(f"Manifesto inválido: {manifest_path}")
     initial_version = initial_manifest.get("version")
     if initial_manifest.get("name") != plugin or not isinstance(initial_version, str) or not initial_version.strip():
         raise SystemExit(f"Nome ou versão inválidos: {manifest_path}")
+    if missing_manifest:
+        try:
+            manifest_path.parent.mkdir(parents=True, exist_ok=True)
+            with manifest_path.open("x", encoding="utf-8") as file:
+                file.write(restored.stdout)
+        except OSError as error:
+            raise SystemExit(f"Não foi possível restaurar o manifesto: {error}")
+        print(f"Manifesto restaurado do Git: {relative_manifest}", flush=True)
     try:
         register_marketplace()
         install()

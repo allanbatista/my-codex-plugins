@@ -33,6 +33,7 @@
 ## Instalação e auxiliares
 
 - scripts/update-plugin-cache.sh comprova versão, habilitação, fonte e igualdade de arquivos/bits executáveis da instalação. Recuperação é limitada ao plugin solicitado. Sessão existente exige recarga; desktop exige reiniciar o app.
+- O manifesto .codex-plugin/plugin.json faz parte do plugin e deve ser versionado. Se faltar no disco, update-plugin-cache.sh restaura a cópia válida de HEAD; sem cópia versionada, encerra antes de alterar a instalação.
 - stakeholder-doc produz DOCX editável de uma página com revisão visual; não altera status do workflow técnico.
 - incident confirma causa raiz, corrige no perfil proporcional e exige deploy/monitoramento quando autorizados; preserva evidência do resultado final sob tráfego.
 - ship-pr-to-deploy exige revisão/CI do head atual, squash sem bypass, tag no SHA incorporado, deploy/smoke aplicável e GitHub Release profissional. Novos PRs começam draft; só a entrega validada promove ready.

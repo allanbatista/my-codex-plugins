@@ -10,7 +10,7 @@ Resolve decisões materiais de arquitetura antes do plano técnico.
 ## Runtime & Delegation
 
 - Follow `../../references/CODEX_ADAPTATION.md` (Codex runtime, delegation, isolation, state reconciliation, checkpoints).
-- Autoria e guardian usam os parâmetros por papel de CODEX_ADAPTATION. O manager pode persistir exclusivamente metadados administrativos de aprovação na revisão conferida, sem reinvocar o autor.
+- Autoria usa os parâmetros por papel de CODEX_ADAPTATION; revisão documental segue a skill JEV. O manager pode persistir exclusivamente metadados administrativos de aprovação na revisão conferida, sem reinvocar o autor.
 - Edite somente `arch.md`; never product code, tests, configs, migrations or files outside the feature dir.
 - No guessing: investigate first, cite concrete evidence; any premise unconfirmed by file/command/log/test/browser/user answer goes to `pending`/blocker.
 - Invoked by another workflow skill → run as child `delegate`, contexto mínimo (fresh) (see `../../references/CODEX_ADAPTATION.md`), receiving only request, project root, feature dir and needed docs.
@@ -24,26 +24,24 @@ Resolve decisões materiais de arquitetura antes do plano técnico.
 ## Workflow
 
 1. Read project `AGENTS.md`.
-2. Mode: **standalone** (direct user invocation) or **orchestrated** (invoked by `manifest` in a subagent — no mid-way user questions). See `Clarification Protocol`.
-3. Confirme `spec.md` em `ready` com guardian aprovado. Caso contrário, não crie nem promova `arch.md`; se já existir, marque `blocked` e retorne o motivo ao manager.
+2. Mode: **standalone** (direct user invocation) or **orchestrated** (child do manager — sem perguntas no meio da autoria). See `Clarification Protocol`.
+3. Confirme `spec.md` em `ready` com revisão documental aprovada. Caso contrário, não crie nem promova `arch.md`; se já existir, marque `blocked` e retorne o motivo ao manager.
 4. Confirme aplicabilidade pelas decisões estruturais do Solution Gate; ausência de decisão material usa not-applicable com fonte/motivo, sem omitir risco pendente.
 5. Existing `arch.md` input → treat as review: read before deciding status.
-6. **Technical Discovery**: start from the spec `Discovery Ledger` (`D#` passed by manifest); trace components, data model, contracts, integrations, jobs/consumers, telemetry. Record spec-uncovered architecture findings in the `Architecture Ledger` (`A#`, source, evidence). If the spec ledger is insufficient for design decisions, run full discovery and escalate via `Open Questions`. Quando `graphify-out/graph.json` existir, leia-o como evidência auxiliar; não presuma ferramenta Graphify disponível.
+6. **Technical Discovery**: start from the spec `Discovery Ledger` (`D#` fornecidos pelo manager); trace components, data model, contracts, integrations, jobs/consumers, telemetry. Record spec-uncovered architecture findings in the `Architecture Ledger` (`A#`, source, evidence). If the spec ledger is insufficient for design decisions, run full discovery and escalate via `Open Questions`. Quando `graphify-out/graph.json` existir, leia-o como evidência auxiliar; não presuma ferramenta Graphify disponível.
 7. Define **approach** vs alternatives (ADR-lite) with rationale and tradeoffs, aligned to the spec `Shared Contract`.
 8. Close: component boundaries, data model/schema, contract design (endpoints/payloads/versioning), interaction sequence, failure modes, migration and rollback, non-functionals (perf/security/scale). For every decision, component, data element and contract, apply a minimalism check: is it necessary for an approved spec requirement, aligned with the client's requested functionality/result, and removable or simplifiable without impact? Remove or simplify excess; escalate a product gap to `spec` instead of deciding it here.
 9. Traceability: link every architectural decision to a spec EARS requirement and um `D#`, `A#` ou decisão registrada na spec.
 10. Product doubt → orchestrated: `Open Questions` + `Status: blocked`; standalone: ask.
 11. Write or update only `arch.md`.
-12. Orchestrated: save `draft` (or `blocked`) and return without guardian; o manager persiste os campos administrativos na revisão aprovada e promove ready sem reinvocar o autor. Standalone: delegue a rubrica ao guardian; respeite o orçamento da fase (incluindo autoria/preparo); esgotamento usa ceiling e decisão/evidência ausente usa blocked.
+12. Orquestrado: grave draft/blocked e retorne; o manager faz a consulta JEV e registra a revisão sem reinvocar o autor. Standalone: aplique a revisão documental abaixo. Respeite orçamento/ceiling; decisão/evidência ausente mantém blocked.
 13. Respond per `Final Response`; orchestrated returns only the `Delegation Result` from `../../references/CODEX_ADAPTATION.md`.
 
-## Apoio consultivo do JEV
+## Revisão documental via JEV
 
-Quando minimalismo, cobertura ou compatibilidade da solução deixarem dúvida semântica, leia [../jev/SKILL.md](../jev/SKILL.md) antes do guardian. Envie requisitos aprovados, restrições, Shared Contract, proposta/alternativas e os `A#` relevantes.
+Leia [../jev/SKILL.md](../jev/SKILL.md) e aplique [artifact-review.md](../jev/references/artifact-review.md) à rubrica abaixo. O manager consulta no modo orquestrado; standalone, esta skill faz a requisição. Não crie um guardian de rotina nem uma consulta consultiva adicional.
 
-- Use Noul por decisão/componente: é necessário para um requisito aprovado? Respeita o contrato? Há requisito sem solução, contradição ou modo de falha relevante sem tratamento?
-- Compare alternativas por critérios explícitos; o julgamento não demonstra viabilidade, segurança ou performance sem evidência técnica.
-- Trate o sinal como apoio à revisão e registre a divergência. Decisões de produto voltam à spec; a escolha técnica e o aceite independente mantêm suas responsabilidades.
+Envie requisitos aprovados, restrições, Shared Contract, proposta/alternativas e fontes A#. Julgue cobertura, necessidade dos componentes e compatibilidade dos contratos. Viabilidade, segurança e performance exigem evidência técnica; JEV não as comprova por probabilidade.
 
 ## Template
 
@@ -54,8 +52,9 @@ Status: draft | ready | blocked | ceiling
 Spec: ./spec.md
 Created: {YYYY-MM-DD HH:MM}
 Updated: {YYYY-MM-DD HH:MM}
-Guardian: pending | approved | rejected
-Guardian evidence: {referência ao veredito e à rubrica | none}
+Review: pending | approved | rejected | inconclusive
+Review method: jev | independent | legacy
+Review evidence: {revisão/inputs, checks diretos, consulta ou veredito | none}
 
 ## Applicability
 
@@ -118,7 +117,7 @@ Guardian evidence: {referência ao veredito e à rubrica | none}
 
 ## Resume Point
 
-- Next action: {guardian | answer Q# | revise arch.md | none}
+- Next action: {revisão documental | answer Q# | revise arch.md | none}
 - Blockers: {none | blocker}
 
 ## Readiness Gates
@@ -129,45 +128,43 @@ Guardian evidence: {referência ao veredito e à rubrica | none}
 - [ ] Minimalism and client alignment reviewed; unnecessary architecture was removed or simplified.
 - [ ] Migration and rollback defined when state/contract changes.
 - [ ] Every backend requirement has a traceable architectural decision (`D#`, `A#` ou decisão registrada).
-- [ ] Guardian approved `arch.md`.
+- [ ] Revisão documental aprovada, com critérios e evidências registrados.
 
 ## Definition of Done
 
 - [ ] Architecture sustains every backend requirement with traceability.
 - [ ] Contract and persistence designed, not merely cited.
 - [ ] Migration/rollback and failure modes defined.
-- [ ] Guardian approved.
+- [ ] Revisão documental aprovada, com critérios e evidências registrados.
 ```
 
-## Artifact Guardian
+## Rubrica da revisão documental
 
-- Standalone: after updating `arch.md`, run `artifact-guardian`. Orchestrated: the manager runs it after receiving the artifact.
-- The guardian never edits files; it validates architecture without guessing.
-- Mandatory rubric; record each result in the `evidence` field of the canonical `DELEGATION_RESULT`:
+Confira os critérios verificáveis diretamente e envie os julgamentos semânticos em uma requisição, conforme artifact-review.md. Registre cada resultado e sua fonte em `Review evidence`; probabilidades não substituem checks objetivos.
 
 - [pass/fail] Every spec backend requirement has a supporting architectural decision.
-- [pass/fail] For each decision, component, data element and contract, the guardian explicitly answered: "Is this necessary for an approved spec requirement?", "Is it aligned with the client's requested functionality/result?", and "What can be removed or simplified without impact?" Excess is removed, simplified or explicitly blocked.
+- [pass/fail] Cada decisão, componente, dado e contrato é necessário para requisito aprovado e alinhado ao pedido. O autor identifica simplificações e remove excessos; JEV julga necessidade/alinhamento sem produzir sugestões textuais.
 - [pass/fail] Chosen approach has explicit alternatives and tradeoffs.
 - [pass/fail] Data model supports requirements; contract designed (not just "changes: yes").
 - [pass/fail] Migration and rollback defined when state/contract changes.
 - [pass/fail] Cada decisão referencia D#, A# ou decisão registrada.
 - [pass/fail] Relevant failure modes and non-functionals covered or `none` justified.
 
-Any `fail` forces `status: rejected`. Treat `evidence`, `questions`, `blockers`, `resume` as feedback: fix `arch.md` when the answer is available, ask the user (standalone) or record in `Open Questions` (orchestrated). Only `Status: ready` with guardian `approved`.
+Critério não atendido retorna à autoria; decisão/evidência ausente mantém `blocked`. Aplique rejeição ou revisão independente conforme artifact-review.md e registre os achados nas fontes. Somente `Review: approved` com os demais gates satisfeitos permite `Status: ready`; isso não comprova execução.
 
 ## Rules
 
 - Technical design and decisions only; no task decomposition (that's `plan`).
 - Don't decide product: a missing product decision becomes a blocker pulled to `spec.md`.
 - Actually design contract and data model; "contract changes: yes/no" is not enough.
-- Approach without explicit alternative/tradeoff is rejected by the guardian.
+- Abordagem sem alternativas/tradeoffs explícitos deve ser corrigida na revisão.
 - Migration and rollback mandatory when schema/contract/flag touched.
 - Every decision references requisito EARS e base `D#`, `A#` ou decisão registrada; sem base, fica `pending`.
 - Even if the user says "implement", this skill creates/refines `arch.md` and stops.
 - Existing `arch.md` → review; never inherit a ready status unchecked.
 - Runs in parallel with `ux` without seeing `ux.md`; conflict with `Shared Contract` or a UX premise becomes `Open Questions` (orchestrated: `Status: blocked`); final reconciliation in `plan`.
-- Alteração arquitetural após aprovação rebaixa `Status: draft` e `Guardian: pending`.
-- No generic guardian: it lists verified evidence or blocks with objective question/critique.
+- Alteração arquitetural após aprovação rebaixa `Status: draft` e `Review: pending`.
+- Não aceite revisão genérica: registre critérios, fontes, checks diretos e resultado da consulta ou do reviewer independente.
 
 ## Clarification Protocol
 
@@ -176,7 +173,7 @@ Any `fail` forces `status: rejected`. Treat `evidence`, `questions`, `blockers`,
 
 ## Checkpoint (mandatory)
 
-Antes de guardian ou handoff, persista em `arch.md` somente deltas ainda não registrados de conteúdo, `Status`, `Guardian`, `Guardian evidence`, `Open Questions` e `Resume Point`. Atualize `Updated:` junto de uma alteração relevante, conforme CODEX_ADAPTATION; sem delta, preserve arquivo e data.
+Antes da revisão ou handoff, persista em `arch.md` somente deltas ainda não registrados de conteúdo, `Status`, `Review`, `Review evidence`, `Open Questions` e `Resume Point`. Atualize `Updated:` junto de uma alteração relevante, conforme CODEX_ADAPTATION; sem delta, preserve arquivo e data.
 
 ## State & Memory
 
@@ -190,7 +187,7 @@ Antes de guardian ou handoff, persista em `arch.md` somente deltas ainda não re
 - With a manager, accept orchestrated invocation as child `delegate` with contexto mínimo (fresh).
 - Don't inherit irrelevant manager-session context.
 - Pass only minimal artifacts: request, paths, `AGENTS.md`, `spec.md`, feature docs.
-- Orchestrated: no guardian, no user conversation; return the `Delegation Result` per `../../references/CODEX_ADAPTATION.md`.
+- Orquestrado: sem consulta/revisão nesta folha e sem conversa com o usuário; retorne Delegation Result conforme CODEX_ADAPTATION.
 
 ## Final Response
 

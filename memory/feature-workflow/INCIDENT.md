@@ -14,12 +14,11 @@ Coordena investigação, planejamento proporcional, execute e entrega quando aut
 
 ## Fluxo
 
-Identificar alvo/escopo → investigador coleta e confirma causa → plano/roteiro proporcional aprovado → workers corrigem/coletam → validator confere lote → entrega autorizada → monitoramento com prova do resultado. Preparação e revisões contam no orçamento da fase, inclusive causas diferentes; limite consumido impede nova rodada, mas a última permitida pode concluir. Rollback continua exigindo autorização.
+Identificar alvo/escopo → investigador coleta e confirma causa → plano/roteiro proporcional aprovado, com coautoria no full → produtor de execute corrige/coleta → validator confere lote → entrega autorizada → monitoramento com prova do resultado. Preparação e revisões contam no orçamento da fase, inclusive causas diferentes; limite consumido impede nova rodada, mas a última permitida pode concluir. Rollback continua exigindo autorização.
 
 ## Fontes no código
 
 - `plugins/my-feature-workflow/skills/incident/SKILL.md`
-- `plugins/my-feature-workflow/skills/loop/SKILL.md`
 - `plugins/my-feature-workflow/skills/plan/SKILL.md`
 - `plugins/my-feature-workflow/skills/validation/SKILL.md`
 - `plugins/my-feature-workflow/skills/execute/SKILL.md`

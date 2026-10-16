@@ -1,24 +1,25 @@
-# Loop
+# Loop — registro legado
 
 ## Responsabilidade
 
-Conduzir o objetivo até aceite independente e E2E atual, com planejamento proporcional.
+A skill loop foi removida. A sessão raiz escolhe diretamente as skills necessárias conforme pedido, estado e evidência, sem controlador obrigatório.
 
 ## Entidades
 
-Perfil compact/full, plan, loop completo, DAG, evidência integrada e orçamento agregado.
+Plan responsável, planos das partes, DAG, evidência integrada, orçamento e registros loop.md legados.
 
 ## Relações
 
-Carrega manifest quando há autoria pendente e execute para implementação. Compact não cria loop/manifest separados. O aceite final pode cobrir o objetivo raiz quando declarar explicitamente todos os critérios e a mesma prova integrada.
+Manifest coordena autoria quando necessário; plan pode ser usado diretamente. Execute coordena implementação, integração e aceite final; validation mantém a coleta/auditoria independente conforme a intenção.
 
 ## Fluxo
 
-Branch/worktree novos exigem pedido específico ou resposta afirmativa do usuário. Paralelismo usa ambientes existentes autorizados; sem eles, sequência segura no checkout atual ou pergunta antes de criar.
+Retomar loop.md existente exige ler objetivo, dependências, pendências, contadores e provas. Preserve o arquivo como histórico e registre no plan responsável apenas o estado necessário à continuação, com referências à origem. Não zere contadores nem invalide evidência só pela retirada da skill.
 
-Retome fontes válidas → execute próximos lotes → integre quando necessário → reutilize prova atual de cobertura completa ou execute o E2E afetado → confira objetivo integrado. Plan controla execução; loop deriva subfeatures e consolida rodadas únicas das fases, incluindo autoria/preparo/revisões. Alteração administrativa não reabre resultado.
+Novos trabalhos usam plan e o ledger V# do perfil. Done exige objetivo completo comprovado e aceite independente, incluindo o menor E2E aplicável; aprovações das partes não comprovam integração automaticamente.
 
 ## Fontes no código
 
-- `plugins/my-feature-workflow/skills/loop/SKILL.md`
 - `plugins/my-feature-workflow/references/CODEX_ADAPTATION.md`
+- `plugins/my-feature-workflow/skills/execute/SKILL.md`
+- `plugins/my-feature-workflow/skills/manifest/SKILL.md`

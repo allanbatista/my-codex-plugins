@@ -1,11 +1,13 @@
 ---
 name: jev
-description: Usa JEV da TypeSafe via OpenRouter para decisões tipadas com probabilidades, classificações, verificações de evidência, roteamento e pontuação. Use como `$my-feature-workflow:jev` quando uma pergunta semântica delimitada precisar de Choice, Noul ou Score; não para gerar texto ou substituir validações determinísticas.
+description: Usa JEV da TypeSafe via OpenRouter para julgamentos tipados, incluindo revisão documental do workflow. Use como `$my-feature-workflow:jev` para perguntas delimitadas com Choice, Noul ou Score; não para gerar texto ou substituir validações determinísticas e E2E.
 ---
 
 # JEV via OpenRouter
 
 Use JEV para julgar conteúdo com perguntas delimitadas e respostas tipadas. O agente formula perguntas e interpreta resultados; o código do fluxo continua responsável por regras, autorização e efeitos externos. Não introduza um gate obrigatório em tarefas não solicitadas.
+
+Para a revisão de `spec`, `ux`, `arch`, `plan` e do roteiro de `validation`, leia [references/artifact-review.md](references/artifact-review.md): uma consulta substitui o guardian documental de rotina, com revisão independente para casos inconclusivos. Nos demais usos, JEV permanece consultivo.
 
 ## Quando usar
 
@@ -45,17 +47,19 @@ python3 "$JEV_SKILL_DIR/scripts/jev.py" --request request.json --model typesafe/
 - `noul` é P(sim), entre 0 e 1; perto de 0 é não, perto de 0,5 é incerteza. Não tem `confidence` separado. Defina limiares de sim e não com uma faixa de revisão entre eles.
 - `choice` identifica a opção selecionada; `probabilities` mostra as alternativas. `confidence` resume a concentração da distribuição, não é igual à probabilidade da opção nem à precisão medida do sistema.
 - `score` é uma posição ponderada entre índices `0` e `N-1`, podendo ser fracionária. Preserve `legend`, distribuição e confiança; normalize por `N-1` apenas se o consumidor precisar de 0–1. Não arredonde silenciosamente.
-- Calibre limiares por pergunta e custo do erro com amostra rotulada representativa, incluindo pt-BR quando aplicável. Valores de cookbooks são exemplos, não garantias. Sem calibração, reporte o julgamento como consultivo e evite automatizar decisões de impacto.
+- Calibre limiares por pergunta e custo do erro com amostra rotulada representativa, incluindo pt-BR quando aplicável. Valores de cookbooks são exemplos, não garantias. Sem calibração, mantenha usos gerais consultivos; a revisão documental usa a política provisória explícita de artifact-review.md, sem alegar precisão medida ou automatizar decisões de impacto.
 - Resposta incompleta, erro da API ou baixa confiança não significam aprovação. Preserve restrições determinísticas e autorizações do usuário, inclusive quando JEV indicar alta probabilidade favorável.
 - Registre ID, modelo efetivo, perguntas/critérios, probabilidades, política de decisão e `usage.cost`, sem segredos. Não invente uma explicação do JEV; uma justificativa do consumidor deve identificar sua regra e as evidências disponíveis.
 - Se um candidato for corrigido, julgue a versão nova; limite tentativas conforme o fluxo autorizado e encaminhe quando o limite acabar. Nunca repita até obter aprovação nem transforme JEV em prova de que um teste ou deploy passou.
 
 ## Uso consultivo por outras skills
 
+Esta seção cobre os usos fora da revisão documental de artifact-review.md; não acrescente uma consulta consultiva antes da consulta documental sobre os mesmos critérios.
+
 - Consulte quando houver dúvida semântica concreta após ler as fontes: aderência ao pedido, cobertura, contradição ou classificação entre opções definidas. Não consulte para confirmar paths, contagens, statuses, permissões ou resultados de comandos.
 - A skill chamadora lê este arquivo pelo path relativo à própria instalação e aplica o helper; emitir `$my-feature-workflow:jev` no texto não executa a consulta. Envie JSON por stdin (`--request -`) quando arquivos auxiliares extrapolarem o write set. Registre o resultado apenas no artefato já autorizado, ou no retorno da tarefa quando não houver artefato.
 - Agrupe perguntas independentes em uma chamada por candidato. Nova consulta exige mudança no candidato, pergunta ou evidência e respeita o orçamento do fluxo; não repita até conseguir um resultado favorável.
-- Use somente as ferramentas e permissões do papel atual. Não amplie a allowlist de guardian/validator para executar o helper. O sinal consultivo não substitui o veredito independente nem deve ser apresentado ao reviewer como conclusão esperada.
+- Use somente as ferramentas e permissões do papel atual. Reviewer/validator independente não executa o helper; a consulta cabe ao manager/skill chamadora. O sinal consultivo não substitui o veredito independente nem deve ser apresentado ao reviewer como conclusão esperada.
 - Falta de chave, erro ou incerteza tornam a consulta indisponível/inconclusiva; não aprovam nem rejeitam o trabalho por si. Siga os checks existentes quando suficientes; lacuna material de decisão ou evidência mantém o bloqueio original. Não crie um gate obrigatório por depender desta consulta opcional.
 - Registre pergunta/critério, referências avaliadas, ID/modelo, probabilidades e custo, identificando o resultado como sinal consultivo. Resolva divergências nas fontes; JEV não promove `ready`, `pass`, `done`, merge ou deploy.
 

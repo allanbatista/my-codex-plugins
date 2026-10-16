@@ -14,9 +14,9 @@ Consome a spec e pode ser produzido em paralelo com UX; o plan reconcilia ambos.
 
 ## Fluxo
 
-Aplicabilidade → discovery → solução → perguntas ou draft → guardian → ready.
+Aplicabilidade → discovery → solução → perguntas ou draft → revisão documental JEV → ready.
 
 ## Fontes no código
 
 - `plugins/my-feature-workflow/skills/arch/SKILL.md`
-
+- `plugins/my-feature-workflow/skills/jev/references/artifact-review.md`

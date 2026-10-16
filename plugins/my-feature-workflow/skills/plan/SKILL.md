@@ -1,6 +1,6 @@
 ---
 name: plan
-description: Cria ou revisa plan.md compacto para mudanças locais, ou plano técnico completo a partir da spec e soluções aplicáveis. Use como `$my-feature-workflow:plan` para planejar; execução pertence a `$my-feature-workflow:execute`.
+description: Cria plano compacto ou elabora plan.md e validation.md juntos no perfil full. Use como `$my-feature-workflow:plan` para planejar tarefas e testes; implementação pertence a `$my-feature-workflow:execute`.
 ---
 
 # Feature Plan
@@ -9,9 +9,9 @@ description: Cria ou revisa plan.md compacto para mudanças locais, ou plano té
 
 Read and follow `../../references/CODEX_ADAPTATION.md` for Codex runtime, delegation, isolation, state reconciliation and checkpoints.
 
-Autoria e guardian usam os parâmetros por papel de CODEX_ADAPTATION.
+Autoria usa os parâmetros por papel de CODEX_ADAPTATION; revisão documental segue a skill JEV.
 
-Escopo: plan.md; em autoria compacta standalone, também o registro literal user-instructions.md. Nunca produto, testes, configs ou migrations.
+Escopo: plan.md no compacto; plan.md e o roteiro de validation.md no full, conforme o write set autorizado. Em autoria compacta standalone, também user-instructions.md. Nunca implemente produto, testes executáveis, configs ou migrations.
 
 No guessing: investigate before concluding, cite concrete evidence, register as blocker any premise unconfirmable via file, command, log, test, browser or user answer.
 
@@ -23,14 +23,22 @@ Resolva o perfil conforme CODEX_ADAPTATION antes dos pré-requisitos completos. 
 
 Planeje no checkout/branch atuais quando adequados. Proposta de branch/worktree novo não autoriza sua criação: exige pedido específico ou resposta afirmativa do usuário a uma pergunta explícita. Registre esse pré-requisito antes de planejar execução dependente; não interprete desenvolvimento, isolamento ou paralelismo como autorização.
 
-Orquestrado: retorne draft e a revisão produzida; o manager executa o guardian e registra a aprovação sem chamar novamente o autor. Standalone: faça uma conferência independente e persista seu veredito. Correção substantiva volta à autoria; o validator da execução aprova os resultados, não o guardian do roteiro. Depois encerre esta skill e retorne a execute pelo manager.
+Orquestrado: retorne draft e a versão produzida; o manager aplica a revisão documental de COMPACT_PLAN e registra o resultado sem chamar novamente o autor. Standalone: faça a consulta e persista o resultado conforme artifact-review.md. Correção substantiva volta à autoria; o workflow-validator aprova os resultados da execução. Pedido só de planejamento encerra aqui; implementação já autorizada continua com execute pela sessão raiz.
 
 As seções restantes descrevem o perfil `full`.
+
+## Autoria conjunta no perfil full
+
+Um único autor escreve plan.md e validation.md na mesma passagem. Leia [../validation/SKILL.md](../validation/SKILL.md) somente como referência para Formulação do Checklist, Template e Rubrica; isso não despacha outro autor nem executa testes. Spec e soluções aplicáveis devem estar aprovadas, mas o plan candidato não precisa de aprovação antes de escrever seu roteiro.
+
+O plano guarda tasks/dependências/owners/orçamento; validation.md guarda método, resultados esperados e progresso V#. Relacione cada task e R#/AC# aos V# pertinentes sem duplicar o roteiro no plano. Preserve evidências, resultados e contadores existentes; alterações reabrem apenas dependentes.
+
+A revisão usa uma requisição para o par, com ambas as rubricas e critérios identificados por artefato, conforme artifact-review.md. Registre o resultado correspondente em cada documento; execução só começa com os dois aptos. Se o usuário limitar a escrita a plan.md, respeite e informe o roteiro pendente. Em retomada com um documento já aprovado, altere/revise somente o alcance necessário, sem exigir nova coautoria por rotina.
 
 ## Workflow
 
 1. Read project `AGENTS.md`.
-2. Determine mode: **standalone** (direct invocation) or **orchestrated** (child of `manifest`). If input is a feature dir or file, read existing artifacts before deciding status.
+2. Determine mode: **standalone** (direct invocation) or **orchestrated** (child do manager). If input is a feature dir or file, read existing artifacts before deciding status.
 3. Locate the feature `spec.md`. If missing, register blocker and return to manager; do not emit `$my-feature-workflow:spec`. Read `ux.md` and `arch.md` when present (solution sources: usability/architecture); reconcile contract conflicts, register blocker if unresolvable.
 4. Review existing state: open questions, contradictory decisions, weak DoD, missing contract/persistence/validation handoff, spec/plan/manifest divergence, missing evidence.
 5. If `spec.md` is `draft` or `blocked`, do not invent product decisions; record the block.
@@ -40,20 +48,18 @@ As seções restantes descrevem o perfil `full`.
 9. Build a DAG of phases/tasks: dependencies, write sets, shared validations, sync points.
 10. Group parallel batches when tasks/phases are independent, have disjoint write sets and own validation.
 11. If contract, persistence, validation handoff, Impact Map or target files are ambiguous, register blocker in `plan.md` with `Escalation: spec | ux | arch | manifest` and return to manager — this skill never edits `spec.md`/`ux.md`/`arch.md`; never create an executable plan by guessing.
-12. Create/update only `plan.md`.
-13. Orquestrado: retorne draft/blocked; o manager executa o guardian e persiste os campos administrativos na revisão aprovada. Standalone: delegue a rubrica ao guardian. Não exija reinvocação para gravar aprovação.
-14. Após `plan.md` ficar `ready` com guardian `approved`, encerre esta skill. O manager despacha `validation`; standalone indica essa próxima etapa. Esta skill não escreve nem delega `validation.md`. Execução permanece bloqueada até o plano de validação estar `ready` e aprovado.
+12. Crie/atualize plan.md e o roteiro de validation.md na autoria conjunta acima. Não execute testes nesta skill.
+13. Orquestrado: retorne os dois artefatos draft/blocked, identificando a revisão de cada um; o manager consulta JEV para o par e persiste os resultados. Standalone: aplique a mesma revisão conjunta. Não reinvoque o autor só para registrar aprovação.
+14. Após plan e roteiro validation ficarem ready com revisão aprovada, encerre o planejamento. A sessão raiz segue para execute somente se a implementação estiver autorizada; não despache outra autoria de validation para o mesmo roteiro.
 15. Rejeição exige ajuste mínimo dentro do orçamento da fase, incluindo autoria e preparo. Siga ceiling/blocked de CODEX_ADAPTATION.
 16. Durante execução, `execute` atualiza status e evidência antes/depois de cada task.
 17. Orchestrated: return only the `Delegation Result` (see `../../references/CODEX_ADAPTATION.md`); else respond per `Final Response`.
 
-## Apoio consultivo do JEV
+## Revisão documental via JEV
 
-Quando a reconciliação de soluções ou cobertura de tarefas deixar dúvida semântica, leia [../jev/SKILL.md](../jev/SKILL.md) antes do guardian. Envie os requisitos aprovados, trechos de UX/Arch, Shared Contract, Impact Map e tarefas candidatas.
+Leia [../jev/SKILL.md](../jev/SKILL.md) e aplique [artifact-review.md](../jev/references/artifact-review.md) à rubrica abaixo. O manager consulta no modo orquestrado; standalone, esta skill faz a requisição. Não crie um guardian de rotina nem uma consulta consultiva adicional.
 
-- Use Noul por requisito: há tarefa que entrega seu resultado? A tarefa adiciona escopo não aprovado? A solução contradiz UX, Arch ou o contrato compartilhado?
-- Use o resultado para investigar a divergência e escalar ao artefato responsável; não para inventar uma decisão pendente.
-- DAG, interseção de write sets, paths, contagens e Scope Budget Gate continuam com checks determinísticos. JEV não aprova o plano nem autoriza paralelismo ou expansão.
+Envie requisitos aprovados, soluções aplicáveis, Shared Contract, Impact Map e tarefas. Julgue cobertura por requisito, aderência e consistência entre as soluções. Confira DAG, paths, write sets, contagens, orçamento e autorização diretamente.
 
 ## Template
 
@@ -83,9 +89,9 @@ Updated: {YYYY-MM-DD HH:MM}
 - [ ] Public/internal contracts and persistence defined or marked `none`.
 - [ ] Existing/new target files verified.
 - [ ] Impact Map complete, with evidence per surface.
-- [ ] `Size Estimate` per phase filled and consistent with the Impact Map; the Scope Budget Gate passed or the plan is `blocked` with `Escalation: manifest`.
-- [ ] `validation.md` defined as the source of the validation harness/evidence (single source of truth) once authored by `validation`.
-- [ ] Guardian approved the plan against spec and applicable solutions (`ux`/`arch`).
+- [ ] Size Estimate por fase preenchido e consistente com Impact Map; Scope Budget Gate atendido ou blocked com a decisão de escopo pendente indicada à sessão raiz.
+- [ ] Validation.md contém o roteiro V# produzido junto com este plano, com métodos, resultados esperados e pré-requisitos aplicáveis.
+- [ ] Revisão documental aprovada, com critérios e evidências registrados.
 
 ## Impact Map
 
@@ -114,7 +120,7 @@ Preparação declara método existente, resultado esperado, custo/limite e write
 
 Use CODEX_ADAPTATION para contagem, medição e ceiling. Registre só dados observados, sem executar outro agent ou teste para produzir telemetria.
 
-Scope Budget Gate: compare produto, testes e preparo com a autorização registrada. Mais de 2.000 linhas executáveis estimadas, 8 arquivos executáveis novos ou 3 superfícies novas exige revisar tamanho/decomposição e necessidade do preparo. Tamanho isolado não exige nova autorização quando o escopo já está coberto; expansão real não autorizada mantém blocked e retorna ao manifest.
+Scope Budget Gate: compare produto, testes e preparo com a autorização registrada. Mais de 2.000 linhas executáveis estimadas, 8 arquivos executáveis novos ou 3 superfícies novas exige revisar tamanho/decomposição e necessidade do preparo. Tamanho isolado não exige nova autorização quando o escopo já está coberto; expansão real não autorizada mantém blocked e retorna à sessão raiz para decisão do usuário, sem exigir manifest.
 
 ## Phase 0: Preflight
 
@@ -174,17 +180,23 @@ Blockers:
 - Must stay sequential: {tasks/phases with dependency, shared write set or blocking validation}
 - Synchronization points: {where to wait for validation before the next batch}
 
+## Integração e resultado final
+
+Quando houver múltiplas features, registre aqui objetivo completo, planos das partes, dependências e orçamento agregado por rodadas únicas. Antes de done, execute registra revisão/inputs, prova integrada aplicável e veredito independente cobrindo todo o objetivo. Uma feature isolada usa o mesmo aceite sem criar outro ledger.
+
 ## Validation Harness
 
-Pointer to `./validation.md` (single source of truth for the validation harness and required evidence, authored by the `validation` delegate): baseline, task-scoped tests, integration/API/consumer, browser/UI, phase-final validation, practical evidence, Graphify and the regression loop are defined there, not in this plan. This plan keeps DAG, write sets, DoD and the Impact Map.
+O roteiro e as evidências vivem em ./validation.md, produzido na mesma autoria. Este plano mantém DAG, write sets, DoD e Impact Map e referencia os V# pertinentes; não duplica comandos/progresso de validação.
 
-## Loop Ledger
+## Execution Ledger
 
 - {timestamp} | Command: {cmd} | Result: {pass/fail/blocker} | Next action: {action}
 
-## Guardian Review
+## Document Review
 
-Status: pending | approved | rejected
+Review: pending | approved | rejected | inconclusive
+Review method: jev | independent | legacy
+Review evidence: {revisão/inputs, checks, consulta ou veredito}
 Evidence:
 - {critério: pass|fail — prova inspecionada}
 Questions:
@@ -201,13 +213,9 @@ Required Changes:
 - Current blockers: {none}
 ```
 
-## Artifact Guardian
+## Rubrica da revisão documental
 
-Standalone runs `artifact-guardian` after updating `plan.md`; orchestrated leaves the guardian to the manager after receiving the artifact.
-
-Guardian never edits files. It validates adherence to spec and applicable solutions (`ux`/`arch`), Impact Map, target files, write sets, DAG, parallel batches, sync points, validation handoff, DoD, blockers, resume point and evidence without guessing.
-
-Mandatory rubric; record each result in the `evidence` field of the canonical `DELEGATION_RESULT`:
+Confira os critérios verificáveis diretamente e envie os julgamentos semânticos em uma requisição, conforme artifact-review.md. Registre cada resultado e sua fonte em `Review evidence`; probabilidades não substituem checks objetivos.
 
 - [pass/fail] Cada R#/AC# tem Impact Map e task/fase correspondente ou not-applicable justificado; toda task referencia seus R#/AC#.
 - [pass/fail] Impact Map covers all `Validation surfaces` of the spec (or justifies `not-applicable`).
@@ -215,16 +223,16 @@ Mandatory rubric; record each result in the `evidence` field of the canonical `D
 - [pass/fail] `ux`↔`arch`↔`Shared Contract` conflicts resolved in the plan or escalated with explicit `Escalation`.
 - [pass/fail] Write sets, DAG, batches and sync points are explicit and safe.
 - [pass/fail] Estimativa inclui produto, testes e preparo; método e custo são proporcionais. Escopo expandido sem autorização bloqueia; orçamento de correções inclui toda a fase.
-- [pass/fail] O plano mapeia requisitos/superfícies para o futuro `validation.md`, com aplicabilidade e resultado observável esperado. Esse arquivo não precisa existir durante o guardian do plano.
+- [pass/fail] O par plan/validation mapeia requisitos, tasks e superfícies para V# com método e resultado final observável, cobrindo também a rubrica documental de validation. Roteiro ausente impede liberar execução.
 
-Any `fail` forces `status: rejected`. Copy `evidence`, `questions`, `blockers` and `resume` to `Guardian Review`; fix `plan.md` when the answer is available or register blocker with `Escalation` when decision/evidence is missing. Use `Status: ready`/`done` only with guardian `approved`.
+Critério não atendido retorna à autoria; decisão/evidência ausente mantém `blocked`. Aplique rejeição ou revisão independente conforme artifact-review.md e registre os achados nas fontes. Somente `Review: approved` com os demais gates satisfeitos permite `Status: ready`; isso não comprova execução.
 
 ## Rules
 
 - Allowed statuses: `draft`, `ready`, `blocked`, `running`, `done`, `fail`, `ceiling`.
 - Never plan files/commands/harness/dependencies/parallelism by assumption; confirm in repo or register blocker.
 - Never mark `plan.md` executable without a complete `Impact Map` and a complete `Size Estimate`.
-- Scope Budget Gate distingue tamanho de expansão real; autorização existente cobre seu envelope. Guardian não autoriza expansão nem preparo fora do escopo.
+- Scope Budget Gate distingue tamanho de expansão real; autorização existente cobre seu envelope. A revisão documental não autoriza expansão nem preparo fora do escopo.
 - Every task/phase must reference a mapped surface; surface without evidence becomes blocker/pending.
 - Prefer parallelizable plans when safe: split tasks by disjoint write set, independent contract and own validation.
 - Do not serialize independent tasks for convenience; record an explicit parallel batch.
@@ -232,19 +240,19 @@ Any `fail` forces `status: rejected`. Copy `evidence`, `questions`, `blockers` a
 - Even on "fix"/"implement"/"execute" requests, create/refine `plan.md` and return to the manager; only standalone points to `$my-feature-workflow:execute`. No product patches.
 - Every phase/task needs own DoD, owner/subagent, planned/actual files, required/produced evidence and blockers.
 - Every feature needs `Phase 0: Preflight` and `Readiness Gates`.
-- The validation harness/evidence (baseline, focused tests, integration, browser, phase-final validation, practical evidence, regression loop) live in `validation.md` (single source of truth), authored by the `validation` delegate; `plan.md` only points to `./validation.md` and keeps DAG/write sets/DoD.
+- No full, o mesmo autor produz plan.md e validation.md; roteiro/progresso V# permanecem somente em validation.md. Autoria conjunta não autoriza testes nem resultado pass antecipado.
 - A referenced test that does not exist yet must appear as a planned new file.
-- After `plan.md` is `ready` + `approved`, the next authorship stage is `validation` (delegate that authors `validation.md` with its own guardian); do not start execution while `validation.md` is absent or its guardian is `pending`/`rejected`.
+- Não acrescente nova autoria/revisão de validation se o par já estiver aprovado e inalterado. Roteiro ausente ou revisão pending/rejected/inconclusive impede execução.
 - No full suite per task: focused automated tests per task; broad suite/final checks at phase close.
 - Done requires practical working evidence, not code review or diff reading.
 - Parallelize only independent tasks; record dependencies, write sets and sync points.
 - For long-running work, keep checkpoints, evidence and resume point.
 - On receiving an existing file/dir, treat as review: fix/refine `plan.md` before concluding; never accept inherited ready status unchecked.
-- If review reveals a pending product decision, register blocker in `plan.md` with `Escalation: spec` (or `ux`/`arch`) and return to `manifest` — do not edit other artifacts.
-- Never mark `done` if any phase/task still has a blocker, `pending` evidence, unproven DoD or unapproved guardian.
+- Decisão de produto pendente registra blocker e Escalation: spec (ou ux/arch) em plan.md; a sessão raiz encaminha à menor origem, usando manifest somente se a coordenação for necessária. Esta skill não edita spec/ux/arch/manifest.
+- Não marque done com fase/task bloqueada, evidência pendente, DoD sem comprovação ou revisão documental não aprovada.
 - Não edite `manifest.md`; retorne status, blockers e resume point ao manager.
 - Execution, operational resume or worker coordination requests: forward to `$my-feature-workflow:execute`.
-- Do not accept a generic guardian; it must list verified evidence or block with objective question/critique.
+- Não aceite revisão genérica: registre critérios, fontes, checks diretos e resultado da consulta ou do reviewer independente.
 
 ## Skill Extraction
 
@@ -257,13 +265,13 @@ Repetitive work becomes a project skill, not boilerplate copied into the plan.
 
 ## Checkpoint (mandatory)
 
-Antes do lote/guardian/handoff, registre o delta relevante em plan.md, incluindo tempo observado e orçamento da fase. Leituras e atualizações administrativas não invalidam aprovações.
+Antes do lote/revisão/handoff, registre o delta relevante em plan.md, incluindo tempo observado e orçamento da fase. Leituras e atualizações administrativas não invalidam aprovações.
 
 ## State & Memory
 
-- File is the source of truth, not context. Write the delta to `plan.md` (status, evidence, loop ledger, resume point) before proceeding (write-before-forget).
+- File is the source of truth, not context. Write the delta to `plan.md` (status, evidence, execution ledger, resume point) before proceeding (write-before-forget).
 - Context holds only: feature dir, current phase/task, open blockers, next action. Everything else is a pointer (path + resume point) re-read on demand.
-- Before handing off/compacting: ensure real resume point/evidence in file; collapse `Loop Ledger` to last 10 + per-phase rollup; discard subagent transcripts (keep only {files, commands, evidence}).
+- Before handing off/compacting: ensure real resume point/evidence in file; collapse `Execution Ledger` to last 10 + per-phase rollup; discard subagent transcripts (keep only {files, commands, evidence}).
 - Compact = project into pointers, never invent. A summary never upgrades status (pending→done). On divergence, the file wins; re-read.
 - Registre candidatos duráveis no plano; promoção para documentação ou skills de projeto exige task autorizada.
 
@@ -272,7 +280,7 @@ Antes do lote/guardian/handoff, registre o delta relevante em plan.md, incluindo
 - With a manager, accept orchestrated invocation as child `delegate`, contexto mínimo (fresh) (see Runtime & Delegation).
 - Do not inherit irrelevant manager-session context.
 - Pass only minimal artifacts: request, paths, `AGENTS.md`, `spec.md`, applicable `ux.md`/`arch.md`, feature docs.
-- Orchestrated mode: no guardian, no user conversation; return the `Delegation Result` (step 16).
+- Modo orquestrado: sem consulta/revisão nesta folha e sem conversa com o usuário; retorne Delegation Result ao manager.
 
 ## Final Response
 
@@ -281,7 +289,7 @@ Reply with:
 - `Summary`: technical goal of the plan and status.
 - `Will do`: main phases/tasks, parallel batches and sync order.
 - `Mapped impact`: affected surfaces and main evidence.
-- `Planned validation`: superfícies e resultado observável esperado, com próximo passo em `./validation.md`; não duplique comandos.
+- `Planned validation`: roteiro efetivamente produzido em validation.md, cobertura e pendências; não declare testes executados.
 - `Open items`: blockers, open decisions or `none`.
 - `Evidence`: files read/updated and confirmed facts supporting the plan.
 

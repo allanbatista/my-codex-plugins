@@ -12,7 +12,7 @@ Transforme o contexto disponível em um documento curto, direto e compreensível
 - Entregue um arquivo `.docx` real e editável, pronto para compartilhar, com uma página por padrão. Instruções explícitas de formato, extensão ou modelo do usuário prevalecem.
 - Escreva em pt-BR, com frases curtas, palavras comuns e foco no negócio. Explique termos de domínio indispensáveis; evite siglas e detalhes de implementação.
 - Use aproximadamente 250–400 palavras como orçamento de escrita, reduzindo quando houver ilustração. A contagem de páginas renderizadas é a verificação final.
-- Esta skill cria o documento de comunicação. Não exige `.features`, planejamento completo, guardians ou aprovação técnica; não altera `spec.md`, código nem status do workflow.
+- Esta skill cria o documento de comunicação. Não exige `.features`, planejamento completo, revisão documental JEV ou aprovação técnica; não altera `spec.md`, código nem status do workflow.
 - Compartilhar significa preparar o arquivo para o usuário. Enviar a terceiros, publicar ou mudar permissões exige pedido explícito.
 
 ## Preparar o conteúdo

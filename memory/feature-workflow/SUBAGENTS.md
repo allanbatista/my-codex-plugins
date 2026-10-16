@@ -10,11 +10,11 @@ spawn_agent, wait_agent, followup_task, send_message, fork_turns none, write set
 
 ## Relações
 
-Managers coordenam children com contexto mínimo. Modelo/esforço vêm da tabela única em CODEX_ADAPTATION; parâmetros explícitos do usuário/projeto prevalecem.
+Em delegated, managers coordenam children com contexto mínimo; em direct, main produz e outro agente valida. A autoria full de plan/validation usa um único delegate. Modelo/esforço vêm da tabela única em CODEX_ADAPTATION; parâmetros explícitos do usuário/projeto prevalecem.
 
 ## Fluxo
 
-Checkpoint por lote → workers independentes iniciados antes da espera → primeiro worker confere ambiente antes de efeitos → diff/evidência → um validator independente por lote/tentativa. Reuse owners por followup_task; autor não retorna apenas para gravar aprovação.
+Checkpoint por lote → workers independentes iniciados antes da espera → produtor confere ambiente antes de efeitos → diff/evidência → um validator independente por lote/tentativa. Reuse owners por followup_task; autor não retorna apenas para gravar aprovação.
 
 ## Fontes no código
 

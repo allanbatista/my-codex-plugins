@@ -9,7 +9,7 @@ description: Cria, revisa e mantém `spec.md` e registra a instrução literal e
 
 Read and follow `../../references/CODEX_ADAPTATION.md` for Codex runtime, delegation, isolation, state reconciliation, and checkpoints.
 
-Autoria e guardian usam os parâmetros por papel de CODEX_ADAPTATION. O manager pode persistir exclusivamente metadados administrativos de aprovação na revisão conferida, sem reinvocar o autor.
+Autoria usa os parâmetros por papel de CODEX_ADAPTATION; revisão documental segue a skill JEV. O manager pode persistir exclusivamente metadados administrativos de aprovação na revisão conferida, sem reinvocar o autor.
 
 Use this skill to close the product contract before any technical plan. Edite somente `spec.md` e `user-instructions.md` dentro da feature; nunca manifest, plan, produto, testes, configs ou migrations.
 
@@ -30,23 +30,21 @@ When invoked by another feature-workflow skill, run as a child `delegate` with c
 9. Resolve per mode: standalone asks in batch and waits; orchestrated fills `Clarifications Needed`, sets `Status: blocked`, returns control to the manager.
 10. Build traceability: every requirement in **EARS** form linked to a Discovery `D#` or a recorded decision; every acceptance criterion in **Given/When/Then** with a validation surface (see `Requirements Grammar`).
 11. Apply the **Minimalism Gate** to every requirement. Explicitly ask: (a) was it literally requested in `user-instructions.md`? (b) is it fundamental to, and aligned with, the client's requested functionality/result? (c) what can be removed or simplified without impacting the request? Se (a) e (b) forem não, move it to `Out of Scope` or raise a question; if (c) identifies a safe reduction, simplify before proceeding. Always question motivation: who asked and why; record `none` when no safe removal remains.
-11b. Fill the **Scope Size Estimate** from the requirements and Discovery: count NEW surfaces the feature creates beyond the literal request (APIs/routes, tables/collections, jobs/consumers/queues, screens/pages, packages, workflows) and estimate files/lines (product vs tests vs docs/CI). Compare with the literal request magnitude. **Any expansion beyond the literal request requires user confirmation recorded in `Questions and Decisions` (origin: user) — a guardian approval is not enough.** Without it, move the expansion to `Clarifications Needed` and set `Status: blocked`.
+11b. Preencha Scope Size Estimate com novas superfícies e estimativas de arquivos/linhas, comparando-as ao pedido literal. Expansão exige confirmação do usuário registrada em Questions and Decisions; revisão documental não concede essa autorização. Sem confirmação, registre Clarifications Needed e Status: blocked.
 12. Explicitly close contract, persistence, mandatory evidence, and out-of-scope before `Status: ready`.
 13. Write or update only `spec.md`. Do not write `plan.md`.
-14. Apply the **Fail-Closed Clarification Gate**. Orchestrated: record `draft` (or `blocked`) and return without running guardian; o manager persiste os campos administrativos na revisão aprovada e promove ready sem reinvocar o autor. Standalone: delegue a rubrica ao guardian, aplique correções acionáveis e use o orçamento da fase incluindo toda a autoria/preparo. Esgotamento usa ceiling; decisão ou evidência ausente mantém blocked com motivo exato.
+14. Aplique o Fail-Closed Clarification Gate. Orquestrado: grave draft/blocked e retorne ao manager, que consulta JEV e registra a revisão sem reinvocar o autor. Standalone: aplique a revisão documental abaixo. Correções respeitam o orçamento da fase; esgotamento usa ceiling e decisão/evidência ausente mantém blocked.
 15. Respond per `Final Response`; orchestrated returns only the `Delegation Result` from `../../references/CODEX_ADAPTATION.md`.
 
-## Apoio consultivo do JEV
+## Revisão documental via JEV
 
-Quando a revisão de intenção, minimalismo ou critérios deixar dúvida semântica, leia [../jev/SKILL.md](../jev/SKILL.md) antes de submeter a spec ao guardian. Envie a instrução literal, os requisitos candidatos, decisões registradas e os `D#` relevantes.
+Leia [../jev/SKILL.md](../jev/SKILL.md) e aplique [artifact-review.md](../jev/references/artifact-review.md) à rubrica abaixo. O manager consulta no modo orquestrado; standalone, esta skill faz a requisição. Não crie um guardian de rotina nem uma consulta consultiva adicional.
 
-- Use Noul por requisito: corresponde ao pedido ou a uma necessidade fundamental comprovada? Há expansão não autorizada? O critério define um resultado observável?
-- Use Choice para comparar `focused/localized`, `end-to-end` e `unclear`, somente quando a classificação da intenção continuar ambígua após discovery.
-- Registre os sinais no artefato permitido. Dúvida material continua em `Clarifications Needed`; JEV não responde pelo usuário nem aprova a spec.
+Envie a instrução literal, requisitos candidatos, decisões registradas e fontes D#. Julgue por requisito a aderência ao pedido, necessidade, minimalismo e aceite observável. Decisão de produto ausente continua em Clarifications Needed.
 
 ## Fail-Closed Clarification Gate
 
-Before guardian or `Status: ready`, look for material decisions with `A: TBD`, `pending`, or origin `explicit assumption`. Convert each into `Clarifications Needed`, record `Status: blocked`, and return the questions. Do not run guardian or continue to UX/Arch/Plan while any occurrence exists.
+Antes da revisão documental ou de Status: ready, procure decisões materiais com A: TBD, pending ou origem explicit assumption. Registre-as em Clarifications Needed, marque blocked e retorne as perguntas. Não faça a consulta nem avance a UX/Arch/plan enquanto faltar decisão material.
 
 ## Requirements Grammar (EARS + Gherkin)
 
@@ -76,8 +74,9 @@ Calibration:
 Status: draft | ready | blocked | ceiling
 Created: {YYYY-MM-DD HH:MM}
 Updated: {YYYY-MM-DD HH:MM}
-Guardian: pending | approved | rejected
-Guardian evidence: {referência ao veredito e à rubrica | none}
+Review: pending | approved | rejected | inconclusive
+Review method: jev | independent | legacy
+Review evidence: {revisão/inputs, checks diretos, consulta ou veredito | none}
 
 ## Objective
 
@@ -167,7 +166,7 @@ Guardian evidence: {referência ao veredito e à rubrica | none}
 - [ ] Every requirement is in EARS form and references a Discovery finding (`D#`) or a recorded decision.
 - [ ] Every acceptance criterion is in Given/When/Then with a validation surface.
 - [ ] Every requirement passed the Minimalism Gate: literal request, fundamental and aligned with the client's requested functionality/result, removal/simplification review, and lowest complexity meeting acceptance; the rest is in `Out of Scope`.
-- [ ] `Scope Size Estimate` filled; every expansion beyond the literal request is confirmed by the user (`Questions and Decisions`, origin: user) or recorded in `Clarifications Needed` — guardian approval alone never closes an expansion.
+- [ ] Scope Size Estimate preenchido; expansão confirmada pelo usuário ou registrada em Clarifications Needed. Revisão documental não fecha autorização pendente.
 - [ ] `Clarifications Needed` = none, or `Status: blocked`.
 - [ ] `plan.md` can be written with no pending product decision.
 - [ ] `Shared Contract` = `closed` or `none` before the parallel spawn `ux`∥`arch`.
@@ -180,38 +179,34 @@ Guardian evidence: {referência ao veredito e à rubrica | none}
 - [ ] Métodos de validação e evidências esperadas definidos; pré-requisitos ausentes registrados.
 - [ ] Needed automated tests are split between task focus and final phase gate.
 - [ ] Required real evidence for frontend/backend/job/infra is defined.
-- [ ] Guardian approved the spec.
+- [ ] Revisão documental aprovada, com critérios e evidências registrados.
 ```
 
-## Artifact Guardian
+## Rubrica da revisão documental
 
-After updating `spec.md`, standalone mode runs `artifact-guardian`; orchestrated: the manager runs the guardian after receiving the artifact.
-
-The guardian does not edit files. It validates that the spec closes discovery, objective, scope, out-of-scope, affected actors/users, flows, traceable requirements, contracts, persistence, validation, DoD, and pending questions without guesswork.
-
-Mandatory rubric; record each result in the `evidence` field of the canonical `DELEGATION_RESULT`:
+Confira os critérios verificáveis diretamente e envie os julgamentos semânticos em uma requisição, conforme artifact-review.md. Registre cada resultado e sua fonte em `Review evidence`; probabilidades não substituem checks objetivos.
 
 - [pass/fail] Every requirement is in EARS form (When/While/Where/If-Then/ubiquitous).
 - [pass/fail] Every acceptance criterion is in Given/When/Then with a validation surface.
 - [pass/fail] Every fact used in the spec references a Discovery finding (`D#`) with evidence.
 - [pass/fail] `Intent Classification` is justified by findings, not guesswork.
-- [pass/fail] For each requirement, the guardian explicitly answered: "Was this literally requested?", "Is it fundamental and aligned with the client's requested functionality/result?", and "What can be removed or simplified without impacting the request?" Any excess is in `Out of Scope` or became a question; when no safe removal exists, the evidence records `none`.
+- [pass/fail] Cada requisito tem pedido literal ou necessidade comprovada e complexidade proporcional. O autor identifica simplificações nas fontes; excessos são removidos ou viram questão. JEV verifica esses critérios sem produzir sugestões textuais.
 - [pass/fail] Every requirement's motivation was questioned: who asked and why; a requirement with no literal request nor task essentiality is in `Out of Scope` or became a user question.
 - [pass/fail] Every requirement is at the lowest complexity meeting the acceptance criterion; no obvious simplification was ignored.
-- [pass/fail] `Scope Size Estimate` matches the requirements; every expansion beyond the literal request has a user confirmation (`Questions and Decisions`, origin: user) or an open `Clarifications Needed` — an expansion closed only by guardian/assumption is a fail.
+- [pass/fail] Scope Size Estimate corresponde aos requisitos; expansão tem confirmação do usuário ou Clarifications Needed aberta. JEV e suposições não fecham essa decisão.
 - [pass/fail] Taxonomy covered: no material question left unasked; `Clarifications Needed` consistent with state (none ⇒ no open high-impact item).
 - [pass/fail] No material decision closed by assumption; every material answer references user, recorded decision, or `D#` evidence.
 - [pass/fail] Contract, persistence, validation, and out-of-scope closed or `none` justified.
 - [pass/fail] `Shared Contract` = `closed` or `none` when `ux` and `arch` run in parallel; fields/errors/sequence cannot stay `pending`.
 
-Any `fail` forces `status: rejected`. Treat `evidence`, `questions`, `blockers`, and `resume` as spec feedback; fix `spec.md` when the answer is available, ask the user (standalone) or record in `Clarifications Needed` (orchestrated) when a decision is missing. Use `Status: ready` only with guardian `approved`.
+Critério não atendido retorna à autoria; decisão/evidência ausente mantém `blocked`. Aplique rejeição ou revisão independente conforme artifact-review.md e registre os achados nas fontes. Somente `Review: approved` com os demais gates satisfeitos permite `Status: ready`; isso não comprova execução.
 
 ## Rules
 
 - Keep content free of implementation details.
 - Ask only after investigating what the repo, docs, and existing artifacts can answer.
 - Ask everything that materially shapes scope, acceptance, contract, persistence, UX, security, rollout, or validation, batched and prioritized by taxonomy (max 5 per round). Record an assumption only when it changes none of those surfaces.
-- Every requirement in EARS form; every acceptance criterion in Given/When/Then. The guardian rejects form deviations.
+- Requisitos usam EARS e critérios de aceite usam Given/When/Then; desvios de formato são corrigidos na revisão.
 - Every fact references a `D#` from the `Discovery Ledger` with evidence, or a recorded decision; otherwise `pending`.
 - Persist the literal user instruction in `user-instructions.md` (feature folder) before any processing; define scope and requirements against it and question motivation.
 - Do not mark requirements, scope, contracts, persistence, or validation as defined without evidence or a recorded decision.
@@ -220,15 +215,15 @@ Any `fail` forces `status: rejected`. Treat `evidence`, `questions`, `blockers`,
 - Even if the user says "fix", "implement", or "execute", create/refine `spec.md` and stop; no product patches.
 - Start with the smallest scope faithful to the request; do not turn a localized fix into an end-to-end feature without evidence or an explicit decision.
 - Any requirement beyond the minimum to complete the task goes to `Out of Scope`, even if useful; it returns only with an explicit user request or decision (check the literal instruction). A requirement simplifiable without losing acceptance must be simplified. Always question motivation.
-- Scope expansion beyond the literal request (new APIs/tables/jobs/screens/packages/workflows not mentioned by the user) is a material decision: ask the user or record `Clarifications Needed`. Guardian approval is not user confirmation.
+- Expansão além do pedido literal é decisão material: pergunte ao usuário ou registre Clarifications Needed. A revisão documental não substitui essa confirmação.
 - If real intent is ambiguous between point fix and end-to-end feature, record `pending` in `Intent Classification` and ask before `Status: ready`.
-- `Status: ready` only when `plan.md` can be written without pending product decisions and the guardian approves.
+- Status: ready exige revisão documental aprovada e ausência de decisões de produto pendentes para escrever plan.md.
 - No `Status: ready` if contract, persistence, validation surface or required evidence, affected user, or out-of-scope is ambiguous.
 - When ambiguity blocks safe execution, ask the user (standalone) or record in `Clarifications Needed` and set `Status: blocked` (orchestrated).
 - On receiving an existing file or directory, treat as review: fix/refine `spec.md` before concluding; never accept an inherited ready status unchecked.
 - If `plan.md` or `manifest.md` reveals a product gap, pull it into `spec.md` as a pending question/decision.
 - Se o manifesto precisar de reconciliação, retorne links/status ao manager; esta skill não edita `manifest.md`.
-- Do not accept a generic guardian; it must list checked evidence or block with an objective question/critique.
+- Não aceite revisão genérica: registre critérios, fontes, checks diretos e resultado da consulta ou do reviewer independente.
 
 ## Clarification Protocol
 
@@ -244,11 +239,11 @@ Resume (orchestrated), when re-invoked with answers referenced by `C#`:
 1. Read `spec.md` (source of truth) and the received answers.
 2. Move each resolved item from `Clarifications Needed` to `Questions and Decisions` with answer and origin; propagate impact to Scope, Requirements, Contract/Persistence, Acceptance.
 3. Re-run discovery only in areas affected by the answers.
-4. If a new high-impact clarification arises, reopen `Clarifications Needed` (respecting the cap of 5) and return; otherwise proceed to guardian and `ready`.
+4. Se surgir nova dúvida de alto impacto, reabra Clarifications Needed e retorne; caso contrário, prossiga à revisão documental antes de ready.
 
 ## Checkpoint (mandatory)
 
-Antes de guardian ou handoff, persista em `spec.md` somente deltas ainda não registrados de conteúdo, `Status`, `Guardian`, `Guardian evidence`, retomada e bloqueios. Atualize `Updated:` junto de uma alteração relevante, conforme CODEX_ADAPTATION; sem delta, preserve arquivo e data. O guardian deve receber o conteúdo atual, sem exigir uma data nova a cada revisão.
+Antes da revisão ou handoff, persista em `spec.md` somente deltas ainda não registrados de conteúdo, `Status`, `Review`, `Review evidence`, retomada e bloqueios. Atualize `Updated:` junto de uma alteração relevante, conforme CODEX_ADAPTATION; sem delta, preserve arquivo e data. A consulta deve receber o conteúdo atual, sem exigir uma data nova a cada revisão.
 
 ## State & Memory
 
@@ -264,7 +259,7 @@ Antes de guardian ou handoff, persista em `spec.md` somente deltas ainda não re
 - When a manager exists, accept orchestrated invocation as a child `delegate` with contexto mínimo (fresh).
 - Do not inherit irrelevant context from the manager session.
 - Pass only minimal artifacts: request, paths, `AGENTS.md`, and feature docs.
-- Orchestrated: do not run guardian or talk to the user; return the `Delegation Result` to the manager per `../../references/CODEX_ADAPTATION.md`.
+- Orquestrado: não faça a consulta/revisão nem converse com o usuário; retorne Delegation Result ao manager conforme CODEX_ADAPTATION.
 
 ## Final Response
 

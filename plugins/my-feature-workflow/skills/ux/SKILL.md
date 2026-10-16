@@ -8,7 +8,7 @@ description: Cria ou revisa ux.md para decisões materiais de fluxo, estados, in
 ## Runtime & Delegation
 
 - Follow `../../references/CODEX_ADAPTATION.md` for Codex runtime, delegation, isolation, state reconciliation and checkpoints.
-- Autoria e guardian usam os parâmetros por papel de CODEX_ADAPTATION. O manager pode persistir exclusivamente metadados administrativos de aprovação na revisão conferida, sem reinvocar o autor.
+- Autoria usa os parâmetros por papel de CODEX_ADAPTATION; revisão documental segue a skill JEV. O manager pode persistir exclusivamente metadados administrativos de aprovação na revisão conferida, sem reinvocar o autor.
 - Resolva decisões materiais de usabilidade antes do plano técnico. Estética, tokens e pixels ficam para a implementação autorizada conforme ferramentas disponíveis.
 - Edite somente `ux.md`. Never product code, tests, configs, migrations or files outside the feature dir.
 - No guessing: investigate first, cite concrete evidence; mark `pending` any claim unconfirmed by file, command, log, test, browser or user answer.
@@ -23,25 +23,23 @@ description: Cria ou revisa ux.md para decisões materiais de fluxo, estados, in
 ## Workflow
 
 1. Read the project `AGENTS.md`.
-2. Determine mode: **standalone** (user invoked directly) or **orchestrated** (`manifest` subagent — don't ask mid-run). See `Clarification Protocol`.
-3. Confirme `spec.md` em `ready` com guardian aprovado. Caso contrário, não crie nem promova `ux.md`; se já existir, marque `blocked` e retorne o motivo ao manager.
+2. Determine mode: **standalone** (user invoked directly) or **orchestrated** (child do manager — sem perguntas no meio da autoria). See `Clarification Protocol`.
+3. Confirme `spec.md` em `ready` com revisão documental aprovada. Caso contrário, não crie nem promova `ux.md`; se já existir, marque `blocked` e retorne o motivo ao manager.
 4. Confirme aplicabilidade pelo Solution Gate e pelas decisões de UX necessárias. Sem decisão material, registre a referência ao padrão existente no retorno ao plan e use not-applicable.
 5. Input is an existing `ux.md` → treat as review: read before deciding status.
-6. **Usability Discovery**: start from the spec `Discovery Ledger` (`D#` received via manifest). Trace usage flows, screens/routes, reusable components, states and a11y baseline. Log UX findings not covered by the spec in the `Usability Ledger` as `U#` with source and evidence. Spec ledger insufficient for the design decision → full discovery, escalate with `Open Questions`. Quando `graphify-out/graph.json` existir, leia-o como evidência auxiliar; não presuma ferramenta Graphify disponível.
+6. **Usability Discovery**: start from the spec `Discovery Ledger` (`D#` fornecidos pelo manager). Trace usage flows, screens/routes, reusable components, states and a11y baseline. Log UX findings not covered by the spec in the `Usability Ledger` as `U#` with source and evidence. Spec ledger insufficient for the design decision → full discovery, escalate with `Open Questions`. Quando `graphify-out/graph.json` existir, leia-o como evidência auxiliar; não presuma ferramenta Graphify disponível.
 7. For each spec frontend requirement (EARS form), design usability aligned to the spec `Shared Contract`: efficient task flow, states (empty/loading/error/success), error prevention and recovery, feedback and state visibility, consistency, cognitive load, accessibility.
 8. Build traceability: cada decisão ligada a requisito EARS e base `D#`, `U#` ou decisão registrada.
 9. Close states, a11y and out of scope before `Status: ready`. Product doubt → orchestrated: `Open Questions` + `Status: blocked`; standalone: ask.
 10. Write or update only `ux.md`.
-11. Orchestrated: save `draft` (or `blocked`) and return without guardian; o manager persiste os campos administrativos na revisão aprovada e promove ready sem reinvocar o autor. Standalone: delegue a rubrica ao guardian e aplique o menor ajuste; respeite o orçamento da fase (incluindo autoria/preparo); esgotamento usa ceiling e decisão/evidência ausente usa blocked.
+11. Orquestrado: grave draft/blocked e retorne; o manager faz a consulta JEV e registra a revisão sem reinvocar o autor. Standalone: aplique a revisão documental abaixo. Respeite orçamento/ceiling; decisão/evidência ausente mantém blocked.
 12. Respond per `Final Response`; orchestrated: return only the `Delegation Result` from `../../references/CODEX_ADAPTATION.md`.
 
-## Apoio consultivo do JEV
+## Revisão documental via JEV
 
-Quando a cobertura textual de um fluxo deixar dúvida semântica, leia [../jev/SKILL.md](../jev/SKILL.md) antes do guardian. Envie o requisito, Shared Contract, passos, inventário de estados e os `U#` relevantes.
+Leia [../jev/SKILL.md](../jev/SKILL.md) e aplique [artifact-review.md](../jev/references/artifact-review.md) à rubrica abaixo. O manager consulta no modo orquestrado; standalone, esta skill faz a requisição. Não crie um guardian de rotina nem uma consulta consultiva adicional.
 
-- Use Noul por requisito: o fluxo permite concluir a tarefa? Define feedback e recuperação para os estados aplicáveis? A descrição contradiz o contrato ou adiciona decisão de produto?
-- Examine separadamente a definição textual de teclado, foco e rótulos. JEV não inspeciona pixels nem comprova acessibilidade ou funcionamento da interface.
-- Registre lacunas para revisão; decisões de produto continuam bloqueadas e a validação visual continua no Browser. O guardian permanece independente.
+Envie requisitos, Shared Contract, fluxos, estados e fontes U#. Julgue conclusão das tarefas, feedback, recuperação e compatibilidade do desenho. A consulta textual não comprova pixels, acessibilidade ou funcionamento; a validação visual continua no Browser.
 
 ## Template
 
@@ -52,8 +50,9 @@ Status: draft | ready | blocked | ceiling
 Spec: ./spec.md
 Created: {YYYY-MM-DD HH:MM}
 Updated: {YYYY-MM-DD HH:MM}
-Guardian: pending | approved | rejected
-Guardian evidence: {referência ao veredito e à rubrica | none}
+Review: pending | approved | rejected | inconclusive
+Review method: jev | independent | legacy
+Review evidence: {revisão/inputs, checks diretos, consulta ou veredito | none}
 
 ## Applicability
 
@@ -112,21 +111,19 @@ Guardian evidence: {referência ao veredito e à rubrica | none}
 - [ ] `Open Questions` = none.
 - [ ] Error prevention and recovery covered.
 - [ ] Estados empty/loading/error/success definidos ou justificados como `not-applicable` por tela; demais estados aplicáveis definidos.
-- [ ] Guardian approved `ux.md`.
+- [ ] Revisão documental aprovada, com critérios e evidências registrados.
 
 ## Definition of Done
 
 - [ ] Usability of every frontend requirement closed with traceability.
 - [ ] States and accessibility defined with evidence or decision.
 - [ ] Practical validation (browser/steps) defined for each flow.
-- [ ] Guardian approved.
+- [ ] Revisão documental aprovada, com critérios e evidências registrados.
 ```
 
-## Artifact Guardian
+## Rubrica da revisão documental
 
-- Standalone: after updating `ux.md`, run `artifact-guardian`. Orchestrated: the manager runs the guardian after receiving the artifact.
-- The guardian never edits files; it validates usability only, without guessing.
-- Mandatory rubric; record each result in the `evidence` field of the canonical `DELEGATION_RESULT`:
+Confira os critérios verificáveis diretamente e envie os julgamentos semânticos em uma requisição, conforme artifact-review.md. Registre cada resultado e sua fonte em `Review evidence`; probabilidades não substituem checks objetivos.
 
 - [pass/fail] Each spec frontend requirement has an efficient task flow defined.
 - [pass/fail] Estados por tela definidos ou `not-applicable` com evidência, incluindo estados de domínio pertinentes.
@@ -135,7 +132,7 @@ Guardian evidence: {referência ao veredito e à rubrica | none}
 - [pass/fail] Each usability decision referencia um `D#`, `U#` ou decisão registrada.
 - [pass/fail] Scope doesn't invade aesthetics/tokens (out of scope respected).
 
-Any `fail` forces `status: rejected`. Treat `evidence`, `questions`, `blockers`, `resume` as feedback: fix `ux.md` when the answer is available, ask the user (standalone) or log in `Open Questions` (orchestrated). `Status: ready` only with guardian `approved`.
+Critério não atendido retorna à autoria; decisão/evidência ausente mantém `blocked`. Aplique rejeição ou revisão independente conforme artifact-review.md e registre os achados nas fontes. Somente `Review: approved` com os demais gates satisfeitos permite `Status: ready`; isso não comprova execução.
 
 ## Rules
 
@@ -148,7 +145,7 @@ Any `fail` forces `status: rejected`. Treat `evidence`, `questions`, `blockers`,
 - Even if the user says "implement", this skill creates/refines `ux.md` and stops.
 - Existing `ux.md` input → treat as review; never accept an inherited ready status unchecked.
 - Runs in parallel with `arch` without seeing `arch.md`; conflict with `Shared Contract` or technical premise → `Open Questions` (orchestrated: `Status: blocked`) — final reconciliation in `plan`.
-- No generic guardian acceptance; it lists checked evidence or blocks with an objective question/critique.
+- Não aceite revisão genérica: registre critérios, fontes, checks diretos e resultado da consulta ou do reviewer independente.
 
 ## Clarification Protocol
 
@@ -157,7 +154,7 @@ Any `fail` forces `status: rejected`. Treat `evidence`, `questions`, `blockers`,
 
 ## Checkpoint (mandatory)
 
-Antes de guardian ou handoff, persista em `ux.md` somente deltas ainda não registrados de conteúdo, `Status`, `Guardian`, `Guardian evidence`, `Open Questions` e bloqueios. Atualize `Updated:` junto de uma alteração relevante, conforme CODEX_ADAPTATION; sem delta, preserve arquivo e data.
+Antes da revisão ou handoff, persista em `ux.md` somente deltas ainda não registrados de conteúdo, `Status`, `Review`, `Review evidence`, `Open Questions` e bloqueios. Atualize `Updated:` junto de uma alteração relevante, conforme CODEX_ADAPTATION; sem delta, preserve arquivo e data.
 
 ## State & Memory
 
@@ -171,7 +168,7 @@ Antes de guardian ou handoff, persista em `ux.md` somente deltas ainda não regi
 - With a manager, accept orchestrated invocation as child `delegate` with contexto mínimo (fresh).
 - Don't inherit irrelevant manager-session context.
 - Pass only minimal artifacts: request, paths, `AGENTS.md`, `spec.md` and feature docs.
-- Orchestrated: no guardian, no user conversation; return the `Delegation Result` per `../../references/CODEX_ADAPTATION.md`.
+- Orquestrado: sem consulta/revisão nesta folha e sem conversa com o usuário; retorne Delegation Result conforme CODEX_ADAPTATION.
 
 ## Final Response
 

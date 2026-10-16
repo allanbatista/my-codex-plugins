@@ -1,4 +1,4 @@
 interface:
   display_name: "Feature Plan"
-  short_description: "Cria planos proporcionais ao risco da mudança"
-  default_prompt: "Use $my-feature-workflow:plan para criar ou revisar o plano proporcional desta mudança."
+  short_description: "Planeja tarefas e validação na mesma autoria"
+  default_prompt: "Use $my-feature-workflow:plan para criar o plano proporcional e seu roteiro de validação, sem executar a implementação."

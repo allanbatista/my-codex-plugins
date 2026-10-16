@@ -9,11 +9,14 @@ Não crie documentos paralelos para reproduzir estas seções. Use fatos do flux
 
 Workflow profile: compact
 Profile rationale: {por que a mudança é localizada e não exige decisões estruturais}
+Execution mode: direct | delegated
+Execution rationale: {elegibilidade, produtor e ausência de edição concorrente}
 Status: draft | ready | running | done | fail | blocked | ceiling
 Updated: {timestamp}
 User Instructions: ./user-instructions.md
-Guardian: pending | approved | rejected
-Guardian evidence: {veredito + revisão conferida | pending}
+Review: pending | approved | rejected | inconclusive
+Review method: jev | independent | legacy
+Review evidence: {revisão/inputs, checks diretos, consulta ou veredito | pending}
 Correction budget: 3
 Corrections used: 0
 
@@ -35,7 +38,7 @@ Corrections used: 0
 
 - Ambiente existente: {root/branch, ferramentas, URL/portas, DB/schema, fixtures e outputs próprios aplicáveis}
 - Preparação mínima: {passos, resultado esperado, custo/limite; nenhum se já disponível}
-- Pré-requisitos/efeitos: {acesso e autorização; ausência bloqueia execução dependente}
+- Pré-requisitos/efeitos: {acesso, autorização e validator independente disponível; ausência bloqueia execução dependente}
 
 | V# / R#/AC# | Método executável | Resultado final esperado | Status | Evidência + inputs conferidos | Validator |
 |---|---|---|---|---|---|
@@ -56,8 +59,8 @@ Comportamento executável exige menor E2E completo. Documentação usa conteúdo
 - Resultado final: {critérios comprovados + veredito independente cobrindo o objetivo | pending}
 ```
 
-## Rubrica independente
+## Rubrica documental
 
-O guardian verifica, em uma passagem: elegibilidade do perfil; autorização e escopo; causa/contrato com fontes; aceite observável; write sets/dependências; ambiente/preparo proporcional; roteiro V# com menor E2E aplicável; orçamento e retomada. Decisão material ausente ou expansão não autorizada rejeita o plano.
+Aplique [artifact-review.md](../skills/jev/references/artifact-review.md): confira diretamente elegibilidade, autorização, fontes, paths/write sets, dependências e orçamento. Em uma requisição, julgue aderência ao pedido, cobertura do contrato, proporcionalidade do preparo e suficiência do roteiro V# para observar o resultado final. Decisão material ausente ou expansão não autorizada bloqueia o plano, independentemente de JEV.
 
 O manager persiste aprovação da revisão conferida sem retorno administrativo ao autor. O validator da execução confere cada task/V# e o objetivo final; a aprovação do roteiro não aprova produto ou testes ainda não executados.

@@ -11,19 +11,19 @@ Leia e siga `../../references/CODEX_ADAPTATION.md` para delegação, isolamento,
 
 ### Ledger selecionado
 
-Perfil compact → seções de validação/progresso do plan.md; full → validation.md. Não crie ledger duplicado. As menções abaixo a validation.md significam o ledger selecionado, exceto o template de documento completo. No compacto, a autoria normal já inclui o roteiro e um único guardian; não despache esta skill só para reproduzir essa aprovação.
+Perfil compact → seções de validação/progresso do plan.md; full → validation.md. Não crie ledger duplicado. No compacto, o roteiro integra plan; no full, o autor de plan produz os dois arquivos juntos usando o template/rubrica desta skill. Não despache outra autoria/revisão para roteiro já aprovado. As menções abaixo a validation.md significam o ledger selecionado, exceto o template completo.
 
 Em uso standalone sem plan, o escopo explícito pode ter roteiro próprio em validation.md, sem exigir uma feature completa. Aprovação/evidência existentes são reutilizadas somente pelos critérios de CODEX_ADAPTATION. Modelo/esforço seguem a tabela por papel desse runtime.
 
 ### Modos de Operação
 
-1. **Modo Orquestrado (Child de `manifest`):**
-   - No full, roda como delegate após plan aprovado, com contexto mínimo e parâmetros do runtime. Escreve somente o roteiro selecionado; não antecipe o dispatch para aguardar pré-requisitos.
+1. **Modo Orquestrado (child do manager):**
+   - Use para uma lacuna ou alteração isolada do roteiro. No full novo, a autoria pertence a plan, que lê esta skill como referência sem despachá-la. Para revisão isolada, consuma o contrato/plano atual e identifique dependências afetadas; não refaça autoria válida.
    - Escopo: formulação exclusiva do artefato de planejamento `validation.md` da feature (nunca edita código de produto nem roda validações inline).
    - Retorna apenas o envelope canônico `DELEGATION_RESULT` para o manager.
 
 2. **Modo standalone:** classifique a intenção como `author-review`, `evidence-audit` ou `execute` antes de delegar.
-   - `author-review`: monte/revise o checklist em `validation.md` e rode somente seu guardian; não execute testes nem corrija produto.
+   - `author-review`: monte/revise o checklist em `validation.md` e faça somente sua revisão documental via JEV; não execute testes nem corrija produto.
    - `evidence-audit`: delegue somente a conferência read-only de evidências existentes ao validator.
    - `execute`: quando solicitado, um worker executa itens `V#` no ambiente autorizado e um validator confere cada tentativa.
    - Intenção ambígua assume planejamento. Falha que exigir mudança de produto retorna a `execute`; a autorização já existente pode cobrir a correção, mas um pedido só de teste/revisão não a concede.
@@ -48,9 +48,9 @@ O primeiro worker confirma root/branch, acesso e alvos antes de executar; retoma
 
 ### 1. Descoberta e Determinação do Modo
 1. Leia o `AGENTS.md` do projeto.
-2. Identifique o modo de execução: **standalone** (invocado diretamente pelo usuário) ou **orquestrado** (child `delegate` invocado pelo `manifest`).
+2. Identifique o modo de execução: **standalone** (invocado diretamente pelo usuário) ou **orquestrado** (child delegate invocado pelo manager).
 3. Localize a feature/escopo e o ledger correto. Leia critérios, método e evidências pertinentes; consulte outros artefatos somente para resolver impacto ou lacuna, sem reler tudo por rotina.
-4. No full orquestrado, formule validation.md somente após spec/soluções aplicáveis/plan aprovados. No compacto, o roteiro já integra a autoria do plan.
+4. No full novo, spec/soluções aprovadas e o plan candidato fundamentam a autoria conjunta do roteiro; a revisão do par vem depois. Em roteiro isolado, consuma as fontes existentes. No compacto, o roteiro já integra plan.
 
 ### 2. Formulação do Checklist / Validation Plan
 Monte ou atualize o `Validation Plan` em `validation.md` **antes** de qualquer execução de validação. Cada item `V#` deve cobrir uma superfície ou requisito da feature/escopo e conter obrigatoriamente os três pilares:
@@ -73,17 +73,15 @@ Monte ou atualize o `Validation Plan` em `validation.md` **antes** de qualquer e
    - Estado visual e DOM no frontend (componentes visíveis, mensagens de sucesso/erro renderizadas, estado reativo atualizado, ausência de erros no console do navegador).
    - Integridade de persistência (dados gravados corretamente no banco/armazenamento).
 
-### Apoio consultivo do JEV
+### 3. Revisão documental do roteiro
 
-Quando houver dúvida semântica sobre cobertura ou suficiência do roteiro, o autor/manager lê [../jev/SKILL.md](../jev/SKILL.md) antes do guardian do plano. Envie os requisitos/AC, itens `V#`, passos e resultados esperados; use Noul por critério: o roteiro exercita o comportamento e observa o resultado final exigido, inclusive erros relevantes?
+`author-review` encerra após revisar o roteiro, sem executar testes; `evidence-audit` vai somente à auditoria; apenas `execute` coleta evidência prática.
 
-Depois da coleta prática, o manager pode usar Noul para identificar afirmações do relatório que extrapolem as evidências brutas, registrando o sinal consultivo em `validation.md`. O `workflow-validator` continua sem executar comandos ou chamar o helper; verifica as evidências de forma independente. JEV não executa E2E nem promove um item a `pass`; em fluxo controlado por `loop`, preserve a ordem dos children e o checkpoint raiz.
+Roteiro novo/substantivamente alterado → leia [../jev/SKILL.md](../jev/SKILL.md) e aplique [artifact-review.md](../jev/references/artifact-review.md) à rubrica abaixo. Envie requisitos/AC, itens V#, passos e resultados esperados, agrupando julgamentos de cobertura em uma requisição. Confira comandos, paths, autorização e estrutura diretamente.
 
-### 3. Guardião do roteiro
+A consulta do plan compacto ou do par plan/validation full já cobre o roteiro; não a repita nesta skill. Ajuste isolado usa consulta apenas do alcance afetado: orquestrado retorna draft para o manager; standalone chama o helper. Preserve revisão válida; inconclusivos/indisponíveis usam reviewer independente e correções respeitam o orçamento da fase.
 
-`author-review` encerra após conferir o roteiro, sem executar testes; `evidence-audit` vai somente à auditoria; apenas `execute` coleta evidência prática.
-
-Roteiro novo/substantivamente alterado → guardian independente, com a rubrica abaixo e parâmetros do runtime. Reuse aprovação da revisão inalterada. No compacto, o guardian do plan já cobre o roteiro; em autoria full, o manager registra o veredito administrativo sem reinvocar o autor. Rejeição consome uma rodada da fase e retorna o delta necessário, respeitando ceiling/blocked.
+Depois da coleta prática, uma dúvida semântica sobre relato pode usar JEV consultivo, sem substituir o workflow-validator. Esse validador continua sem executar testes ou chamar o helper; verifica as evidências de forma independente. Aprovar o roteiro não promove V# a pass nem comprova E2E.
 
 ### 4. Coleta por worker
 
@@ -94,7 +92,7 @@ Roteiro novo/substantivamente alterado → guardian independente, com a rubrica 
 ### 5. Conferência independente do lote
 
 1. Um workflow-validator que não implementou os itens confere o lote concluído, read-only, com parâmetros do runtime e contexto necessário. Reuse o owner por followup_task nas correções; não faça um novo spawn por V#.
-2. Exija veredito positivo por task/V#, vinculado à prova e aos inputs atuais. Aceite parcial não promove outros itens. Se for aceite final, confira explicitamente todos os critérios do objetivo integrado; registre a cobertura para evitar outro guardian sobre a mesma prova.
+2. Exija veredito positivo por task/V#, vinculado à prova e aos inputs atuais. Aceite parcial não promove outros itens. Se for aceite final, confira explicitamente todos os critérios do objetivo integrado; registre a cobertura para evitar outra conferência sobre a mesma prova.
 3. Resultado suficiente → pass dos itens conferidos. Rejeição → falha e achados consolidados; abra uma rodada corretiva da fase, não uma por comentário ou troca de causa.
 
 ### 6. Falha e Revalidação
@@ -118,8 +116,9 @@ Roteiro novo/substantivamente alterado → guardian independente, com a rubrica 
 # {Feature} — Plano e Progresso de Validação
 
 Status: draft | ready | running | done | fail | blocked | ceiling
-Artifact Guardian: pending | approved | rejected
-Guardian evidence: {referência ao veredito e rubrica | none}
+Review: pending | approved | rejected | inconclusive
+Review method: jev | independent | legacy
+Review evidence: {revisão/inputs, checks diretos, consulta ou veredito | none}
 Spec: ./spec.md
 Plan: ./plan.md
 Updated: {YYYY-MM-DD HH:MM}
@@ -176,7 +175,7 @@ Itens `V#` derivados dos requisitos da spec e tasks do plano, cobrindo as superf
 
 ## Validation Progress
 
-Rastreamento item a item. O subagent `worker` produz as evidências práticas e o subagent independente `workflow-validator` audita e confere cada item antes de promover para `pass`.
+Rastreamento item a item. O produtor de execute (main em direct ou worker em delegated) produz as evidências práticas e o subagent independente `workflow-validator` audita e confere cada item antes de promover para `pass`.
 
 | Item | Superfície | Status | Evidência prática produzida | Conferido pelo workflow-validator |
 |---|---|---|---|---|
@@ -186,7 +185,7 @@ Rastreamento item a item. O subagent `worker` produz as evidências práticas e 
 
 ## Registro de Correções e Retestes (Fix & Re-validation Log)
 
-| Item | Falha identificada | Correção aplicada (Worker) | Novo reteste | Veredicto Validator |
+| Item | Falha identificada | Correção aplicada (produtor) | Novo reteste | Veredicto Validator |
 |---|---|---|---|---|
 | - | Nenhuma falha até o momento | - | - | - |
 
@@ -194,9 +193,9 @@ Rastreamento item a item. O subagent `worker` produz as evidências práticas e 
 
 - **Promoção:** um item só vira `pass` com evidência prática registrada (saída observável + exit code / HTTP / estado UI) e conferência positiva explícita do `workflow-validator`.
 - **Falha e Correção:** registre fail; mudança de produto exige handoff autorizado a execute e sua Validation Correction Reopen. Após correção, reabra os itens afetados e revalide.
-- **Bloqueio:** itens `pending`/`fail` bloqueiam `Status: done`, `converged` e merge.
+- **Bloqueio:** itens `pending`/`fail` bloqueiam `Status: done`, conclusão do objetivo e merge.
 - **Invalidação por impacto:** mudança substantiva em requisito/solução/método/código/ambiente reabre somente V# e aprovações dependentes. Sem prova de independência, considere os itens potencialmente afetados. Metadados e índices não invalidam o roteiro.
-- **Limite de escrita:** autoria orquestrada pertence ao delegate exclusivo; progresso pertence ao manager. Este arquivo nunca entra no write set de workers paralelos.
+- **Limite de escrita:** na autoria conjunta, plan é owner exclusivo de plan.md e validation.md; na revisão isolada, esta skill escreve somente o roteiro. Progresso pertence ao principal de execução/validação; workers paralelos não editam este ledger.
 
 ## Resume Point
 
@@ -207,13 +206,13 @@ Rastreamento item a item. O subagent `worker` produz as evidências práticas e 
 
 ---
 
-## Artifact Guardian
+## Rubrica da revisão documental
 
-O `artifact-guardian` é invocado no modo standalone após a formulação de `validation.md` (e no modo orquestrado pelo manager). Recebe contrato read-only em message; mutação invalida o veredito.
+Aplique artifact-review.md ao roteiro, separando checks diretos e julgamentos semânticos. O progresso de execução só é aprovado pelo workflow-validator, com evidência prática.
 
 ### Rubrica Obrigatória
 
-Registre cada critério como `pass/fail` no campo `evidence` do `DELEGATION_RESULT`:
+Registre cada critério e sua fonte em `Review evidence`; a consulta cobre somente o roteiro, sem antecipar resultados de execução:
 
 - [pass/fail] Cada R#/AC# tem V# que observa seu resultado final ou not-applicable justificado.
 - [pass/fail] `Validation Plan` formulado antes de executar as validações, cobrindo todas as superfícies da feature/escopo.
@@ -222,14 +221,14 @@ Registre cada critério como `pass/fail` no campo `evidence` do `DELEGATION_RESU
 - [pass/fail] `Validation Progress` contém um registro por item `V#`, rastreando evidências práticas e status de conferência pelo `workflow-validator`.
 - [pass/fail] `Status` corresponde aos resultados; `Updated:` registra a última alteração relevante, sem exigir data nova por revisão; nenhum `pass` sem veredito explícito positivo do validador.
 
-Qualquer fail rejeita os critérios afetados. No full orquestrado, ajuste substantivo retorna ao autor; o manager persiste apenas metadados/veredito. Standalone, corrija somente o roteiro autorizado. Nova conferência cobre o delta e respeita orçamento da fase.
+Critério não atendido ou inconclusivo segue o encaminhamento de artifact-review.md. No full orquestrado, ajuste substantivo retorna ao autor; o manager persiste apenas metadados/veredito. Standalone, corrija somente o roteiro autorizado. Nova conferência cobre o delta e respeita orçamento da fase.
 
 ---
 
 ## Regras
 
 - Status permitidos: `draft`, `ready`, `running`, `done`, `fail`, `blocked`, `ceiling`.
-- Separação: manager não edita produto nem executa testes; worker coleta evidência e validator a audita. Correção de produto usa execute conforme autorização existente.
+- Esta skill não corrige produto: em sua coleta própria, worker executa e validator audita. Execute pode fornecer evidência produzida diretamente por main quando elegível; ela exige o mesmo aceite independente e não deve ser repetida só por mudar de skill.
 - Formulário prévio obrigatório: nunca execute validações sem o `Validation Plan` estruturado.
 - A cobertura deriva das superfícies da spec/escopo. Comportamento executável exige o menor E2E completo; API, browser, workers, banco e storage só quando aplicáveis. CLI usa execução e artefatos reais. Documentação usa conteúdo final e diff. Registre `not-applicable` com motivo.
 - Frontend aplicável usa Browser real com URL, ações, DOM/screenshot e efeitos observados. Backend correlaciona requisição HTTP até processamento e persistência final.
@@ -252,7 +251,7 @@ Receitas de validação repetitivas tornam-se skills de projeto:
 
 ## Checkpoint (obrigatório)
 
-Antes do lote/handoff, registre o delta de V# na fonte selecionada. Retomada/tempo/orçamento ficam no plan quando existir; não duplique esses campos em índices. Leituras e atualizações administrativas não exigem outro guardian.
+Antes do lote/handoff, registre o delta de V# na fonte selecionada. Retomada/tempo/orçamento ficam no plan quando existir; não duplique esses campos em índices. Leituras e atualizações administrativas não exigem nova revisão.
 
 ---
 
@@ -266,7 +265,7 @@ Antes do lote/handoff, registre o delta de V# na fonte selecionada. Retomada/tem
 
 ## Isolamento de Contexto
 
-- Subagents (`worker`, `workflow-validator`, `artifact-guardian`, `delegate`) recebem apenas o contexto mínimo necessário para sua tarefa específica.
+- Subagents (`worker`, `workflow-validator`, `reviewer`, `delegate`) recebem apenas o contexto mínimo necessário para sua tarefa específica.
 - Nunca repasse conversas inteiras ou históricos de sessões passadas.
 
 ---
@@ -275,7 +274,7 @@ Antes do lote/handoff, registre o delta de V# na fonte selecionada. Retomada/tem
 
 No encerramento standalone, respeite a intenção:
 
-- `author-review`: status ready/blocked, roteiro, guardian, pré-requisitos e próxima ação; não declare testes executados.
+- `author-review`: status ready/blocked, roteiro, revisão documental, pré-requisitos e próxima ação; não declare testes executados.
 - `evidence-audit`: referências auditadas e veredito, sem afirmar nova execução.
 - `execute`: use o relatório abaixo de execução, correções/retestes via execute e evidências efetivamente obtidas.
 

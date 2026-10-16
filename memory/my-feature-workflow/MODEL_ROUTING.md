@@ -6,7 +6,7 @@ Apontar a fonte única de modelo/esforço por papel no workflow.
 
 ## Entidades
 
-Delegate, worker, workflow-validator, artifact-guardian, reviewer e investigador.
+Delegate, worker, workflow-validator, reviewer e investigador. A revisão documental de rotina é uma requisição JEV, sem subagent dedicado.
 
 ## Relações
 

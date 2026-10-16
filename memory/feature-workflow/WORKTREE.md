@@ -12,7 +12,7 @@ Worktree Git, slot, `.env.worktree`, `.tmp/dev.sqlite`, `WORKTREE_SLOT`, `PORT_O
 
 Implementação, correção, testes, isolamento, paralelismo ou entrega não autorizam criar branch/worktree. Use o checkout/branch atuais quando adequados; se a criação for necessária, pergunte e aguarde autorização.
 
-É usado por `loop` e `execute` quando features independentes precisam de filesystem, estado e validação isolados.
+É usado pelo agente e por `execute` quando features independentes precisam de filesystem, estado e validação isolados.
 
 ## Fluxo
 

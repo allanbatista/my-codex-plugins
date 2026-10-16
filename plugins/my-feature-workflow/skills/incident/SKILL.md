@@ -5,7 +5,7 @@ description: "Manager de incidente e causa raiz na sessão raiz: descobre erros 
 
 # Incidente em Produção
 
-Manager de operação na **sessão raiz** que generaliza o fluxo de incidente em produção, orquestrando (por `read`) as skills do workflow do pacote: `../loop/SKILL.md` (controlador de resultado ponta a ponta/fail-closed), `../plan/SKILL.md`, `../validation/SKILL.md`, `../execute/SKILL.md`, `../ship-pr-to-deploy/SKILL.md`, `../memory/SKILL.md` e `../discord-webhook-messages/SKILL.md`. Nunca implementa produto nem valida o próprio trabalho: toda correção via `worker`, toda aceitação via `workflow-validator`/`artifact-guardian`, com evidência prática e reproduzível.
+Manager de operação na **sessão raiz** que generaliza o fluxo de incidente em produção, orquestrando (por `read`) as skills do workflow do pacote: `../plan/SKILL.md`, `../validation/SKILL.md`, `../execute/SKILL.md`, `../ship-pr-to-deploy/SKILL.md`, `../memory/SKILL.md` e `../discord-webhook-messages/SKILL.md`. Correções seguem execute, com produtor definido pelo modo direct/delegated e aceite por workflow-validator independente. Direct só atende correções locais elegíveis; operações produtivas/destrutivas permanecem fora desse modo e exigem sua autorização própria.
 
 Paths `../<skill>/SKILL.md` são relativos ao diretório desta skill, nunca ao cwd do produto.
 
@@ -15,9 +15,9 @@ Persista `Authorized scope: investigate | fix | ship | rollback` conforme o pedi
 
 Leia `../../references/CODEX_ADAPTATION.md` para o contrato de delegação, isolamento, reconciliação de estado e checkpoints do Codex.
 
-O manager recebe o incidente e garante sua resolução com evidência: identifica serviço/ambiente, descobre erros, investiga a causa raiz, planeja a correção enxuta, implementa, publica e monitora até o gate "tudo corrigido" (ou causa externa comprovada, ceiling, blocker ou rollback). O controlador é `../loop/SKILL.md`, carregado por leitura e aplicado fail-closed. Managers ficam na raiz; children (`delegate`/`worker`/`workflow-validator`/`artifact-guardian`/`reviewer`) recebem contexto mínimo. Skills reutilizadas são lidas pelo path, sem emitir invocações textuais entre skills.
+O manager recebe o incidente e garante sua resolução com evidência: identifica serviço/ambiente, descobre erros, investiga a causa raiz, planeja a correção enxuta, implementa, publica e monitora até o gate "tudo corrigido" (ou causa externa comprovada, ceiling, blocker ou rollback). Selecione diretamente a próxima skill pelo estado do incidente, conforme CODEX_ADAPTATION; não há controlador intermediário. Execute cobre integração e aceite final, mantendo diagnóstico e monitoramento neste incidente. Managers ficam na raiz; children (`delegate`/`worker`/`workflow-validator`/`reviewer`) recebem contexto mínimo. Skills reutilizadas são lidas pelo path, sem emitir invocações textuais entre skills.
 
-Sem ferramentas de colaboração obrigatórias, persista `blocked`; não simule child ou aprovação. Papéis são contratos na message, não perfis selecionáveis da API. Confirme ferramentas e paths; grave checkpoint antes de delegar, declare write set e exija read-only de guardians/validators, conferindo o diff após o retorno.
+Sem ferramentas de colaboração obrigatórias, persista `blocked`; não simule child ou aprovação. Papéis são contratos na message, não perfis selecionáveis da API. Confirme ferramentas e paths; grave checkpoint antes de delegar, declare write set e exija read-only de reviewers documentais/validators, conferindo o diff após o retorno.
 
 Modelo/esforço seguem a tabela por papel de CODEX_ADAPTATION, com precedência das instruções do usuário/projeto. Investigação/revisão complexa usa high; implementação/coleta prática usa low por default.
 
@@ -63,7 +63,7 @@ Quando a triagem ou investigação deixar dúvida semântica, o manager/investig
 Antes de qualquer correção implementada:
 
 1. **Formulação ANTES de implementar** — obrigatória: o que validar/testar antes de declarar "tudo corrigido".
-2. Resolva o perfil pelo runtime. Causa conhecida e correção localizada sem decisão estrutural usa plan compacto com contrato, tasks e V#; um guardian cobre esse roteiro. Alteração estrutural usa manifest/plan/validation completos com soluções aplicáveis.
+2. Resolva o perfil pelo runtime. Causa conhecida e correção localizada sem decisão estrutural usa plan compacto com contrato, tasks e V#; a revisão documental JEV cobre esse roteiro. Alteração estrutural usa spec, soluções aplicáveis e autoria conjunta de plan/validation no perfil full; manifest é opcional para coordenar a autoria.
 3. Preserve E2E afetado e aceite independente. Reuse ambiente/método do projeto, incluindo preparo e revisões no orçamento da fase; não crie uma infraestrutura de validação paralela por padrão.
 
 Reuso por leitura dos `SKILL.md` — nunca emita invocações textuais entre skills. Não duplique as receitas de plan/validation: orquestre-as.
@@ -72,8 +72,8 @@ Reuso por leitura dos `SKILL.md` — nunca emita invocações textuais entre ski
 
 Reuse `execute` lendo `../execute/SKILL.md` com `read` (aplica inline):
 
-- Manager registra execução no plan e V# no ledger selecionado pelo perfil; incident.md mantém diagnóstico/monitoramento operacional, sem duplicar estado das tasks. Worker implementa/coleta; um validator independente confere o lote com pass explícito por item.
-- O manager **nunca implementa produto** nem **auto-valida**; toda correção via `worker`; toda aceitação via `workflow-validator`/`artifact-guardian`.
+- Manager registra execução no plan e V# no ledger selecionado pelo perfil; incident.md mantém diagnóstico/monitoramento operacional, sem duplicar estado das tasks. O produtor implementa/coleta; um validator independente confere o lote com pass explícito por item.
+- Correções seguem os modos de execute; o produtor nunca concede o próprio aceite. Toda aceitação exige workflow-validator independente.
 - Falha/evidência pendente → nova tentativa (ceiling/anti-thrash) — nunca marcar `done` com item pendente/fail.
 
 ## Deploy via ship-pr-to-deploy (f)
@@ -101,7 +101,7 @@ Rollback exige alvo SHA/versão, impacto, procedimento versionado e autorizaçã
 
 ## Regras
 
-- Manager **nunca implementa produto** nem **valida o próprio trabalho**; toda correção via `worker`; toda aceitação via `workflow-validator`/`artifact-guardian`.
+- O principal coordena; implementação direta só pela elegibilidade de execute. O aceite sempre pertence ao workflow-validator independente.
 - Evidência obrigatória — nunca "parece certo": exija arquivos alterados, comandos executados com exit code, resultados observáveis.
 - Tudo corrigido exige monitoramento pós-deploy aprovado e V# aplicáveis pass no ledger do perfil, conforme gate (g).
 - Reuso por leitura dos `SKILL.md` (sem invocações textuais entre skills) e sem duplicação das receitas de plan/validation/execute/ship.

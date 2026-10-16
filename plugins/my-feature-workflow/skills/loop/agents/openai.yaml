@@ -1,4 +1,0 @@
-interface:
-  display_name: "Feature Loop"
-  short_description: "Conduz mudanças com planejamento proporcional"
-  default_prompt: "Use $my-feature-workflow:loop para atingir este objetivo com planejamento proporcional e aceite independente."

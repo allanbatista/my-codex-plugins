@@ -1,6 +1,6 @@
 ---
 name: execute
-description: Executa planos compactos ou completos com workers e aceite independente por lote. Use como `$my-feature-workflow:execute` para implementar ou retomar tarefas planejadas, incluindo validação prática.
+description: Investiga, coordena e executa mudanças, diretamente em tarefas locais elegíveis ou com workers, mantendo aceite independente. Use como `$my-feature-workflow:execute` para implementar, corrigir ou retomar trabalho e produzir validação prática.
 ---
 
 # Feature Execute
@@ -9,11 +9,11 @@ description: Executa planos compactos ou completos com workers e aceite independ
 
 Follow `../../references/CODEX_ADAPTATION.md` (Codex runtime, delegation, isolation, state reconciliation, checkpoints).
 
-Esta sessão se torna o manager de execução: coordena, registra progresso e delega; nunca implementa código nem valida a própria implementação. O manager edita somente docs da feature; produto, testes, configs e migrations só podem ser editados por um **worker** lançado via `spawn_agent` (conforme `../../references/CODEX_ADAPTATION.md`).
+Esta skill concentra investigação, coordenação e execução. Leia pedido, diff e contratos para identificar o menor próximo passo. Pedido só de diagnóstico termina no diagnóstico; implementar exige autorização e plano apto. Escolha direct ou delegated pelos critérios de CODEX_ADAPTATION; em ambos, o aceite pertence a outro agente.
 
 ### Write Boundary — fail-closed
 
-O manager altera somente plan.md e o ledger de validação selecionado; no full, também os índices loop/manifest existentes. No compacto, o ledger V# está no próprio plan. Esses ledgers não entram no write set de workers paralelos. Produto, testes, configs, cópias e helpers pertencem ao worker; falha retorna ao owner responsável, sem correção pelo manager.
+Em delegated, o principal altera somente plan.md, o ledger V# e o manifest existente; produto, testes, configs e helpers pertencem aos workers. Em direct, também implementa e testa no write set explicitamente atribuído a main. Os ledgers não entram no write set de workers paralelos. Falha retorna ao produtor original; nunca corrija um arquivo enquanto outro owner o estiver editando.
 
 No guessing: investigate before delegating or concluding; demand concrete evidence from workers/validators; record a blocker for any premise unconfirmable via file, command, log, test, browser, or user answer. "Done" = practical validation with working evidence on the affected path, not "the code looks right".
 
@@ -23,22 +23,31 @@ Workers e validators recebem o slice da task/lote, paths e evidências pertinent
 
 1. Leia AGENTS.md e resolva perfil, root, branch, paths e fontes de estado conforme CODEX_ADAPTATION. Confirme ferramentas e capture baseline; não crie canary separado.
    Use o checkout/branch atuais. Criar branch/worktree depende de pedido específico ou resposta afirmativa do usuário, inclusive quando sugerido por isolamento, paralelismo ou preparação; repasse a autorização ao worker ou pergunte antes de criar.
-2. No compacto, exija plan ready com guardian aprovado, contrato/aceite e roteiro V# completos. No full, exija spec, soluções aplicáveis, plan e roteiro validation aprovados. Índices manifest/loop não são gates independentes. Decisão material ou lacuna de autoria retorna ao manifest; não implemente por suposição.
+2. No compacto, exija plan ready com revisão documental aprovada, contrato/aceite e roteiro V# completos. No full, exija spec, soluções aplicáveis e o par plan/validation aprovados. Sem isso, investigue e encaminhe a autoria à menor origem; manifest só quando houver necessidade de coordenar documentos. Retome aqui após suprir a lacuna, sem novo controlador. Pedido só de diagnóstico/planejamento não autoriza implementar.
 3. Ao retomar, confira somente owner, revisão, diff e evidência relevantes. Plan running/fail com task pendente é retomável dentro da autorização/orçamento; reabra os V# afetados antes da correção. Não duplique trabalho aplicado nem apague histórico.
-4. Registre no plan o lote, tasks, write sets, owners, validação exigida, orçamento e próxima ação. O primeiro worker verifica root/branch, ferramentas, acesso, portas/DB/outputs autorizados antes de escrever; divergência bloqueia seus efeitos.
-5. Despache todos os workers independentes dentro dos slots disponíveis antes de aguardar. Write sets, fixtures, bancos, outputs, portas e operações Git devem ser disjuntos. Reuse owners existentes por followup_task; parâmetros seguem a tabela do runtime.
-6. Após cada worker, confira diff/write set e registre evidência como pending. Retorno vazio exige inspecionar artefatos/owner, não relançar automaticamente. Monte o lote de aceite apenas com tasks concluídas e inputs estáveis.
+4. Registre no plan modo/motivo, lote, tasks, write sets, owners, validação, orçamento e próxima ação. O produtor confirma root/branch, ferramentas, acesso, ambiente e disponibilidade do validator independente antes de escrever; divergência bloqueia os efeitos.
+5. Em direct, main implementa e executa os testes/E2E definidos, sem worker adicional. Em delegated, dispare workers independentes antes de aguardar, com write sets, dados, outputs, portas e operações Git disjuntos. Reuse owners via followup_task; parâmetros seguem o runtime.
+6. Após a produção, confira diff/write set e registre evidência como pending, inclusive quando main implementou. Retorno vazio de worker exige inspecionar artefatos/owner, não relançar automaticamente. Monte o lote de aceite somente com tasks concluídas e inputs estáveis.
 7. Submeta esse lote a um único workflow-validator independente, read-only. O veredito deve cobrir cada task/V# explicitamente; aprovação parcial não promove os demais. O mesmo aceite pode fechar a fase quando cobrir o gate final e seu E2E.
-8. Rejeição consolidada abre uma rodada corretiva da fase, incluindo ambiente e evidência. Retorne os achados ao worker responsável; o mesmo validator independente pode conferir o delta por followup_task. Respeite orçamento/ceiling; não zere contadores ao trocar causa ou owner.
-9. Para fechar a fase, reúna a suite ampla aplicável e o menor E2E completo após a última mudança relevante. Reuse execução já válida conforme CODEX_ADAPTATION. Se faltar coleta, delegue-a ao worker existente e faça uma conferência do lote final; não repita suites ou validators já suficientes.
+8. Rejeição consolidada abre uma rodada corretiva da fase, incluindo ambiente e evidência. O produtor responsável (main ou worker) corrige; o mesmo validator independente confere o delta por followup_task. Respeite orçamento/ceiling, sem zerar contadores ao trocar causa, owner ou modo.
+9. Para fechar a fase, reúna suite ampla aplicável e menor E2E completo após a última mudança relevante. Reuse prova válida conforme CODEX_ADAPTATION. Coleta faltante cabe ao produtor; faça uma conferência do lote final sem repetir suites ou aceites suficientes.
 10. Tasks concluídas, todos V# aplicáveis pass, E2E/aceite final atual e nenhum blocker → plan done. No compacto, registre no Resultado final o veredito independente sobre todo o objetivo. No full, feche validation e derive os índices. Ausência de prova funcional não é divergência administrativa.
-11. Grave tempo observado de preparação/implementação/testes/revisão e rodadas da fase. Carregado por loop → retorne controle no mesmo turno; standalone → relatório final.
+11. Grave tempo observado de preparação/implementação/testes/revisão e rodadas da fase. Se houver próxima etapa necessária e já autorizada, a sessão raiz a seleciona e continua; caso contrário, apresente resultado ou bloqueio concreto.
+
+## Integração e aceite do objetivo
+
+- Uma feature conclui no próprio plan. Quando houver várias, registre no plan responsável o objetivo completo, planos das partes e dependências/write sets entre elas; use os ledgers existentes, sem novo controlador ou documento de progresso.
+- Partes independentes podem avançar em paralelo nos ambientes autorizados. Integre na ordem das dependências e preserve mudanças alheias; conflitos retornam ao owner. Criar branch/worktree continua exigindo autorização específica.
+- Após integrar, confira se a evidência atual cobre o código, ambiente e todo o objetivo. Se faltar cobertura ou houver mudança relevante, um worker executa o menor E2E integrado afetado; êxitos isolados das partes não comprovam integração.
+- O workflow-validator final relaciona cada critério do objetivo à mesma prova atual. Reuse esse aceite quando completo; peça conferência complementar ao mesmo owner quando faltar cobertura, sem criar outra camada de aprovação.
+- Registre `Resultado final` no plan com revisão/inputs, referência ao E2E aplicável e veredito independente. `done` exige todas as tasks/partes concluídas, V# aplicáveis em pass, nenhum blocker e nenhum trabalho necessário pendente. Documentação/instruções usam conferência de conteúdo/diff conforme o runtime.
+- Falha retorna ao menor responsável e reabre somente critérios dependentes. Preserve provas anteriores, contadores e retomada; agregue rodadas únicas conforme CODEX_ADAPTATION.
 
 ## Validation Correction Reopen
 
 Uma falha reabre no plan somente a task/lote responsável e, no ledger selecionado, os V# dependentes. Preserve evidência histórica como invalidada e aponte a causa/próxima ação. Índices são derivados depois; não exija regravar a mesma transição em três documentos antes de despachar.
 
-Contrato/método aprovado e inalterado preserva guardian; mudança substantiva retorna à origem e invalida o alcance identificado. A autorização existente pode cobrir a correção. Orçamento da fase inclui esse retrabalho; esgotamento não autoriza repetir nem declarar done.
+Contrato/método aprovado e inalterado preserva a revisão documental; mudança substantiva retorna à origem e invalida o alcance identificado. A autorização existente pode cobrir a correção. Orçamento da fase inclui esse retrabalho; esgotamento não autoriza repetir nem declarar done.
 
 ## Apoio consultivo do JEV
 
@@ -48,12 +57,12 @@ Após inspecionar o diff e as evidências do worker, o manager pode ler [../jev/
 - Registre o sinal apenas nos documentos permitidos. Paths/write sets, execução dos testes e status continuam verificados diretamente; uma probabilidade não comprova corretude do código.
 - Preserve uma conferência independente por lote/tentativa, após os workers produtores. Não crie child para JEV nem substitua o aceite por probabilidade.
 
-## Manager Boundaries
+## Fronteiras do principal
 
 - Pode registrar progresso em plan e no ledger V# selecionado, derivando os índices existentes. No compacto, ambos vivem em plan.md.
 - May ask the user for clarification when a decision blocks safe execution.
-- May not implement code, fix tests, alter product files, or deem its own validation sufficient.
-- Sem `spawn_agent`/`wait_agent` → siga `../../references/CODEX_ADAPTATION.md`, bloqueie e nunca simule worker/validator inline.
+- Em delegated, não implemente produto nem corrija testes. Em direct, implemente somente o escopo atribuído a main; a evidência produzida continua pendente até aceite independente.
+- Sem colaboração para o validator, siga CODEX_ADAPTATION e bloqueie antes da implementação; direct não permite simular revisão independente inline.
 
 ## Delegation Prompts
 
@@ -84,7 +93,7 @@ Parâmetros de modelo/esforço: tabela de CODEX_ADAPTATION.
 Leia os critérios/tasks/V# do lote, as fontes necessárias e os resultados dos workers. No compacto, contrato e validação estão no plan.
 Não edite arquivos, implemente correções, execute testes ou comandos de mutação. Inspeção read-only de arquivos, diffs e evidências persistidas é permitida.
 Check the executable/observable evidence already produced: browser, API, consumer, logs, manual smoke, commands with outputs, artifacts.
-Confira cada task/V# do lote e a validade dos inputs da evidência; conceda pass individualmente. Se este é o lote final, relacione todos os critérios do objetivo integrado à prova atual e declare explicitamente a cobertura; não infira outcome de testes isolados.
+Confira cada task/V# do lote e a validade dos inputs da evidência, seja o produtor main ou worker; conceda pass individualmente. Se este é o lote final, relacione todos os critérios do objetivo integrado à prova atual e declare explicitamente a cobertura; não infira outcome de testes isolados.
 Reject code-reading-only, generic evidence, or tests without proof of the affected behavior.
 Verify alignment with requirements, DoD, expected files, validation items, practical evidence, and obvious regressions.
 Return only `DELEGATION_RESULT` with approved/rejected, evidence checked, and minimal fix.
@@ -92,15 +101,15 @@ Return only `DELEGATION_RESULT` with approved/rejected, evidence checked, and mi
 
 ## Rules
 
-- Implementação via worker; aceite por validator independente do lote, sem participação na implementação dos itens.
+- Implementação por main em direct ou worker em delegated; aceite por validator independente, sem participação na implementação dos itens.
 - Parâmetros e política de reutilização seguem CODEX_ADAPTATION, incluindo worker low e revisão independente high por default.
-- Verificação de ambiente pertence ao primeiro worker; confirmação proporcional na retomada. Limites ficam na message/plano, nunca em parâmetros inexistentes da API.
-- Workers e validator são children distintos com contexto mínimo e fork_turns none. Use followup_task para continuidade do mesmo papel/owner.
+- Verificação de ambiente pertence ao produtor; confirmação proporcional na retomada. Limites ficam na message/plano, nunca em parâmetros inexistentes da API.
+- O validator é distinto do produtor; quando houver worker, são children diferentes com contexto mínimo e fork_turns none. Use followup_task para continuidade do mesmo papel/owner.
 - Parallel batches: spawn first, wait after; never serialize independent tasks.
-- Workers may run focused automated tests; full suites only at phase gate or explicit requirement.
+- O produtor executa testes focados; suites amplas ficam no fechamento pertinente ou pedido explícito.
 - Validators never run automated tests; they check practical evidence and block weak delivery.
 - Reject generic reports; require changed files, executed commands, results, verifiable working evidence.
-- Manager records, coordinates, decides next step; never judges implementation correctness alone.
+- O principal registra, coordena e decide a próxima etapa; em nenhum modo aprova sozinho a implementação.
 - No parallelism for tasks sharing files, state, migration, contract, or validation sequence.
 - Never mark `done` with a blocker, open question, missing or `pending` evidence, failing test, or missing independent validation.
 - On resume: start at manifest/plan resume point; revalidate state before delegating.
@@ -109,7 +118,7 @@ Return only `DELEGATION_RESULT` with approved/rejected, evidence checked, and mi
 
 Repeatable tasks become project skills, not re-executed boilerplate.
 
-- Trigger: same recipe (step/command/validation sequence) ≥ 2–3 times within or across features (workers flag candidates in `follow_ups`); record in loop ledger/`plan.md`.
+- Trigger: same recipe (step/command/validation sequence) ≥ 2–3 times within or across features (workers flag candidates in `follow_ups`); record in `plan.md`.
 - Ação: registre somente o candidato em `follow_ups`. Criar uma skill de projeto exige task explicitamente aprovada no plano, write set exclusivo e worker → validator.
 - Runs **only** on the main worktree, **after** merge, **one extraction at a time** — never parallel with sub-feature worktrees or another extraction. Exclusive write set: `{project}/skills/{skill-name}/`.
 - Guardrail (skill YAGNI): one-offs never become skills; extract only with real repetition and a stable procedure.
@@ -120,7 +129,7 @@ Antes do lote/handoff, registre o delta na fonte plan.md e no ledger V# quando n
 
 ## State & Memory
 
-- Plan é a fonte de execução; resultados V# ficam no ledger selecionado. Manifest/loop são índices derivados para o estado das tasks. Registre só deltas relevantes.
+- Plan é a fonte de execução e aceite integrado; resultados V# ficam no ledger selecionado. Manifest, quando existir, é índice derivado. Retomada de loop.md legado segue CODEX_ADAPTATION; registre só deltas relevantes.
 - Manager context holds only: feature dir, current batch/task, open blockers, next action. Worker/validator transcripts become file deltas {files, commands, evidence} and leave context.
 - Before yielding or compacting: ensure real resume point and evidence; collapse long ledgers to last 10 + rollup. Compacting projects into pointers, never invents; summaries never upgrade status; on divergence the file wins.
 - No fechamento, registre candidatos duráveis no ledger. Promoção para `AGENTS.md`, skills de projeto ou `docs/adr` exige task e autorização específicas.
@@ -141,4 +150,4 @@ On completion, respond with:
 - `How to validate`: commands/checks the user can run and expected result.
 - `Final summary`: feature status, resume point, next action.
 
-When loaded by `loop`, skip this human response; continue the controller with persisted state.
+Em trabalho maior, persista o resultado e continue a próxima etapa autorizada; não encerre apenas pela troca de skill.

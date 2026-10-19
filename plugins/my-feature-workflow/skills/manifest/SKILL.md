@@ -94,7 +94,8 @@ Validation: ./validation.md
 User Instructions: ./user-instructions.md
 Workflow profile: full
 Execution state: ./plan.md
-Authorship budget: {limite e rodadas da fase de planejamento; transferir ao plan sem duplicar}
+Authorship checkpoint: 3 (diagnóstico, sem bloqueio automático)
+Authorship budget: {none | limite explícito e origem; transferir ao plan sem duplicar}
 
 ## Derived Index
 
@@ -130,7 +131,7 @@ Authorship budget: {limite e rodadas da fase de planejamento; transferir ao plan
 - `not-applicable` in the manifest satisfies the solution gate; `missing` after the solution step is a blocker.
 - No full, a revisão cobre spec, soluções aplicáveis e o par plan/validation em uma consulta conjunta. No compacto, uma consulta de plan cobre contrato, solução local e roteiro. A aprovação documental não substitui o aceite independente da execução.
 - **User Scope Gate** is mandatory on any spec expansion beyond the literal request: never dispatch `validation` or execution without `Scope confirmed by user` recorded in the manifest. A revisão documental nunca substitui confirmação do usuário.
-- **Orçamento**: use o limite da fase de planejamento de CODEX_ADAPTATION, incluindo correções de todos os artefatos e do preparo. Troca de artefato/causa não zera o contador; transfira-o ao plan quando disponível.
+- **Rodadas e limites**: aplique checkpoints e limites explícitos de CODEX_ADAPTATION, incluindo correções de todos os artefatos e do preparo. Três rodadas não exigem nova autorização. Troca de artefato/causa não zera o contador; transfira-o ao plan quando disponível.
 - Aplique a invalidação por impacto de CODEX_ADAPTATION: requisito/decisão/método alterado reabre somente artefatos e critérios dependentes. Aprovações não afetadas permanecem válidas; alterações administrativas não exigem nova autoria.
 - Registre candidatos duráveis no manifesto; promoção para AGENTS, skills ou ADR exige task autorizada via worker.
 - Input existente → confira revisão, escopo, aprovações e evidência. Reuse fontes válidas; corrija somente divergências confirmadas, sem reescrita ou nova consulta por rotina.

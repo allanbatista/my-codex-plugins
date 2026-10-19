@@ -32,7 +32,7 @@ description: Cria ou revisa ux.md para decisões materiais de fluxo, estados, in
 8. Build traceability: cada decisão ligada a requisito EARS e base `D#`, `U#` ou decisão registrada.
 9. Close states, a11y and out of scope before `Status: ready`. Product doubt → orchestrated: `Open Questions` + `Status: blocked`; standalone: ask.
 10. Write or update only `ux.md`.
-11. Orquestrado: grave draft/blocked e retorne; o manager faz a consulta JEV e registra a revisão sem reinvocar o autor. Standalone: aplique a revisão documental abaixo. Respeite orçamento/ceiling; decisão/evidência ausente mantém blocked.
+11. Orquestrado: grave draft/blocked e retorne; o manager faz a consulta JEV e registra a revisão sem reinvocar o autor. Standalone: aplique a revisão documental abaixo. Aplique checkpoints e limites explícitos de CODEX_ADAPTATION; decisão/evidência ausente mantém blocked.
 12. Respond per `Final Response`; orchestrated: return only the `Delegation Result` from `../../references/CODEX_ADAPTATION.md`.
 
 ## Revisão documental via JEV

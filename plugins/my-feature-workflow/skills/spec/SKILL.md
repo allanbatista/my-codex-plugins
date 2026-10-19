@@ -33,7 +33,7 @@ When invoked by another feature-workflow skill, run as a child `delegate` with c
 11b. Preencha Scope Size Estimate com novas superfícies e estimativas de arquivos/linhas, comparando-as ao pedido literal. Expansão exige confirmação do usuário registrada em Questions and Decisions; revisão documental não concede essa autorização. Sem confirmação, registre Clarifications Needed e Status: blocked.
 12. Explicitly close contract, persistence, mandatory evidence, and out-of-scope before `Status: ready`.
 13. Write or update only `spec.md`. Do not write `plan.md`.
-14. Aplique o Fail-Closed Clarification Gate. Orquestrado: grave draft/blocked e retorne ao manager, que consulta JEV e registra a revisão sem reinvocar o autor. Standalone: aplique a revisão documental abaixo. Correções respeitam o orçamento da fase; esgotamento usa ceiling e decisão/evidência ausente mantém blocked.
+14. Aplique o Fail-Closed Clarification Gate. Orquestrado: grave draft/blocked e retorne ao manager, que consulta JEV e registra a revisão sem reinvocar o autor. Standalone: aplique a revisão documental abaixo. Correções seguem checkpoints e limites explícitos de CODEX_ADAPTATION; somente limite explícito esgotado usa ceiling e decisão/evidência ausente mantém blocked.
 15. Respond per `Final Response`; orchestrated returns only the `Delegation Result` from `../../references/CODEX_ADAPTATION.md`.
 
 ## Revisão documental via JEV

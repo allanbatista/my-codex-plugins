@@ -17,7 +17,8 @@ User Instructions: ./user-instructions.md
 Review: pending | approved | rejected | inconclusive
 Review method: jev | independent | legacy
 Review evidence: {revisão/inputs, checks diretos, consulta ou veredito | pending}
-Correction budget: 3
+Correction checkpoint: 3
+Correction budget: {none | limite explícito e origem}
 Corrections used: 0
 
 ## Contrato e escopo

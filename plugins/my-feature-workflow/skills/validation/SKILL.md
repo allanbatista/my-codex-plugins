@@ -100,7 +100,7 @@ Depois da coleta prática, uma dúvida semântica sobre relato pode usar JEV con
 1. Persista causa observada, evidência, impacto e itens `V#` afetados; diferencie falha de produto, ambiente, dados, ferramenta e evidência insuficiente.
 2. Alteração de produto exige handoff ao manager/`execute`, com task e write set dentro do escopo autorizado. Sem autorização de correção, registre `fail`/`blocked` e entregue o diagnóstico concreto; esta skill não cria um worker de correção de produto.
 3. Após correção por execute, use a nova evidência/aceite se já cobrirem o fluxo afetado e os inputs atuais. Caso contrário, reexecute o menor E2E completo afetado e faça uma conferência do lote; preserve resultados não afetados.
-4. Respeite o orçamento da fase incluindo preparo, produto e revisão, mesmo com causas diferentes. Esgotamento usa ceiling; pré-requisito externo/decisão ausente usa blocked. Registre tempos observados na fonte de estado.
+4. Registre as rodadas da fase incluindo preparo, produto e revisão, mesmo com causas diferentes. Três rodadas são checkpoint de diagnóstico; continue as etapas autorizadas com progresso verificável. Somente limite explícito aplicável esgotado usa ceiling; pré-requisito externo/decisão ausente usa blocked. Siga CODEX_ADAPTATION e registre tempos observados na fonte de estado.
 
 ### 7. Fechamento e Sincronização
 1. Atualize o cabeçalho `Status:` do `validation.md` para `done` (se todos os itens forem `pass` com conferência aprovada) ou `fail`/`blocked`.

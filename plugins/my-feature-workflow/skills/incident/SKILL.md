@@ -138,7 +138,7 @@ Ou reuse o fluxo de feature do pacote (spec/plan/validation) quando o repo-alvo 
 
 - **Resolvido**: gate "tudo corrigido" (g) aprovado + encerramento (h) + Final Response com evidências.
 - **Blocked**: decisão de produto/externo ou alvo ambíguo bloqueando avanço seguro; registre o blocker exato, pergunte ao usuário.
-- **Ceiling**: antes de abrir nova rodada, orçamento da fase ou total consumido impede continuar, mesmo com progresso/causas diferentes. A última rodada permitida pode concluir. Preserve contadores e reporte diagnóstico/próximo passo conforme CODEX_ADAPTATION.
+- **Ceiling**: antes de abrir nova rodada, confira limites explícitos de tempo, custo ou tentativas e suas origens conforme CODEX_ADAPTATION. Somente um limite explícito aplicável esgotado impede continuar; três rodadas são checkpoint de diagnóstico. A última rodada permitida pode concluir. Preserve contadores e reporte diagnóstico/próximo passo; sem progresso, investigue e mude a abordagem dentro do escopo.
 - **Rollback**: só com autorização explícita e procedimento/evidências definidos; a operação não comprova recuperação.
 
 ## Final Response

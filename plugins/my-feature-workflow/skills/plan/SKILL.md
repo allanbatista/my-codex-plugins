@@ -51,7 +51,7 @@ A revisão usa uma requisição para o par, com ambas as rubricas e critérios i
 12. Crie/atualize plan.md e o roteiro de validation.md na autoria conjunta acima. Não execute testes nesta skill.
 13. Orquestrado: retorne os dois artefatos draft/blocked, identificando a revisão de cada um; o manager consulta JEV para o par e persiste os resultados. Standalone: aplique a mesma revisão conjunta. Não reinvoque o autor só para registrar aprovação.
 14. Após plan e roteiro validation ficarem ready com revisão aprovada, encerre o planejamento. A sessão raiz segue para execute somente se a implementação estiver autorizada; não despache outra autoria de validation para o mesmo roteiro.
-15. Rejeição exige ajuste mínimo dentro do orçamento da fase, incluindo autoria e preparo. Siga ceiling/blocked de CODEX_ADAPTATION.
+15. Rejeição exige ajuste mínimo, incluindo autoria e preparo. Aplique checkpoints e limites explícitos de CODEX_ADAPTATION; três rodadas não exigem nova autorização.
 16. Durante execução, `execute` atualiza status e evidência antes/depois de cada task.
 17. Orchestrated: return only the `Delegation Result` (see `../../references/CODEX_ADAPTATION.md`); else respond per `Final Response`.
 
@@ -110,7 +110,8 @@ Preparação declara método existente, resultado esperado, custo/limite e write
 
 ## Phase Budget and Timing
 
-- Correction budget per phase: {limite proporcional; default 3}
+- Correction checkpoint per phase: 3 (diagnóstico, sem bloqueio automático)
+- Correction budget per phase: {none | limite explícito e origem}
 - Corrections used: {inclui autoria, ambiente, código e revisão; preservar ao retomar}
 - Antes da primeira execução, incorpore as rodadas de autoria já registradas pelo manifest; não zere o contador ao criar este plano.
 

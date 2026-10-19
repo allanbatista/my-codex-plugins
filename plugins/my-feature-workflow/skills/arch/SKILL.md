@@ -34,7 +34,7 @@ Resolve decisões materiais de arquitetura antes do plano técnico.
 9. Traceability: link every architectural decision to a spec EARS requirement and um `D#`, `A#` ou decisão registrada na spec.
 10. Product doubt → orchestrated: `Open Questions` + `Status: blocked`; standalone: ask.
 11. Write or update only `arch.md`.
-12. Orquestrado: grave draft/blocked e retorne; o manager faz a consulta JEV e registra a revisão sem reinvocar o autor. Standalone: aplique a revisão documental abaixo. Respeite orçamento/ceiling; decisão/evidência ausente mantém blocked.
+12. Orquestrado: grave draft/blocked e retorne; o manager faz a consulta JEV e registra a revisão sem reinvocar o autor. Standalone: aplique a revisão documental abaixo. Aplique checkpoints e limites explícitos de CODEX_ADAPTATION; decisão/evidência ausente mantém blocked.
 13. Respond per `Final Response`; orchestrated returns only the `Delegation Result` from `../../references/CODEX_ADAPTATION.md`.
 
 ## Revisão documental via JEV

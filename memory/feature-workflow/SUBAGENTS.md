@@ -10,7 +10,7 @@ spawn_agent, wait_agent, followup_task, send_message, fork_turns none, write set
 
 ## Relações
 
-Em delegated, managers coordenam children com contexto mínimo; em direct, main produz e outro agente valida. A autoria full de plan/validation usa um único delegate. Modelo/esforço vêm da tabela única em CODEX_ADAPTATION; parâmetros explícitos do usuário/projeto prevalecem.
+Em delegated, managers coordenam children com contexto mínimo; em direct, main produz e outro agente valida. A autoria full de plan/validation usa um único delegate. Modelo/esforço seguem as instruções aplicáveis do usuário e dos arquivos AGENTS.md do projeto-alvo; campos não especificados usam o padrão do runtime.
 
 ## Fluxo
 

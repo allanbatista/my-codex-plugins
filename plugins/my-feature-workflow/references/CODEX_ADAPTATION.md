@@ -58,8 +58,6 @@ Use as ferramentas de colaboração do Codex:
 spawn_agent({
   task_name: "worker_task_a01",
   message: "papel, contexto mínimo, paths, write set, DoD e evidência exigida",
-  model: "gpt-6.1-sol",
-  reasoning_effort: "low",
   fork_turns: "none"
 })
 ```
@@ -74,14 +72,14 @@ spawn_agent({
 
 ## Papéis e modelos
 
-| Papel | Permissões | Modelo | Esforço |
-|---|---|---|---|
-| `delegate` | autoria de documentos de workflow | `gpt-6.1-sol` | `high` |
-| `worker` | implementação, correção e coleta prática de evidência | `gpt-6.1-sol` | `low` |
-| `workflow-validator` | read-only, aceite independente | `gpt-6.1-sol` | `high` |
-| `reviewer` / investigador | revisão ou diagnóstico complexo | `gpt-6.1-sol` | `high` |
+| Papel | Responsabilidade |
+|---|---|
+| `delegate` | autoria de documentos de workflow |
+| `worker` | implementação, correção e coleta prática de evidência |
+| `workflow-validator` | read-only, aceite independente |
+| `reviewer` / investigador | revisão ou diagnóstico complexo |
 
-Esta tabela é a fonte única dos defaults. Preencha `model` e `reasoning_effort` em cada chamada conforme o papel; o exemplo é de worker. Instruções explícitas do usuário/projeto prevalecem. Registre o par solicitado e a confirmação disponível do runtime, sem autorrelato como prova.
+Modelo e esforço são definidos pelas instruções aplicáveis do usuário e pelos arquivos `AGENTS.md` do projeto-alvo, respeitando sua precedência. Para cada papel, passe `model` e `reasoning_effort` somente quando especificados; omita o campo não especificado e deixe o runtime aplicar seu padrão. O exemplo acima omite ambos para ilustrar esse caso. Registre os parâmetros solicitados ou omitidos e a confirmação disponível do runtime, sem autorrelato como prova.
 
 Os papéis são responsabilidades declaradas em `message`, não perfis de permissões selecionáveis por `spawn_agent`. Instrua reviewers documentais e validadores a não escrever nem executar mutações e confira o diff; não invente allowlists ou isolamento impostos pela ferramenta. Registre o modelo/esforço solicitado e qualquer confirmação fornecida pelo runtime; autorrelato do child não comprova o modelo efetivo. Modelo exigido indisponível deve ser registrado como bloqueio, sem substituição silenciosa.
 

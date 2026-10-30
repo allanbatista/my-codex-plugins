@@ -31,7 +31,7 @@ Track `head_sha`, `reviewed_sha`, `green_sha`. Any new commit changes `head_sha`
 
 ### 2. Code review via subagent
 
-Leia `../../references/CODEX_ADAPTATION.md` desta instalação e delegue reviewer independente com os parâmetros dessa tabela, repo/PR/head_sha e contrato abaixo, sem conclusões esperadas. Pode reutilizar o reviewer existente por followup_task para novo SHA; isso não dispensa revisão atual nem publicação no GitHub. Confira o diff após o retorno.
+Leia `../../references/CODEX_ADAPTATION.md` desta instalação e delegue reviewer independente com os parâmetros aplicáveis, repo/PR/head_sha e contrato abaixo, sem conclusões esperadas. Pode reutilizar o reviewer existente por followup_task para novo SHA; isso não dispensa revisão atual nem publicação no GitHub. Confira o diff após o retorno.
 
 Reviewer prompt contract:
 

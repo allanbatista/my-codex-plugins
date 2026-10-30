@@ -19,7 +19,7 @@ O manager recebe o incidente e garante sua resolução com evidência: identific
 
 Sem ferramentas de colaboração obrigatórias, persista `blocked`; não simule child ou aprovação. Papéis são contratos na message, não perfis selecionáveis da API. Confirme ferramentas e paths; grave checkpoint antes de delegar, declare write set e exija read-only de reviewers documentais/validators, conferindo o diff após o retorno.
 
-Modelo/esforço seguem a tabela por papel de CODEX_ADAPTATION, com precedência das instruções do usuário/projeto. Investigação/revisão complexa usa high; implementação/coleta prática usa low por default.
+Modelo/esforço seguem as instruções aplicáveis conforme CODEX_ADAPTATION.
 
 ## Entrada e identificação do alvo (a)
 
@@ -106,7 +106,7 @@ Rollback exige alvo SHA/versão, impacto, procedimento versionado e autorizaçã
 - Tudo corrigido exige monitoramento pós-deploy aprovado e V# aplicáveis pass no ledger do perfil, conforme gate (g).
 - Reuso por leitura dos `SKILL.md` (sem invocações textuais entre skills) e sem duplicação das receitas de plan/validation/execute/ship.
 - Primeiro worker confirma root/branch e pré-requisitos mutáveis antes de efeitos; sem ferramentas necessárias, blocked. Sem canary/dispatch administrativo adicional.
-- Use somente os defaults da tabela do runtime, respeitando modelo/esforço explícitos do usuário/projeto.
+- Aplique modelo/esforço conforme as instruções do usuário e do projeto-alvo, seguindo CODEX_ADAPTATION.
 - Instruções do repo-alvo têm precedência sobre os defaults desta skill (CloudWatch/observability, janelas, rollback, deploy).
 - Min config work; menor sobrecarga (doc do incidente + evidência).
 

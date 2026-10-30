@@ -10,11 +10,11 @@ Delegate, worker, workflow-validator, reviewer e investigador. A revisão docume
 
 ## Relações
 
-A tabela Papéis e modelos de CODEX_ADAPTATION define os defaults: implementação/correção/coleta usa gpt-6.1-sol low; autoria, investigação complexa e revisão independente usam gpt-6.1-sol high. Instruções explícitas do usuário/projeto prevalecem.
+Modelo e esforço seguem as instruções aplicáveis do usuário e os arquivos `AGENTS.md` do projeto-alvo. Campos não especificados usam o padrão do runtime. CODEX_ADAPTATION descreve os papéis, sem definir modelos.
 
 ## Fluxo
 
-Resolva papel → preencha model/reasoning_effort explicitamente → delegue com contexto mínimo → registre parâmetros e confirmação disponível do runtime. Modelo efetivo não é comprovado por autorrelato; indisponibilidade não autoriza substituição silenciosa.
+Resolva papel → aplique modelo/esforço especificados e omita campos não especificados → delegue com contexto mínimo → registre parâmetros e confirmação disponível do runtime. Modelo efetivo não é comprovado por autorrelato; indisponibilidade não autoriza substituição silenciosa.
 
 ## Fontes no código
 

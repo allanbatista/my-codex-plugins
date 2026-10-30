@@ -13,7 +13,7 @@ Leia e siga `../../references/CODEX_ADAPTATION.md` para delegação, isolamento,
 
 Perfil compact → seções de validação/progresso do plan.md; full → validation.md. Não crie ledger duplicado. No compacto, o roteiro integra plan; no full, o autor de plan produz os dois arquivos juntos usando o template/rubrica desta skill. Não despache outra autoria/revisão para roteiro já aprovado. As menções abaixo a validation.md significam o ledger selecionado, exceto o template completo.
 
-Em uso standalone sem plan, o escopo explícito pode ter roteiro próprio em validation.md, sem exigir uma feature completa. Aprovação/evidência existentes são reutilizadas somente pelos critérios de CODEX_ADAPTATION. Modelo/esforço seguem a tabela por papel desse runtime.
+Em uso standalone sem plan, o escopo explícito pode ter roteiro próprio em validation.md, sem exigir uma feature completa. Aprovação/evidência existentes são reutilizadas somente pelos critérios de CODEX_ADAPTATION. Modelo/esforço seguem as instruções aplicáveis conforme CODEX_ADAPTATION.
 
 ### Modos de Operação
 

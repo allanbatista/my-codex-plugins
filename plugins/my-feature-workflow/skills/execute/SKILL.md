@@ -17,7 +17,7 @@ Em delegated, o principal altera somente plan.md, o ledger V# e o manifest exist
 
 No guessing: investigate before delegating or concluding; demand concrete evidence from workers/validators; record a blocker for any premise unconfirmable via file, command, log, test, browser, or user answer. "Done" = practical validation with working evidence on the affected path, not "the code looks right".
 
-Workers e validators recebem o slice da task/lote, paths e evidências pertinentes. Modelo/esforço seguem exclusivamente a tabela por papel de CODEX_ADAPTATION; não herde o esforço do manager por omissão.
+Workers e validators recebem o slice da task/lote, paths e evidências pertinentes. Modelo/esforço seguem as instruções aplicáveis conforme CODEX_ADAPTATION.
 
 ## Workflow
 
@@ -89,7 +89,7 @@ Validation worker:
 
 ```text
 Você é o validator independente deste lote/fase; não implementou seus itens.
-Parâmetros de modelo/esforço: tabela de CODEX_ADAPTATION.
+Parâmetros de modelo/esforço: instruções aplicáveis conforme CODEX_ADAPTATION.
 Leia os critérios/tasks/V# do lote, as fontes necessárias e os resultados dos workers. No compacto, contrato e validação estão no plan.
 Não edite arquivos, implemente correções, execute testes ou comandos de mutação. Inspeção read-only de arquivos, diffs e evidências persistidas é permitida.
 Check the executable/observable evidence already produced: browser, API, consumer, logs, manual smoke, commands with outputs, artifacts.
@@ -102,7 +102,7 @@ Return only `DELEGATION_RESULT` with approved/rejected, evidence checked, and mi
 ## Rules
 
 - Implementação por main em direct ou worker em delegated; aceite por validator independente, sem participação na implementação dos itens.
-- Parâmetros e política de reutilização seguem CODEX_ADAPTATION, incluindo worker low e revisão independente high por default.
+- Parâmetros e política de reutilização seguem CODEX_ADAPTATION.
 - Verificação de ambiente pertence ao produtor; confirmação proporcional na retomada. Limites ficam na message/plano, nunca em parâmetros inexistentes da API.
 - O validator é distinto do produtor; quando houver worker, são children diferentes com contexto mínimo e fork_turns none. Use followup_task para continuidade do mesmo papel/owner.
 - Parallel batches: spawn first, wait after; never serialize independent tasks.

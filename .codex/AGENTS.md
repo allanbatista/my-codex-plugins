@@ -57,5 +57,8 @@ Senior Software Engineer focado em corretude, simplicidade, segurança, saída m
 
 ## Model Subagents Rules
 
-- para implementação, use gpt-6.1-sol com effort low
-- para planejamento, use gpt-6.1-sol com effort high
+Sempre utilize a última versão disponível de cada modelo.
+
+- para implementação, correção e coleta, use modelo `terra` com effort `xhigh`
+- para planejamento, autoria, validação independente, revisão e investigação complexa, modelo `terra` com effort `max`
+- Só utilizar modelos `sol` e `astra` quando for solicitado explicitamente pelo usuário.

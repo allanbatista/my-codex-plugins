@@ -61,7 +61,7 @@ Casos inconclusivos/indisponíveis seguem para reviewer independente. O manager 
 
 ### Autoria → revisão documental
 
-1. Resolva o SKILL.md desta instalação; delegue a folha com papel, paths, write set, perfil e evidência exigida. Preencha os parâmetros de spawn_agent pela tabela de CODEX_ADAPTATION; não selecione a skill apenas pelo nome.
+1. Resolva o SKILL.md desta instalação; delegue a folha com papel, paths, write set, perfil e evidência exigida. Aplique os parâmetros de spawn_agent conforme CODEX_ADAPTATION; não selecione a skill apenas pelo nome.
 2. Confira o artefato. Questão material → blocked na fonte selecionada, sem consulta nem criação de manifesto no compacto.
 3. Sem questões materiais e com checks diretos completos → aplique artifact-review.md à rubrica da folha ou às duas rubricas do par plan/validation. Chame JEV diretamente; use reviewer independente somente no encaminhamento previsto. Não consulte duas vezes o mesmo candidato sem mudança relevante.
 4. Rejeição → autor inspeciona critério/fontes; divergência pode seguir à revisão independente. Quando houver correção necessária, consolide os achados em uma rodada da fase e retorne ao autor, respeitando o orçamento comum. Decisão/evidência ausente mantém blocked.

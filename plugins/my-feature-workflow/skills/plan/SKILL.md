@@ -21,6 +21,8 @@ Invoked by another feature-workflow skill? Run as child `delegate`, contexto mí
 
 Resolva o perfil conforme CODEX_ADAPTATION antes dos pré-requisitos completos. Para `compact`, leia `../../references/COMPACT_PLAN.md`, confira elegibilidade e escreva o plano curto com contrato, tasks, ambiente, V#, orçamento e retomada. Spec/UX/Arch/validation separados não são pré-requisitos.
 
+Em pedido de implementação compacta, execute pode iniciar com o registro mínimo inline de CODEX_ADAPTATION, sem despachar esta autoria nem exigir revisão documental prévia. A primeira fase é fazer funcionar; complete o plano/revisão aplicável após a prova e antes do aceite final. Pedido explícito de planejamento segue a autoria abaixo.
+
 Planeje no checkout/branch atuais quando adequados. Proposta de branch/worktree novo não autoriza sua criação: exige pedido específico ou resposta afirmativa do usuário a uma pergunta explícita. Registre esse pré-requisito antes de planejar execução dependente; não interprete desenvolvimento, isolamento ou paralelismo como autorização.
 
 Orquestrado: retorne draft e a versão produzida; o manager aplica a revisão documental de COMPACT_PLAN e registra o resultado sem chamar novamente o autor. Standalone: faça a consulta e persista o resultado conforme artifact-review.md. Correção substantiva volta à autoria; o workflow-validator aprova os resultados da execução. Pedido só de planejamento encerra aqui; implementação já autorizada continua com execute pela sessão raiz.
@@ -78,7 +80,8 @@ Updated: {YYYY-MM-DD HH:MM}
 - Record real files when they diverge from planned.
 - Record blockers with cause, impact and next action.
 - Do not start implementation if contract, persistence, validation handoff or target files require guessing.
-- Focused automated tests belong to the task worker; the broad suite belongs to the phase-final gate.
+- Ordem por mudança: implementar → provar que funciona no menor fluxo real aplicável, com evidência → criar/atualizar e executar testes de regressão. Planejar roteiro/cobertura antes não antecipa a escrita de testes; testes existentes podem ser executados para diagnóstico/regressão. Documentação/instruções usam conteúdo final/diff.
+- Testes focados pertencem ao produtor após a prova prática; pipeline completo/suíte ampla (como act) somente no gate anterior ao PR ready, nunca por task, commit, push ou draft.
 
 ## Readiness Gates
 
@@ -223,6 +226,7 @@ Confira os critérios verificáveis diretamente e envie os julgamentos semântic
 - [pass/fail] Frontend tasks derive from `ux.md`; backend tasks from `arch.md` (or spec when solution N/A).
 - [pass/fail] `ux`↔`arch`↔`Shared Contract` conflicts resolved in the plan or escalated with explicit `Escalation`.
 - [pass/fail] Write sets, DAG, batches and sync points are explicit and safe.
+- [pass/fail] Tasks preservam implementar → prova prática com evidência → escrita/execução de testes de regressão, sem dispensar CI ou E2E final aplicáveis.
 - [pass/fail] Estimativa inclui produto, testes e preparo; método e custo são proporcionais. Escopo expandido sem autorização bloqueia; orçamento de correções inclui toda a fase.
 - [pass/fail] O par plan/validation mapeia requisitos, tasks e superfícies para V# com método e resultado final observável, cobrindo também a rubrica documental de validation. Roteiro ausente impede liberar execução.
 
@@ -243,8 +247,8 @@ Critério não atendido retorna à autoria; decisão/evidência ausente mantém 
 - Every feature needs `Phase 0: Preflight` and `Readiness Gates`.
 - No full, o mesmo autor produz plan.md e validation.md; roteiro/progresso V# permanecem somente em validation.md. Autoria conjunta não autoriza testes nem resultado pass antecipado.
 - A referenced test that does not exist yet must appear as a planned new file.
-- Não acrescente nova autoria/revisão de validation se o par já estiver aprovado e inalterado. Roteiro ausente ou revisão pending/rejected/inconclusive impede execução.
-- No full suite per task: focused automated tests per task; broad suite/final checks at phase close.
+- Não acrescente nova autoria/revisão de validation se o par já estiver aprovado e inalterado. No full, roteiro ausente ou revisão pending/rejected/inconclusive impede liberar o plano como ready. No compacto autorizado, o registro mínimo permite começar a fazer funcionar conforme CODEX_ADAPTATION, sem antecipar o aceite final.
+- Não planeje pipeline completo/suíte ampla por task ou fechamento de fase funcional; pertencem somente ao gate anterior ao PR ready. Planeje primeiro implementação/prova real e depois testes focados de regressão.
 - Done requires practical working evidence, not code review or diff reading.
 - Parallelize only independent tasks; record dependencies, write sets and sync points.
 - For long-running work, keep checkpoints, evidence and resume point.

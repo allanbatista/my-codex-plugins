@@ -18,15 +18,15 @@ Run in the change's repo and worktree. Follow local instructions (incl. `rtk` sh
 
 ## Delivery loop
 
-Track `head_sha`, `reviewed_sha`, `green_sha`. Any new commit changes `head_sha` → re-review and re-run CI. Antes do merge, atualize o PR head e exija `head_sha == reviewed_sha == green_sha`. Squash gera `merge_sha` distinto: capture-o no GitHub após confirmar MERGED. Merge queue exige também checks obrigatórios do `queue_sha`; a tag aponta ao merge_sha confirmado.
+Rastreie `head_sha`, `reviewed_sha`, `pipeline_sha` e `green_sha`. Novo commit invalida provas/revisão dependentes, sem disparar pipeline durante a correção: mantenha ou retorne o PR a draft, faça funcionar/prove e execute testes focados. Pipeline completo roda somente no gate anterior ao ready do candidato estabilizado; reutilize execução do mesmo SHA com inputs ainda válidos. Antes do merge, exija `head_sha == reviewed_sha == pipeline_sha == green_sha`. Squash gera `merge_sha` distinto: capture-o no GitHub após confirmar MERGED. Merge queue exige também checks obrigatórios do `queue_sha`; a tag aponta ao merge_sha confirmado.
 
 ### 1. Prepare and publish
 
 1. Read repo instructions; check branch, remote, base, status and full diff.
 2. Identify only files belonging to the request. Block if mixed changes cannot be safely separated.
-3. Execute os gates do projeto. Comportamento executável exige E2E atual após a última mudança relevante, com ambiente, entrada/ação, resultado esperado/observado e IDs/artefatos inspecionáveis. Build, mocks e HTTP 2xx isolado não substituem E2E; pré-requisito ausente mantém BLOCKED. Mudança documental usa conteúdo final e diff.
+3. Confira primeiro funcionalidade/prova real e depois testes focados de regressão. Comportamento executável exige E2E atual com ambiente, entrada/ação, resultado esperado/observado e IDs/artefatos inspecionáveis. Build, mocks e HTTP 2xx isolado não substituem E2E; pré-requisito funcional ausente bloqueia o fluxo dependente. Mudança documental usa conteúdo final/diff. Não execute pipeline completo/suíte ampla para criar commit, push ou PR draft.
 4. Add files explicitly, create one focused commit, push the branch without force.
-5. Reuse o PR da branch ou crie um draft com problema, comportamento final, validações e riscos reais. Referencie o ledger V# selecionado (plan compacto ou validation completo). Só este fluxo de entrega promove ready após gates aplicáveis comprovados.
+5. Reuse o PR da branch ou crie um draft com problema, comportamento final, validações e riscos reais. Referencie o ledger V# selecionado (plan compacto ou validation completo). Só este fluxo de entrega promove ready, na etapa 4, após o gate do pipeline; não antecipe esse gate na criação do draft.
 6. Capture number, URL, base, `head_sha`, mergeability and checks with `gh`.
 
 ### 2. Code review via subagent
@@ -71,28 +71,28 @@ Quando a triagem de feedback ou falha continuar semanticamente ambígua, leia [.
 
 Any fix changing `head_sha` invalidates the previous review: return to step 2 for the new SHA. Repeat only while there is progress; the same blocker on the same SHA ends as blocked.
 
-### 4. Monitor and fix CI
+### 4. Pipeline antes de ready e checks de entrega
 
-1. Track all relevant checks of `head_sha` to terminal state; `pending`, `queued` and `in_progress` require waiting.
-2. On failure or flake, get the exact job and log and classify regression/config/infra/flake. Any test failure or flake in CI must be fixed at root cause — reruns are never a fix for tests.
-3. Fix the minimal cause and validate the fix locally with `act` on the same workflow set before re-pushing (GitHub Actions repo). No push on the fixed SHA without this local validation.
-4. `act` does not reproduce the fix or cannot run (missing service, image, secret, runner capability): log the exact reason and evidence, keep the root-cause fix, but do not declare the check fixed.
-5. Only a failure proven external to the repo's code (infra, runner, network) may be rerun once without code changes. Repeated external failure = blocker, never a gate-bypass reason.
-6. Commit and push the fix; return to step 2 because the SHA changed.
-7. Set `green_sha` only when applicable checks are green; `skipped`/`neutral` count only if consistent with the workflow.
-8. No applicable CI for the diff: record evidence; set `green_sha = head_sha` only after all mandatory local gates pass.
+1. Entre neste gate somente após funcionalidade, prova real, testes focados e correções de revisão estabilizados, sem threads acionáveis e com `head_sha == reviewed_sha`. Durante o desenvolvimento/draft, CI automático pode ser inspecionado, mas não dispare/rerode pipeline completo por task, commit, push ou rodada corretiva.
+2. No candidato final, execute uma vez o pipeline completo aplicável, como `act` com o conjunto de workflows de teste do projeto GitHub Actions. Não execute jobs de deploy/publicação localmente. Registre SHA, comando, configuração/inputs relevantes, exit code e evidência. Reuse execução aprovada somente para o mesmo candidato e inputs válidos; defina `pipeline_sha = head_sha` após aprovação. Sem pipeline aplicável, registre a justificativa inspecionável e defina `pipeline_sha = head_sha` somente após os gates locais pertinentes, sem inventar execução.
+3. Falha ou flake exige logs e causa raiz. Retorne à correção funcional/focada em draft, comprove novamente o alcance alterado, escreva/ajuste testes e publique commits autorizados sem exigir `act` antes de cada push. Revise o novo SHA; execute novamente o pipeline somente ao retornar a este gate de ready. Rerun não corrige teste.
+4. Ferramenta/serviço/imagem/segredo/runner indisponível ou reprodução insuficiente mantém ready bloqueado, com motivo exato; preserve a correção e continue trabalho funcional independente autorizado. Não altere workflows/proteções nem use bypass.
+5. Confira os checks remotos já disparados automaticamente no candidato e aguarde os aplicáveis até o estado terminal. Com pipeline local aprovado e demais gates de ready satisfeitos, promova com `gh pr ready`; confirme `isDraft=false` no GitHub. Checks disparados somente pela promoção são acompanhados em seguida, antes do merge; não crie dependência circular para ready.
+6. Somente falha comprovadamente externa ao código (infra/runner/rede) admite um rerun sem alteração, neste gate de entrega. Reincidência mantém bloqueio. Falha de código após ready retorna o PR a draft e à etapa 3; novo candidato precisa de revisão e novo gate de pipeline.
+7. Defina `green_sha` somente com checks aplicáveis aprovados no head atual; `skipped`/`neutral` só contam quando consistentes com o workflow. Sem CI remoto aplicável ao diff, registre a evidência e use `green_sha = head_sha` apenas após os gates locais obrigatórios.
 
 ### 5. Squash merge obrigatório
 
 Merge only when, for the same SHA:
 
-- `head_sha == reviewed_sha == green_sha`;
+- `head_sha == reviewed_sha == pipeline_sha == green_sha`;
+- PR confirmado como ready após o gate de pipeline;
 - no actionable open thread;
 - all local gates and applicable checks pass;
 - mergeability, approvals and base protection are satisfied;
 - E2E comportamental atual cobrindo o código/ambiente/escopo finais; todos os V# aplicáveis pass no ledger selecionado. Prova anterior só é reutilizada com validade demonstrada conforme o runtime; novo commit continua exigindo revisão/CI do head atual.
 
-Se a base exigir atualização, atualize sem descartar trabalho e repita revisão e CI. Use sempre squash; nunca substitua por merge commit ou rebase. Squash desabilitado ou política incompatível mantém BLOCKED, sem alterar proteção nem usar bypass administrativo.
+Se a base exigir atualização, atualize sem descartar trabalho, retorne a draft e refaça a revisão/prova afetadas; repita o pipeline somente no novo gate de ready. Use sempre squash; nunca substitua por merge commit ou rebase. Squash desabilitado ou política incompatível mantém BLOCKED, sem alterar proteção nem usar bypass administrativo.
 
 Antes de incorporar, prepare título e corpo profissionais para o commit squash a partir do diff final e das evidências:
 
@@ -157,6 +157,6 @@ Padrão profissional comum à GitHub Release e ao Discord:
 
 Finish only with one of:
 
-- `DEPLOY COMPLETED`: initial commit, PR, final reviewed SHA, checks e evidência obrigatória de act quando houve correção de CI; blocker de reprodução mantém BLOCKED, squash merge SHA e mensagem conferidos, version tag, run/deployment, smoke, URL/título/corpo da GitHub Release publicada e mensagem terminal no Discord.
+- `DEPLOY COMPLETED`: commit, PR, SHA revisado, pipeline do gate anterior a ready (comando/inputs/resultado ou não aplicabilidade comprovada), promoção confirmada, checks finais, squash merge SHA/mensagem, versão, deploy/smoke, GitHub Release publicada e comunicação terminal quando autorizada. Pipeline/reprodução pendente mantém ready bloqueado.
 - `DEPLOY NOT APPLICABLE`: mesma evidência, incluindo squash e GitHub Release publicada, version tag e filtro/regra que suprimiu o deploy.
 - `BLOCKED`: step, literal error, evidence and required external action.

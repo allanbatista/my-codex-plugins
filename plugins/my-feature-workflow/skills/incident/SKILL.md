@@ -63,7 +63,7 @@ Quando a triagem ou investigação deixar dúvida semântica, o manager/investig
 Antes de qualquer correção implementada:
 
 1. **Formulação ANTES de implementar** — obrigatória: o que validar/testar antes de declarar "tudo corrigido".
-2. Resolva o perfil pelo runtime. Causa conhecida e correção localizada sem decisão estrutural usa plan compacto com contrato, tasks e V#; a revisão documental JEV cobre esse roteiro. Alteração estrutural usa spec, soluções aplicáveis e autoria conjunta de plan/validation no perfil full; manifest é opcional para coordenar a autoria.
+2. Resolva o perfil pelo runtime. Causa conhecida e correção localizada usa registro mínimo compacto em execute e prioriza fazer funcionar/provar; complete roteiro e revisão aplicável depois da prova, antes do aceite final. Não exija JEV, plan ready ou validator disponível para iniciar essa correção autorizada. Alteração estrutural resolve decisões materiais antes dos efeitos dependentes, com fontes full aplicáveis; manifest é opcional.
 3. Preserve E2E afetado e aceite independente. Reuse ambiente/método do projeto, incluindo preparo e revisões no orçamento da fase; não crie uma infraestrutura de validação paralela por padrão.
 
 Reuso por leitura dos `SKILL.md` — nunca emita invocações textuais entre skills. Não duplique as receitas de plan/validation: orquestre-as.
@@ -82,7 +82,7 @@ Aplique esta seção somente quando `Authorized scope` incluir ship. Caso contr�
 
 Reuse `ship-pr-to-deploy` lendo `../ship-pr-to-deploy/SKILL.md` com `read` (aplica inline) no repo da mudança:
 
-- commit → PR → CR via `reviewer` (independente, comentando no PR) → fix/resolver threads → CI → merge do head revisado/aprovado, capturando o merge_sha resultante → tag → deploy → release note Discord em `releases`.
+- fazer funcionar/provar → testes focados → commit/PR draft → CR via `reviewer` independente → fix/resolver threads → pipeline completo somente no gate de ready → ready/checks obrigatórios → squash merge do head revisado/aprovado, capturando merge_sha → tag → deploy → release note autorizada.
 - Alcançar estado terminal com evidência: `DEPLOY COMPLETED`, `DEPLOY NOT APPLICABLE` ou `BLOCKED`. Nunca declarar deploy sem evidência.
 
 ## Monitoramento pós-deploy e gate "tudo corrigido" (g)

@@ -4,6 +4,8 @@ Leia somente ao criar/revisar um plano no perfil `compact` definido em `CODEX_AD
 
 Não crie documentos paralelos para reproduzir estas seções. Use fatos do fluxo afetado, sem varredura de dimensões não relacionadas. Se descobrir decisão material estrutural, retorne o motivo para promoção a `full`; nunca reduza o aceite para caber no perfil.
 
+Em implementação autorizada, execute pode começar com pedido/autorização, resultado esperado, write set/owner e método real de prova, completando este registro e sua revisão aplicável depois de fazer funcionar. Plan ready, revisão documental e validator disponível não são gates de início; aceite final continua independente. Pipeline completo/suíte ampla somente antes do PR ready.
+
 ```markdown
 # {Objetivo} — Plano
 
@@ -39,7 +41,7 @@ Corrections used: 0
 
 - Ambiente existente: {root/branch, ferramentas, URL/portas, DB/schema, fixtures e outputs próprios aplicáveis}
 - Preparação mínima: {passos, resultado esperado, custo/limite; nenhum se já disponível}
-- Pré-requisitos/efeitos: {acesso, autorização e validator independente disponível; ausência bloqueia execução dependente}
+- Pré-requisitos/efeitos: {acesso e autorização necessários ao fluxo real; validator independente exigido no aceite final}
 
 | V# / R#/AC# | Método executável | Resultado final esperado | Status | Evidência + inputs conferidos | Validator |
 |---|---|---|---|---|---|

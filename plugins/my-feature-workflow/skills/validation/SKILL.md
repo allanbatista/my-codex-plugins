@@ -85,6 +85,10 @@ Depois da coleta prática, uma dúvida semântica sobre relato pode usar JEV con
 
 ### 4. Coleta por worker
 
+Na execução de mudanças, a prova prática precede a criação/atualização de testes de regressão, conforme CODEX_ADAPTATION. O roteiro pode ser planejado antes e testes existentes podem ser executados; falha ou bloqueio da prova retorna ao produtor em execute antes da escrita de testes. Planejamento e auditoria de evidências existentes não exigem nova implementação.
+
+Nesta fase, colete o fluxo real e testes focados; não execute pipeline completo/suíte ampla, inclusive `act`, para preencher V# ou fechar lote. Esse gate pertence somente à preparação do PR ready; indisponibilidade dele não bloqueia a implementação/coleta funcional autorizada.
+
 1. Selecione um lote de V# com ambiente/inputs estáveis e métodos autorizados. Reuse prova atual quando código, ambiente, escopo e método corresponderem ao aceite; não reexecute por troca de etapa.
 2. Para itens sem prova suficiente, registre running e delegue ao worker existente com write set, root, roteiro exato, resultado esperado e parâmetros do runtime. Ele confirma pré-requisitos e produz evidência sanitizada, sem corrigir produto nesta skill.
 3. Registre os resultados como pending para conferência independente, com código/revisão, ambiente/config/dados, critérios, comando, artefatos e resultado. Identifique limites e falhas reais; HTTP 2xx isolado não comprova processamento.

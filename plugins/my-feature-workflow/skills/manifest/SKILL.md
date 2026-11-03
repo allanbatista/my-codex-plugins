@@ -19,7 +19,7 @@ Sem achismo: investigue primeiro, cite evidência concreta e registre como block
 
 Selecione `compact` ou `full` pelos critérios de `../../references/CODEX_ADAPTATION.md` antes de criar documentos. Registre a instrução literal em `user-instructions.md`, preservando entradas anteriores.
 
-- `compact`: delegue somente `plan` com pedido, fatos, paths, escopo e perfil. Após o autor, aplique a revisão documental JEV com a rubrica de `../../references/COMPACT_PLAN.md`; persista o resultado e deixe o plano apto para execute quando implementação estiver autorizada. Não crie manifest/spec/UX/Arch/validation paralelos. A sessão raiz também pode usar plan diretamente.
+- `compact`: se implementação já estiver autorizada e não houver decisão material pendente, a sessão raiz segue diretamente para execute com registro mínimo inline, priorizando fazer funcionar/provar; não imponha autoria/JEV prévios de rotina. Em pedido de planejamento, delegue somente plan e revise conforme `../../references/COMPACT_PLAN.md`. Não crie manifest/spec/UX/Arch/validation paralelos; complete registro/revisão aplicável após a prova, antes do aceite final.
 - `full`: aplique o workflow abaixo. Artefatos existentes sem perfil mantêm esse modo. Migração de compacto para completo preserva registros e invalida apenas os critérios afetados.
 - A fonte do progresso é plan; o manifesto completo é índice derivado. Divergência apenas de índice é corrigida pelo manager, sem dispatch de autoria.
 

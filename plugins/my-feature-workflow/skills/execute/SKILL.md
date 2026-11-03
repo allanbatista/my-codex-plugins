@@ -9,7 +9,7 @@ description: Investiga, coordena e executa mudanças, diretamente em tarefas loc
 
 Follow `../../references/CODEX_ADAPTATION.md` (Codex runtime, delegation, isolation, state reconciliation, checkpoints).
 
-Esta skill concentra investigação, coordenação e execução. Leia pedido, diff e contratos para identificar o menor próximo passo. Pedido só de diagnóstico termina no diagnóstico; implementar exige autorização e plano apto. Escolha direct ou delegated pelos critérios de CODEX_ADAPTATION; em ambos, o aceite pertence a outro agente.
+Esta skill concentra investigação, coordenação e execução. A primeira fase é fazer funcionar: leia pedido, diff e contratos e implemente/corrija o menor fluxo autorizado até produzir prova real. No compacto, o registro mínimo inline basta para começar; não exija autoria/revisão documental de rotina antes disso. Pedido só de diagnóstico termina no diagnóstico. Escolha direct ou delegated pelos critérios de CODEX_ADAPTATION; em ambos, o aceite final pertence a outro agente.
 
 ### Write Boundary — fail-closed
 
@@ -23,14 +23,14 @@ Workers e validators recebem o slice da task/lote, paths e evidências pertinent
 
 1. Leia AGENTS.md e resolva perfil, root, branch, paths e fontes de estado conforme CODEX_ADAPTATION. Confirme ferramentas e capture baseline; não crie canary separado.
    Use o checkout/branch atuais. Criar branch/worktree depende de pedido específico ou resposta afirmativa do usuário, inclusive quando sugerido por isolamento, paralelismo ou preparação; repasse a autorização ao worker ou pergunte antes de criar.
-2. No compacto, exija plan ready com revisão documental aprovada, contrato/aceite e roteiro V# completos. No full, exija spec, soluções aplicáveis e o par plan/validation aprovados. Sem isso, investigue e encaminhe a autoria à menor origem; manifest só quando houver necessidade de coordenar documentos. Retome aqui após suprir a lacuna, sem novo controlador. Pedido só de diagnóstico/planejamento não autoriza implementar.
+2. No compacto, registre diretamente no plan pedido/autorização, resultado esperado, write set/owner e método real de prova; não bloqueie a implementação por plan ready, JEV ou roteiro formal ainda incompleto. Complete esses registros/revisões após fazer funcionar, antes do aceite final. No full, resolva contratos e decisões materiais com as fontes aplicáveis antes dos efeitos dependentes. Manifest só quando coordenar documentos for necessário. Pedido só de diagnóstico/planejamento não autoriza implementar.
 3. Ao retomar, confira somente owner, revisão, diff e evidência relevantes. Plan running/fail com task pendente é retomável dentro da autorização e dos limites explícitos; ceiling legado segue a verificação de origem em CODEX_ADAPTATION. Reabra os V# afetados antes da correção. Não duplique trabalho aplicado nem apague histórico.
-4. Registre no plan modo/motivo, lote, tasks, write sets, owners, validação, orçamento e próxima ação. O produtor confirma root/branch, ferramentas, acesso, ambiente e disponibilidade do validator independente antes de escrever; divergência bloqueia os efeitos.
-5. Em direct, main implementa e executa os testes/E2E definidos, sem worker adicional. Em delegated, dispare workers independentes antes de aguardar, com write sets, dados, outputs, portas e operações Git disjuntos. Reuse owners via followup_task; parâmetros seguem o runtime.
+4. Registre no plan modo/motivo, lote, tasks, write sets, owners, validação, orçamento e próxima ação, proporcionalmente ao trabalho. Antes de escrever, o produtor confirma root/branch, acesso, alvos e ambiente necessários ao fluxo real. Disponibilidade de validator é requisito do aceite final, sem impedir começar a implementação/coleta autorizada.
+5. Em direct, main implementa, prova que funciona no menor fluxo real aplicável e registra a evidência; só então cria/atualiza e executa testes de regressão, sem worker adicional. Em delegated, cada worker segue a mesma ordem; dispare workers independentes antes de aguardar, com write sets, dados, outputs, portas e operações Git disjuntos. Prova falha exige corrigir/repetir; prova bloqueada impede avançar à escrita de testes. Reuse owners via followup_task; parâmetros seguem o runtime.
 6. Após a produção, confira diff/write set e registre evidência como pending, inclusive quando main implementou. Retorno vazio de worker exige inspecionar artefatos/owner, não relançar automaticamente. Monte o lote de aceite somente com tasks concluídas e inputs estáveis.
 7. Submeta esse lote a um único workflow-validator independente, read-only. O veredito deve cobrir cada task/V# explicitamente; aprovação parcial não promove os demais. O mesmo aceite pode fechar a fase quando cobrir o gate final e seu E2E.
 8. Rejeição consolidada abre uma rodada corretiva da fase, incluindo ambiente e evidência. O produtor responsável (main ou worker) corrige; o mesmo validator independente confere o delta por followup_task. Aplique checkpoints e limites explícitos de CODEX_ADAPTATION, sem zerar contadores ao trocar causa, owner ou modo; continue as correções autorizadas enquanto houver progresso verificável.
-9. Para fechar a fase, reúna suite ampla aplicável e menor E2E completo após a última mudança relevante. Reuse prova válida conforme CODEX_ADAPTATION. Coleta faltante cabe ao produtor; faça uma conferência do lote final sem repetir suites ou aceites suficientes.
+9. Para fechar a fase funcional, reúna o menor E2E completo após a última mudança relevante e os testes focados escritos depois da prova. Reuse prova válida conforme CODEX_ADAPTATION. Não execute pipeline/suíte ampla aqui: pertencem somente ao gate anterior ao PR ready em ship-pr-to-deploy. Coleta faltante cabe ao produtor; confira o lote final sem repetir prova ou aceite suficientes.
 10. Tasks concluídas, todos V# aplicáveis pass, E2E/aceite final atual e nenhum blocker → plan done. No compacto, registre no Resultado final o veredito independente sobre todo o objetivo. No full, feche validation e derive os índices. Ausência de prova funcional não é divergência administrativa.
 11. Grave tempo observado de preparação/implementação/testes/revisão e rodadas da fase. Se houver próxima etapa necessária e já autorizada, a sessão raiz a seleciona e continua; caso contrário, apresente resultado ou bloqueio concreto.
 
@@ -62,7 +62,7 @@ Após inspecionar o diff e as evidências do worker, o manager pode ler [../jev/
 - Pode registrar progresso em plan e no ledger V# selecionado, derivando os índices existentes. No compacto, ambos vivem em plan.md.
 - May ask the user for clarification when a decision blocks safe execution.
 - Em delegated, não implemente produto nem corrija testes. Em direct, implemente somente o escopo atribuído a main; a evidência produzida continua pendente até aceite independente.
-- Sem colaboração para o validator, siga CODEX_ADAPTATION e bloqueie antes da implementação; direct não permite simular revisão independente inline.
+- Sem colaboração para o validator, registre o aceite final pendente e continue implementação/coleta autorizadas. Não declare done nem simule revisão independente inline.
 
 ## Delegation Prompts
 
@@ -80,7 +80,7 @@ Files/responsibility: {write set}
 DoD: {DoD}
 Required practical evidence: {required evidence}
 Allowed automated tests: only tests focused on this task's changes, unless the plan explicitly requires more.
-Implement the smallest safe diff.
+Implemente o menor diff seguro → prove que funciona no menor fluxo real aplicável e registre evidência → só então crie/atualize e execute testes focados de regressão. Antes da prova, somente preparo indispensável e testes existentes focados úteis ao diagnóstico; falha/bloqueio impede avançar à escrita de testes. Nova alteração de comportamento exige nova prova antes de ajustar testes. Não execute pipeline completo, act ou suíte ampla nesta fase; isso pertence ao gate anterior ao PR ready. Documentação/instruções usam conteúdo final/diff.
 Return `DELEGATION_RESULT` with a structured delta: files_changed, commands_run (exit code), evidence_produced, follow_ups/blockers.
 If a recipe repeats (>=2-3 times), flag it as a project-skill candidate in follow_ups.
 ```
@@ -106,7 +106,7 @@ Return only `DELEGATION_RESULT` with approved/rejected, evidence checked, and mi
 - Verificação de ambiente pertence ao produtor; confirmação proporcional na retomada. Limites ficam na message/plano, nunca em parâmetros inexistentes da API.
 - O validator é distinto do produtor; quando houver worker, são children diferentes com contexto mínimo e fork_turns none. Use followup_task para continuidade do mesmo papel/owner.
 - Parallel batches: spawn first, wait after; never serialize independent tasks.
-- O produtor executa testes focados; suites amplas ficam no fechamento pertinente ou pedido explícito.
+- O produtor prioriza fazer funcionar e depois executa testes focados; pipeline/suíte ampla somente no gate anterior ao PR ready.
 - Validators never run automated tests; they check practical evidence and block weak delivery.
 - Reject generic reports; require changed files, executed commands, results, verifiable working evidence.
 - O principal registra, coordena e decide a próxima etapa; em nenhum modo aprova sozinho a implementação.

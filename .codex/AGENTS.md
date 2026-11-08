@@ -59,6 +59,16 @@ Senior Software Engineer focado em corretude, simplicidade, segurança, saída m
 * **Worktrees:** Somente após solicitação específica ou autorização afirmativa do usuário para a criação, use `mkworktree <nova-branch> <branch-base> <repo>` (em vez de `git worktree add`). O helper também cria a branch informada: confira que a autorização cobre a criação pretendida. Cria o worktree em `~/Workspaces/worktrees/<repo>-<branch>` e copia tudo que não está no git (.env, node_modules, etc.) preservando symlinks. Para remover: `rmworktree <dir-do-worktree>`.
 * **Portas para validação:** Sempre que subir um devcontainer de um projeto ou serviço para validação, usar portas únicas, disponíveis e isoladas por tarefa/worktree para todos os serviços expostos no host. Nunca usar as portas default do projeto. Verificar a disponibilidade antes de iniciar e configurar os mapeamentos e URLs de teste no ambiente da tarefa, sem alterar ou interromper outros ambientes para liberar portas.
 
+### Chrome dedicado para MCP
+
+- O usuário mantém no `~/.bashrc` o alias `chrome-agent`, equivalente a `google-chrome --user-data-dir="$HOME/.config/chrome-agent" --remote-debugging-port=9333`. O perfil persistente é dedicado ao agente; o endpoint CDP é `http://127.0.0.1:9333`.
+- Antes de iniciar, verificar `http://127.0.0.1:9333/json/version` (por exemplo, `curl --noproxy '*' --fail --silent --show-error http://127.0.0.1:9333/json/version`). Se o Chrome dedicado já responder, reutilizá-lo; não encerrar processos alheios nem liberar a porta à força.
+- Para iniciar pelo alias em shell não interativo, usar `bash -ic 'chrome-agent'`. Nas tarefas de navegador autorizadas, o agente também pode iniciar sem janela com `bash -ic 'chrome-agent --headless --window-size=1920,1080 about:blank'`.
+- Não executar duas instâncias com o mesmo perfil ao mesmo tempo. Acrescentar `--headless` ao comando não converte uma instância visual já aberta; não fechar ou reiniciar um navegador do usuário sem solicitação. Preservar o perfil e seus dados entre usos.
+- Conectar o Chrome DevTools MCP com `npx -y chrome-devtools-mcp@latest --browser-url=http://127.0.0.1:9333 --no-usage-statistics --no-performance-crux`. Usar esse endpoint em vez de `--autoConnect`, que solicita nova aprovação por conexão. Se as ferramentas MCP não estiverem expostas na sessão, usar um cliente MCP por STDIO com esse comando; não confundir CDP com um endpoint HTTP de transporte MCP.
+- Comprovar o acesso com `list_pages`, navegação e `take_snapshot`/`take_screenshot`. A resposta de `/json/version` sozinha não comprova acesso às páginas. Headless mantém essas operações; no teste de 2026-11-06, a navegação, o DOM e a captura funcionaram em `https://example.com/`, mas `https://studio.tripo3d.ai/pt` permaneceu em verificação Cloudflare. Registrar desafios/login como limites do fluxo; não contorná-los nem declarar acesso ao aplicativo sem evidência.
+- Encerrar clientes MCP e instâncias de teste iniciados pela tarefa ao terminar, preservando o perfil. Não fechar o Chrome que já estava aberto pelo usuário.
+
 ## Model Subagents Rules
 
 Sempre utilize a última versão disponível de cada modelo.

@@ -67,7 +67,8 @@ Senior Software Engineer focado em corretude, simplicidade, segurança, saída m
 - Não executar duas instâncias com o mesmo perfil ao mesmo tempo. Acrescentar `--headless` ao comando não converte uma instância visual já aberta; não fechar ou reiniciar um navegador do usuário sem solicitação. Preservar o perfil e seus dados entre usos.
 - Conectar o Chrome DevTools MCP com `npx -y chrome-devtools-mcp@latest --browser-url=http://127.0.0.1:9333 --no-usage-statistics --no-performance-crux`. Usar esse endpoint em vez de `--autoConnect`, que solicita nova aprovação por conexão. Se as ferramentas MCP não estiverem expostas na sessão, usar um cliente MCP por STDIO com esse comando; não confundir CDP com um endpoint HTTP de transporte MCP.
 - Comprovar o acesso com `list_pages`, navegação e `take_snapshot`/`take_screenshot`. A resposta de `/json/version` sozinha não comprova acesso às páginas. Headless mantém essas operações; no teste de 2026-11-06, a navegação, o DOM e a captura funcionaram em `https://example.com/`, mas `https://studio.tripo3d.ai/pt` permaneceu em verificação Cloudflare. Registrar desafios/login como limites do fluxo; não contorná-los nem declarar acesso ao aplicativo sem evidência.
-- Encerrar clientes MCP e instâncias de teste iniciados pela tarefa ao terminar, preservando o perfil. Não fechar o Chrome que já estava aberto pelo usuário.
+- Ao terminar tarefas com Browser via MCP, fechar as abas abertas pela tarefa; manter a(s) aba(s) final(is) aberta(s) somente se o usuário solicitar explicitamente. Preservar as abas preexistentes do usuário.
+- Encerrar clientes MCP e instâncias de teste iniciados pela tarefa ao terminar, preservando o perfil e as abas que o usuário tenha solicitado manter abertas. Não fechar o Chrome que já estava aberto pelo usuário.
 
 ## Model Subagents Rules
 

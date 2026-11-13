@@ -5,7 +5,7 @@ description: "Manager de incidente e causa raiz na sessão raiz: descobre erros 
 
 # Incidente em Produção
 
-Manager de operação na **sessão raiz** que generaliza o fluxo de incidente em produção, orquestrando (por `read`) as skills do workflow do pacote: `../plan/SKILL.md`, `../validation/SKILL.md`, `../execute/SKILL.md`, `../ship-pr-to-deploy/SKILL.md`, `../memory/SKILL.md` e `../discord-webhook-messages/SKILL.md`. Correções seguem execute, com produtor definido pelo modo direct/delegated e aceite por workflow-validator independente. Direct só atende correções locais elegíveis; operações produtivas/destrutivas permanecem fora desse modo e exigem sua autorização própria.
+Manager de operação na **sessão raiz** que generaliza o fluxo de incidente em produção, orquestrando (por `read`) as skills do workflow do pacote: `../plan/SKILL.md`, `../validation/SKILL.md`, `../execute/SKILL.md`, `../ship-pr-to-deploy/SKILL.md` e `../memory/SKILL.md`. Correções seguem execute, com produtor definido pelo modo direct/delegated e aceite por workflow-validator independente. Direct só atende correções locais elegíveis; operações produtivas/destrutivas permanecem fora desse modo e exigem sua autorização própria.
 
 Paths `../<skill>/SKILL.md` são relativos ao diretório desta skill, nunca ao cwd do produto.
 
@@ -82,7 +82,7 @@ Aplique esta seção somente quando `Authorized scope` incluir ship. Caso contr�
 
 Reuse `ship-pr-to-deploy` lendo `../ship-pr-to-deploy/SKILL.md` com `read` (aplica inline) no repo da mudança:
 
-- fazer funcionar/provar → testes focados → commit/PR draft → CR via `reviewer` independente → fix/resolver threads → pipeline completo somente no gate de ready → ready/checks obrigatórios → squash merge do head revisado/aprovado, capturando merge_sha → tag → deploy → release note autorizada.
+- fazer funcionar/provar → testes focados → commit/PR draft → CR via `reviewer` independente → fix/resolver threads → pipeline completo somente no gate de ready → ready/checks obrigatórios → squash merge do head revisado/aprovado, capturando merge_sha → tag → deploy → GitHub Release.
 - Alcançar estado terminal com evidência: `DEPLOY COMPLETED`, `DEPLOY NOT APPLICABLE` ou `BLOCKED`. Nunca declarar deploy sem evidência.
 
 ## Monitoramento pós-deploy e gate "tudo corrigido" (g)
@@ -96,8 +96,7 @@ Rollback exige alvo SHA/versão, impacto, procedimento versionado e autorizaçã
 ## Encerramento (h)
 
 1. Memória: somente quando decisão/contrato/procedimento durável estiver no escopo autorizado; leia `../memory/SKILL.md` e delegue o write set. Caso contrário, registre candidato ou not-applicable.
-2. Discord: somente o principal envia uma mensagem terminal conforme `../discord-webhook-messages/SKILL.md`. Se ship já publicou, não envie outra.
-3. **Final Response** com evidências: o que estava errado (mensagens/classificação), causa raiz (com hipótese+confirmação), a correção aplicada (plano, itens do validation aprovados) e as evidências pré/pós-deploy (contagens, tendências, gate aprovado).
+2. **Final Response** com evidências: o que estava errado (mensagens/classificação), causa raiz (com hipótese+confirmação), a correção aplicada (plano, itens do validation aprovados) e as evidências pré/pós-deploy (contagens, tendências, gate aprovado).
 
 ## Regras
 

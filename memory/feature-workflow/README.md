@@ -2,7 +2,7 @@
 
 ## Responsabilidade
 
-Mapear as skills Codex de autoria, execução, validação, incidentes, memória, entrega, comunicação e worktrees, mantendo os relacionamentos entre os componentes verificáveis.
+Mapear as skills Codex de autoria, execução, validação, incidentes, memória, entrega e worktrees, mantendo os relacionamentos entre os componentes verificáveis.
 
 ## Componentes
 
@@ -20,7 +20,6 @@ Mapear as skills Codex de autoria, execução, validação, incidentes, memória
 - [MANAGER_GUARD.md](./MANAGER_GUARD.md): gates do manager.
 - [MEMORY.md](./MEMORY.md): playbook de memória técnica.
 - [SHIP_PR_TO_DEPLOY.md](./SHIP_PR_TO_DEPLOY.md): entrega até deploy.
-- [DISCORD.md](./DISCORD.md): mensagens e threads Discord.
 - [WEBSEARCH.md](./WEBSEARCH.md): busca web fundamentada.
 - [WORKTREE.md](./WORKTREE.md): isolamento de worktrees, SQLite e portas.
 
@@ -56,7 +55,6 @@ flowchart LR
   Mode -->|delegated| Worker
   Execute --> Validator
   Ship --> Reviewer
-  Ship --> Discord
   Execute -->|operação autorizada| Worktree
   Memory --> MemoryDir[(memory/<dominio>/)]
 ```

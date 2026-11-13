@@ -235,7 +235,9 @@ Critério não atendido ou inconclusivo segue o encaminhamento de artifact-revie
 - Esta skill não corrige produto: em sua coleta própria, worker executa e validator audita. Execute pode fornecer evidência produzida diretamente por main quando elegível; ela exige o mesmo aceite independente e não deve ser repetida só por mudar de skill.
 - Formulário prévio obrigatório: nunca execute validações sem o `Validation Plan` estruturado.
 - A cobertura deriva das superfícies da spec/escopo. Comportamento executável exige o menor E2E completo; API, browser, workers, banco e storage só quando aplicáveis. CLI usa execução e artefatos reais. Documentação usa conteúdo final e diff. Registre `not-applicable` com motivo.
-- Frontend aplicável usa Browser real com URL, ações, DOM/screenshot e efeitos observados. Backend correlaciona requisição HTTP até processamento e persistência final.
+- Frontend aplicável usa Browser real com URL, ações, estado DOM e efeitos observados. Backend correlaciona requisição HTTP até processamento e persistência final.
+- Mudança visual no frontend exige screenshot do resultado no fluxo real alterado, vinculado ao V# no ledger. A legenda identifica o que mudou, ambiente/URL, ação e resultado esperado/observado. Registre antes/depois quando necessário para demonstrar a diferença.
+- Screenshot complementa a prova funcional; DOM isolado não substitui o print de uma mudança visual. Sem efeito visual, registre `Screenshot: not-applicable` com justificativa, mantendo as demais evidências aplicáveis.
 - Redija tokens, cookies, credenciais, URIs e dados pessoais antes de persistir evidência.
 - Evidência real obrigatória: "parece certo", leitura de diff ou resumo genérico não são evidências. Exija stdout/stderr relevante e sanitizado, exit codes, responses de API e confirmação de estado de tela.
 - Falhas de produto retornam a execute para correção autorizada; depois, revalide os itens afetados. Não amplie escopo para obter aprovação.

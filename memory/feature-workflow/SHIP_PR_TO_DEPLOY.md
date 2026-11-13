@@ -12,7 +12,7 @@ Publicar mudanças locais até o deploy: PR, CR independente, CI, merge, tag de 
 ## Relações
 
 - Delega CR ao agent builtin `reviewer` (read-only, `context: fresh`) via ferramenta `subagent`.
-- Publica release note profissional e padronizada (título editorial, resumo, seções categorizadas e detalhes técnicos com SemVer) via `plugins/my-feature-workflow/skills/discord-webhook-messages/scripts/discord_message.py` no canal `releases`.
+- Publica GitHub Release profissional e padronizada (título editorial, resumo, seções categorizadas e detalhes técnicos com SemVer).
 
 ## Fluxo
 

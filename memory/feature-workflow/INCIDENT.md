@@ -24,5 +24,4 @@ Identificar alvo/escopo → investigador coleta e confirma causa → plano/rotei
 - `plugins/my-feature-workflow/skills/execute/SKILL.md`
 - `plugins/my-feature-workflow/skills/ship-pr-to-deploy/SKILL.md`
 - `plugins/my-feature-workflow/skills/memory/SKILL.md`
-- `plugins/my-feature-workflow/skills/discord-webhook-messages/SKILL.md`
 - `plugins/my-feature-workflow/references/CODEX_ADAPTATION.md`

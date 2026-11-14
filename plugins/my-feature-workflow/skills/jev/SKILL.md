@@ -1,6 +1,6 @@
 ---
 name: jev
-description: Usa JEV da TypeSafe via OpenRouter para julgamentos tipados, incluindo revisão documental do workflow. Use como `$my-feature-workflow:jev` para perguntas delimitadas com Choice, Noul ou Score; não para gerar texto ou substituir validações determinísticas e E2E.
+description: Julgamentos tipados com JEV via OpenRouter. Use para perguntas delimitadas, revisão documental ou revisão semântica de código e testes com coleta AST; não substitui validações determinísticas e E2E.
 ---
 
 # JEV via OpenRouter
@@ -8,6 +8,8 @@ description: Usa JEV da TypeSafe via OpenRouter para julgamentos tipados, inclui
 Use JEV para julgar conteúdo com perguntas delimitadas e respostas tipadas. O agente formula perguntas e interpreta resultados; o código do fluxo continua responsável por regras, autorização e efeitos externos. Não introduza um gate obrigatório em tarefas não solicitadas.
 
 Para a revisão de `spec`, `ux`, `arch`, `plan` e do roteiro de `validation`, leia [references/artifact-review.md](references/artifact-review.md): uma consulta substitui o guardian documental de rotina, com revisão independente para casos inconclusivos. Nos demais usos, JEV permanece consultivo.
+
+Para revisar código/testes, leia [references/code-review.md](references/code-review.md). `scripts/review_code.py` coleta blocos completos por AST, alteração e contexto mínimo; usa somente JEV e devolve respostas independentes por pergunta do checklist, sem veredito global. Não envie execução/logs de testes. O fluxo `ship-pr-to-deploy` inclui esta etapa; consultas avulsas exigem pedido/autorização.
 
 ## Quando usar
 
@@ -54,7 +56,7 @@ python3 "$JEV_SKILL_DIR/scripts/jev.py" --request request.json --model typesafe/
 
 ## Uso consultivo por outras skills
 
-Esta seção cobre os usos fora da revisão documental de artifact-review.md; não acrescente uma consulta consultiva antes da consulta documental sobre os mesmos critérios.
+Esta seção cobre consultas avulsas, fora da revisão documental e da revisão de código integrada à entrega; não acrescente consultas sobre os mesmos critérios.
 
 - Consulte quando houver dúvida semântica concreta após ler as fontes: aderência ao pedido, cobertura, contradição ou classificação entre opções definidas. Não consulte para confirmar paths, contagens, statuses, permissões ou resultados de comandos.
 - A skill chamadora lê este arquivo pelo path relativo à própria instalação e aplica o helper; emitir `$my-feature-workflow:jev` no texto não executa a consulta. Envie JSON por stdin (`--request -`) quando arquivos auxiliares extrapolarem o write set. Registre o resultado apenas no artefato já autorizado, ou no retorno da tarefa quando não houver artefato.

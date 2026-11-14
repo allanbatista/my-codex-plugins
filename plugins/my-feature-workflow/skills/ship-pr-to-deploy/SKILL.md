@@ -18,7 +18,7 @@ Run in the change's repo and worktree. Follow local instructions (incl. `rtk` sh
 
 ## Delivery loop
 
-Rastreie `head_sha`, `reviewed_sha`, `pipeline_sha` e `green_sha`. Novo commit invalida provas/revisão dependentes, sem disparar pipeline durante a correção: mantenha ou retorne o PR a draft, faça funcionar/prove e execute testes focados. Pipeline completo roda somente no gate anterior ao ready do candidato estabilizado; reutilize execução do mesmo SHA com inputs ainda válidos. Antes do merge, exija `head_sha == reviewed_sha == pipeline_sha == green_sha`. Squash gera `merge_sha` distinto: capture-o no GitHub após confirmar MERGED. Merge queue exige também checks obrigatórios do `queue_sha`; a tag aponta ao merge_sha confirmado.
+Rastreie `head_sha`, `jev_sha`, `reviewed_sha`, `pipeline_sha` e `green_sha`. Novo commit invalida provas/revisão dependentes, sem disparar pipeline durante a correção: mantenha ou retorne o PR a draft, faça funcionar/prove e execute testes focados. Pipeline completo roda somente no gate anterior ao ready do candidato estabilizado; reutilize execução do mesmo SHA com inputs ainda válidos. Antes do merge, exija `head_sha == jev_sha == reviewed_sha == pipeline_sha == green_sha`. Squash gera `merge_sha` distinto: capture-o no GitHub após confirmar MERGED. Merge queue exige também checks obrigatórios do `queue_sha`; a tag aponta ao merge_sha confirmado.
 
 ### 1. Prepare and publish
 
@@ -36,7 +36,30 @@ Rastreie `head_sha`, `reviewed_sha`, `pipeline_sha` e `green_sha`. Novo commit i
 - Mudança visual no frontend exige screenshot do resultado real com legenda; antes/depois quando necessário. Aplique as regras de `../validation/SKILL.md`. Sem efeito visual, justifique `Screenshot: not-applicable` e apresente as evidências pertinentes à alteração.
 - Mantenha a seção atualizada para o candidato revisado; reutilize somente provas ainda válidas. Evidência obrigatória ausente, inacessível ou incompatível com o candidato fica pendente e impede promover ready.
 
-### 2. Code review via subagent
+### 2. Revisão semântica e independente
+
+#### Perguntas por bloco com JEV
+
+Execute esta etapa em toda entrega autorizada, após a prova real/testes focados da etapa 1 satisfeitos e antes do reviewer independente. Esta revisão JEV e seu processamento externo pago já foram solicitados pelo usuário; não peça a mesma autorização novamente. Leia [../jev/SKILL.md](../jev/SKILL.md) e [../jev/references/code-review.md](../jev/references/code-review.md). A consulta cabe ao manager.
+
+1. Fixe `head_sha` e `base_sha` (merge-base do candidato com a base do PR). Confira o inventário completo do diff. Resolva `JEV_SKILL_DIR` para `../jev` desta instalação, confirme Git/Python e, para JS/TS, Node/SDK TypeScript. Use o helper desta instalação atualizada.
+2. Prepare `contract_file` temporário com apenas requisito/contrato aprovado necessário à leitura. O input não contém execução de testes, logs, histórico do PR nem conclusões do agente. Testes já passaram na etapa anterior; aqui o JEV lê o teste e julga suas asserções/mocks/contrato pelas perguntas do checklist.
+3. Colete sem cobrança e inspecione blocos completos, perguntas e contexto. O comando abaixo cobre o diff; se houver formatos sem parser, use `--path` repetido para TODOS os arquivos suportados e registre os demais para revisão independente, sem alegar cobertura AST deles. Não omita arquivo suportado nem falha de sintaxe/coleta. Se necessário, forneça `--typescript-module` e `--context` com trechos direcionados pelo ID da unidade:
+
+```bash
+python3 "$JEV_SKILL_DIR/scripts/review_code.py" \
+  --repo "$repo" --base "$base_sha" --candidate "$head_sha" \
+  --contract "$contract_file" > "$prepared_file"
+python3 "$JEV_SKILL_DIR/scripts/review_code.py" \
+  --repo "$repo" --base "$base_sha" --candidate "$head_sha" \
+  --contract "$contract_file" --submit > "$result_file"
+```
+
+4. Use os mesmos argumentos de escopo/contexto nos dois comandos. Confira exit code, status e todas as unidades/respostas do JSON. `reviewed` confirma recebimento, não aprovação. Sem blocos atuais suportados, registre `not_applicable` e o inventário; isso não dispensa o reviewer. Falta de chave/SDK, coleta incompleta ou erro da API mantém esta etapa pendente, preservando respostas/custos recebidos.
+5. Leia cada resposta e probabilidade contra as fontes. Não há `needs_change` ou veredito global. Corrija apenas problemas confirmados dentro do pedido, com YAGNI; não refatore por tamanho isolado ou por um `true`. Se faltar evidência, obtenha a definição/consumidor/contrato necessário e consulte com esse contexto adicional. Não repita o mesmo input até obter resposta favorável; dúvida material sem fonte permanece pendente.
+6. Correção exige prova/testes focados, novo commit/SHA e nova coleta das unidades afetadas; respostas só podem ser reutilizadas após conferir igualdade de bloco/diff, contrato, contexto, perguntas e modelo por `input_sha256`. Registre SHA, hashes, perguntas/respostas, ID/modelo/custo e interpretação nas evidências autorizadas. Defina `jev_sha = head_sha` somente depois de interpretar todas as unidades aplicáveis do candidato atual, ou justificar não aplicabilidade. Isso registra a etapa realizada, sem substituir `reviewed_sha`, CI ou E2E.
+
+#### Reviewer independente
 
 Leia `../../references/CODEX_ADAPTATION.md` desta instalação e delegue reviewer independente com os parâmetros aplicáveis, repo/PR/head_sha e contrato abaixo, sem conclusões esperadas. Pode reutilizar o reviewer existente por followup_task para novo SHA; isso não dispensa revisão atual nem publicação no GitHub. Confira o diff após o retorno.
 
@@ -82,7 +105,7 @@ Any fix changing `head_sha` invalidates the previous review: return to step 2 fo
 
 ### 4. Pipeline antes de ready e checks de entrega
 
-1. Entre neste gate somente após funcionalidade, prova real, testes focados e correções de revisão estabilizados, sem threads acionáveis, com evidências do PR conferidas pelo reviewer e `head_sha == reviewed_sha`. Durante o desenvolvimento/draft, CI automático pode ser inspecionado, mas não dispare/rerode pipeline completo por task, commit, push ou rodada corretiva.
+1. Entre neste gate somente após funcionalidade, prova real, testes focados e correções de revisão estabilizados, sem threads acionáveis, com evidências do PR conferidas pelo reviewer e `head_sha == jev_sha == reviewed_sha`. Durante o desenvolvimento/draft, CI automático pode ser inspecionado, mas não dispare/rerode pipeline completo por task, commit, push ou rodada corretiva.
 2. No candidato final, execute uma vez o pipeline completo aplicável, como `act` com o conjunto de workflows de teste do projeto GitHub Actions. Não execute jobs de deploy/publicação localmente. Registre SHA, comando, configuração/inputs relevantes, exit code e evidência. Reuse execução aprovada somente para o mesmo candidato e inputs válidos; defina `pipeline_sha = head_sha` após aprovação. Sem pipeline aplicável, registre a justificativa inspecionável e defina `pipeline_sha = head_sha` somente após os gates locais pertinentes, sem inventar execução.
 3. Falha ou flake exige logs e causa raiz. Retorne à correção funcional/focada em draft, comprove novamente o alcance alterado, escreva/ajuste testes e publique commits autorizados sem exigir `act` antes de cada push. Revise o novo SHA; execute novamente o pipeline somente ao retornar a este gate de ready. Rerun não corrige teste.
 4. Ferramenta/serviço/imagem/segredo/runner indisponível ou reprodução insuficiente mantém ready bloqueado, com motivo exato; preserve a correção e continue trabalho funcional independente autorizado. Não altere workflows/proteções nem use bypass.
@@ -94,7 +117,7 @@ Any fix changing `head_sha` invalidates the previous review: return to step 2 fo
 
 Merge only when, for the same SHA:
 
-- `head_sha == reviewed_sha == pipeline_sha == green_sha`;
+- `head_sha == jev_sha == reviewed_sha == pipeline_sha == green_sha`;
 - PR confirmado como ready após o gate de pipeline;
 - no actionable open thread;
 - all local gates and applicable checks pass;

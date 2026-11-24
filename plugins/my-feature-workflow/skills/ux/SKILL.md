@@ -161,7 +161,7 @@ Antes da revisão ou handoff, persista em `ux.md` somente deltas ainda não regi
 - Source of truth is the file, not context. Write the delta to `ux.md` before moving on (write-before-forget).
 - Context holds only: feature dir, current requirement/screen, open blockers, next action. Everything else is a pointer, re-read on demand.
 - Compacting = projecting to pointers, never inventing. A summary never upgrades status. On divergence, the file wins.
-- Retorne padrões duráveis ao manager como candidatos; não edite `AGENTS.md`, skills ou arquivos fora da feature.
+- Não edite `AGENTS.md`, skills ou arquivos fora da feature.
 
 ## Context Isolation
 

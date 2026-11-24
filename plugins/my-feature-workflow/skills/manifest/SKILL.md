@@ -133,7 +133,6 @@ Authorship budget: {none | limite explícito e origem; transferir ao plan sem du
 - **User Scope Gate** is mandatory on any spec expansion beyond the literal request: never dispatch `validation` or execution without `Scope confirmed by user` recorded in the manifest. A revisão documental nunca substitui confirmação do usuário.
 - **Rodadas e limites**: aplique checkpoints e limites explícitos de CODEX_ADAPTATION, incluindo correções de todos os artefatos e do preparo. Três rodadas não exigem nova autorização. Troca de artefato/causa não zera o contador; transfira-o ao plan quando disponível.
 - Aplique a invalidação por impacto de CODEX_ADAPTATION: requisito/decisão/método alterado reabre somente artefatos e critérios dependentes. Aprovações não afetadas permanecem válidas; alterações administrativas não exigem nova autoria.
-- Registre candidatos duráveis no manifesto; promoção para AGENTS, skills ou ADR exige task autorizada via worker.
 - Input existente → confira revisão, escopo, aprovações e evidência. Reuse fontes válidas; corrija somente divergências confirmadas, sem reescrita ou nova consulta por rotina.
 - Não marque done com questão, blocker, evidência pendente, revisão rejected/pending/inconclusive ou retomada indefinida nas fontes.
 - Execution, operational resumption or worker-coordination requests → route to `$my-feature-workflow:execute`.
@@ -148,7 +147,7 @@ Antes do lote/handoff, registre o delta na fonte de estado: plan no compacto; ma
 - Context keeps only: feature dir, current artifact/step, open blockers, next action. Everything else is a pointer (path + resume point), re-read on demand.
 - Antes do handoff, persista fontes e referências de resultado; derive o índice quando existir. No compacto, não crie manifesto.
 - Compacting = projecting into pointers, never inventing. A summary never upgrades status. On divergence, the file wins; re-read.
-- No fechamento, retorne candidatos duráveis; não edite arquivos fora da feature.
+- No fechamento, não edite arquivos fora da feature.
 
 ## Context Isolation
 

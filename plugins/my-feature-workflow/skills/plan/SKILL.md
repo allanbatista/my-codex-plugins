@@ -278,7 +278,6 @@ Antes do lote/revisão/handoff, registre o delta relevante em plan.md, incluindo
 - Context holds only: feature dir, current phase/task, open blockers, next action. Everything else is a pointer (path + resume point) re-read on demand.
 - Before handing off/compacting: ensure real resume point/evidence in file; collapse `Execution Ledger` to last 10 + per-phase rollup; discard subagent transcripts (keep only {files, commands, evidence}).
 - Compact = project into pointers, never invent. A summary never upgrades status (pending→done). On divergence, the file wins; re-read.
-- Registre candidatos duráveis no plano; promoção para documentação ou skills de projeto exige task autorizada.
 
 ## Context Isolation
 

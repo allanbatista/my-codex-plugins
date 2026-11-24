@@ -5,7 +5,7 @@ description: "Manager de incidente e causa raiz na sessão raiz: descobre erros 
 
 # Incidente em Produção
 
-Manager de operação na **sessão raiz** que generaliza o fluxo de incidente em produção, orquestrando (por `read`) as skills do workflow do pacote: `../plan/SKILL.md`, `../validation/SKILL.md`, `../execute/SKILL.md`, `../ship-pr-to-deploy/SKILL.md` e `../memory/SKILL.md`. Correções seguem execute, com produtor definido pelo modo direct/delegated e aceite por workflow-validator independente. Direct só atende correções locais elegíveis; operações produtivas/destrutivas permanecem fora desse modo e exigem sua autorização própria.
+Manager de operação na **sessão raiz** que generaliza o fluxo de incidente em produção, orquestrando (por `read`) as skills do workflow do pacote: `../plan/SKILL.md`, `../validation/SKILL.md`, `../execute/SKILL.md` e `../ship-pr-to-deploy/SKILL.md`. Correções seguem execute, com produtor definido pelo modo direct/delegated e aceite por workflow-validator independente. Direct só atende correções locais elegíveis; operações produtivas/destrutivas permanecem fora desse modo e exigem sua autorização própria.
 
 Paths `../<skill>/SKILL.md` são relativos ao diretório desta skill, nunca ao cwd do produto.
 
@@ -95,8 +95,7 @@ Rollback exige alvo SHA/versão, impacto, procedimento versionado e autorizaçã
 
 ## Encerramento (h)
 
-1. Memória: somente quando decisão/contrato/procedimento durável estiver no escopo autorizado; leia `../memory/SKILL.md` e delegue o write set. Caso contrário, registre candidato ou not-applicable.
-2. **Final Response** com evidências: o que estava errado (mensagens/classificação), causa raiz (com hipótese+confirmação), a correção aplicada (plano, itens do validation aprovados) e as evidências pré/pós-deploy (contagens, tendências, gate aprovado).
+**Final Response** com evidências: o que estava errado (mensagens/classificação), causa raiz (com hipótese+confirmação), a correção aplicada (plano, itens do validation aprovados) e as evidências pré/pós-deploy (contagens, tendências, gate aprovado).
 
 ## Regras
 
@@ -135,7 +134,7 @@ Ou reuse o fluxo de feature do pacote (spec/plan/validation) quando o repo-alvo 
 
 ## Término / stop conditions
 
-- **Resolvido**: gate "tudo corrigido" (g) aprovado + encerramento (h) + Final Response com evidências.
+- **Resolvido**: gate "tudo corrigido" (g) aprovado + encerramento (h) com evidências.
 - **Blocked**: decisão de produto/externo ou alvo ambíguo bloqueando avanço seguro; registre o blocker exato, pergunte ao usuário.
 - **Ceiling**: antes de abrir nova rodada, confira limites explícitos de tempo, custo ou tentativas e suas origens conforme CODEX_ADAPTATION. Somente um limite explícito aplicável esgotado impede continuar; três rodadas são checkpoint de diagnóstico. A última rodada permitida pode concluir. Preserve contadores e reporte diagnóstico/próximo passo; sem progresso, investigue e mude a abordagem dentro do escopo.
 - **Rollback**: só com autorização explícita e procedimento/evidências definidos; a operação não comprova recuperação.

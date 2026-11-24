@@ -180,7 +180,6 @@ Antes da revisão ou handoff, persista em `arch.md` somente deltas ainda não re
 - Source of truth is the file, not context; write the delta to `arch.md` before proceeding (write-before-forget).
 - Context holds only: feature dir, current decision/contract, open blockers, next action. The rest is a pointer, re-read on demand.
 - Compacting = projecting to pointers, never inventing. A summary never upgrades status; on divergence, the file wins.
-- Registre decisões duráveis como candidatos em `arch.md`; editar `AGENTS.md` ou ADR exige task autorizada.
 
 ## Context Isolation
 

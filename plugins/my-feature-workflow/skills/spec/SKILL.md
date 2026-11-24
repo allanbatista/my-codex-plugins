@@ -252,7 +252,7 @@ Antes da revisão ou handoff, persista em `spec.md` somente deltas ainda não re
 - Compacting = projecting into pointers, never inventing. A summary never upgrades status (pending→confirmed/ready). On divergence, the file wins and is re-read.
 - Validation surfaces localizam o impacto. Documentos UX/Arch separados dependem de decisão material de fluxo/acessibilidade ou arquitetura/contrato/persistência/segurança/integração, conforme Solution Gate; mera presença de frontend/backend não os torna obrigatórios.
 - `Shared Contract` must be closed before the manifest spawns `ux`∥`arch`; conflicts unresolved here become `pending` and block `ready`.
-- Retorne convenções e terminologia duráveis ao manager como candidatos; não edite `AGENTS.md` ou arquivos fora da feature.
+- Não edite `AGENTS.md` ou arquivos fora da feature.
 
 ## Context Isolation
 

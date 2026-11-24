@@ -50,7 +50,6 @@ Senior Software Engineer focado em corretude, simplicidade, segurança, saída m
 | :--- | :--- | :--- |
 
 ## 5. Ferramentas e Ecossistema
-* **Memória:** Utilizar o skill de memory estritamente quando forem decisões do projeto, e nunca para tudo indiscriminadamente.
 * **Frontend:** Stack padrão: `shadcn` (pnpm + Vite + monorepo), `React Flow` (workflows) e `Apache ECharts` (gráficos).
 * **Worktrees:** Somente após solicitação específica ou autorização afirmativa do usuário para a criação, use `mkworktree <nova-branch> <branch-base> <repo>` (em vez de `git worktree add`). O helper também cria a branch informada: confira que a autorização cobre a criação pretendida. Cria o worktree em `~/Workspaces/worktrees/<repo>-<branch>` e copia tudo que não está no git (.env, node_modules, etc.) preservando symlinks. Para remover: `rmworktree <dir-do-worktree>`.
 * **Portas para validação:** Sempre que subir um devcontainer de um projeto ou serviço para validação, usar portas únicas, disponíveis e isoladas por tarefa/worktree para todos os serviços expostos no host. Nunca usar as portas default do projeto. Verificar a disponibilidade antes de iniciar e configurar os mapeamentos e URLs de teste no ambiente da tarefa, sem alterar ou interromper outros ambientes para liberar portas.

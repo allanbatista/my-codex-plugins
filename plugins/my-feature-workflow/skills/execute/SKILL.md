@@ -132,7 +132,6 @@ Antes do lote/handoff, registre o delta na fonte plan.md e no ledger V# quando n
 - Plan é a fonte de execução e aceite integrado; resultados V# ficam no ledger selecionado. Manifest, quando existir, é índice derivado. Retomada de loop.md legado segue CODEX_ADAPTATION; registre só deltas relevantes.
 - Manager context holds only: feature dir, current batch/task, open blockers, next action. Worker/validator transcripts become file deltas {files, commands, evidence} and leave context.
 - Before yielding or compacting: ensure real resume point and evidence; collapse long ledgers to last 10 + rollup. Compacting projects into pointers, never invents; summaries never upgrade status; on divergence the file wins.
-- No fechamento, registre candidatos duráveis no ledger. Promoção para `AGENTS.md`, skills de projeto ou `docs/adr` exige task e autorização específicas.
 
 ## Context Isolation
 

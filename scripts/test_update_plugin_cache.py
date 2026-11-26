@@ -146,6 +146,16 @@ class UpdatePluginCacheTests(unittest.TestCase):
         self.assertEqual(self.state()["adds"], 2)
         self.assertFalse(any(command[:2] == ["plugin", "remove"] for command in self.state()["commands"]))
 
+    def test_runs_with_python3_without_python_command(self):
+        binary_directory = self.root / "bin"
+        for name in ("bash", "dirname", "python3"):
+            (binary_directory / name).symlink_to(shutil.which(name))
+        self.environment["PATH"] = str(binary_directory)
+        result = self.run_script()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("Atualização comprovada", result.stdout)
+        self.assert_valid_cache()
+
     def test_recovers_installation_faults(self):
         for mode in ("corrupt-once", "missing-once", "extra-once", "mode-once", "stale-once", "disabled-once", "source-changes-once", "add-fails-once", "remove-fails", "invalid-json-once", "missing-path-once", "source-path-once", "invalid-source-once", "invalid-list-once"):
             with self.subTest(mode=mode):

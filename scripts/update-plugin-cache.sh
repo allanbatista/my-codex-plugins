@@ -5,7 +5,7 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 PLUGIN="${1:-my-feature-workflow}"
 MARKETPLACE="${2:-my-codex-plugins}"
 
-python - "$ROOT" "$PLUGIN" "$MARKETPLACE" <<'PY'
+python3 - "$ROOT" "$PLUGIN" "$MARKETPLACE" <<'PY'
 import fcntl
 import json
 import os

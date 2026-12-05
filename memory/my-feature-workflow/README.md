@@ -40,4 +40,3 @@ Não há entrada obrigatória. Compact concentra contrato/tasks/V# no plan; full
 - `plugins/my-feature-workflow/skills/execute/SKILL.md`
 - `plugins/my-feature-workflow/skills/jev/references/artifact-review.md`
 - `plugins/my-feature-workflow/references/CODEX_ADAPTATION.md`
-- `plugins/.memory/RULES_AND_DEFINITION.md`

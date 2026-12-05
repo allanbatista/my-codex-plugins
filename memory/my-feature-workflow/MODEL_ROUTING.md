@@ -19,4 +19,3 @@ Resolva papel → aplique modelo/esforço especificados e omita campos não espe
 ## Fontes no código
 
 - `plugins/my-feature-workflow/references/CODEX_ADAPTATION.md`
-- `plugins/.memory/RULES_AND_DEFINITION.md`

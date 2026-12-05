@@ -62,13 +62,15 @@ python3 "$JEV_SKILL_DIR/scripts/review_code.py" \
 
 #### Reviewer independente
 
-Leia `../../references/CODEX_ADAPTATION.md` desta instalação e delegue reviewer independente com os parâmetros aplicáveis, repo/PR/head_sha e contrato abaixo, sem conclusões esperadas. Pode reutilizar o reviewer existente por followup_task para novo SHA; isso não dispensa revisão atual nem publicação no GitHub. Confira o diff após o retorno.
+Leia `../../references/CODEX_ADAPTATION.md` desta instalação e delegue reviewer independente com os parâmetros aplicáveis, repo/PR, `base_sha`, `head_sha`, caminho do `arch.md` quando aplicável e contrato abaixo, sem conclusões esperadas. Pode reutilizar o reviewer existente por followup_task para novo SHA; isso não dispensa revisão atual nem publicação no GitHub. Confira o diff após o retorno.
 
 Reviewer prompt contract:
 
 ```text
 Review PR <url> at SHA <head_sha> as an independent reviewer.
 Read repo instructions, diff, callers, relevant tests.
+Confira o inventário com `git diff --name-status --find-renames <base_sha> <head_sha>`. Para cada arquivo novo, movido ou alterado, valide a localização pelas convenções do projeto e pelo `arch.md` > Component Boundaries, quando aplicável. Se o fluxo usa a estrutura existente sem `arch.md`, use as regras do repositório e módulos análogos da base como referência.
+Nas mudanças de código, confira se as responsabilidades continuam coesas e se interfaces, imports e dependências respeitam as fronteiras. Registre no review do SHA a regra consultada, os caminhos verificados e o resultado. Divergência no escopo do diff exige FINDINGS com caminho e evidência. Decisão material de fronteira sem fonte verificável exige BLOCKED.
 Confira a seção "Evidências da validação": cobertura do candidato, resultados e acesso aos anexos/links. Para mudança visual, exija screenshot com legenda; para alteração sem efeito visual, confira a justificativa de não aplicabilidade contra o diff.
 Evidência obrigatória ausente, inacessível ou incompatível com o candidato impede READY; retorne FINDINGS ou BLOCKED com o motivo.
 Do not edit files, commit, approve or merge.
@@ -83,7 +85,7 @@ Do not duplicate posted findings.
 Return READY, FINDINGS or BLOCKED + comment URLs/IDs.
 ```
 
-Aguarde com `wait_agent`; confirme no GitHub que o comentário foi realmente publicado. Defina `reviewed_sha = head_sha` somente após `READY`; `FINDINGS`, `BLOCKED` ou resultado apenas local falham o contrato.
+Aguarde com `wait_agent`; confirme no GitHub que o comentário foi realmente publicado. Defina `reviewed_sha = head_sha` somente após `READY` com a checagem de organização registrada no review; `FINDINGS`, `BLOCKED` ou resultado apenas local falham o contrato.
 
 ### Apoio consultivo do JEV
 

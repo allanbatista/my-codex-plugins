@@ -7,7 +7,6 @@ Este repositório guarda plugins e skills locais para Codex. Cada plugin deve se
 - `plugins/my-feature-workflow/.codex-plugin/plugin.json`: manifesto do plugin, versão, metadados e caminho das skills.
 - `plugins/my-feature-workflow/skills/{skill-name}/SKILL.md`: instruções principais de cada skill.
 - `plugins/my-feature-workflow/skills/{skill-name}/agents/openai.yaml`: metadados de interface para o agente.
-- `plugins/.memory/RULES_AND_DEFINITION.md`: regras duráveis específicas deste conjunto de plugins.
 
 Não misture arquivos de uma skill com outra. Se criar uma nova skill, use um diretório próprio em `skills/{skill-name}/`.
 
@@ -48,4 +47,4 @@ PRs devem listar skills ou manifestos alterados, o motivo da mudança e a evidê
 
 ## Agent-Specific Instructions
 
-Antes de editar, leia este arquivo e preserve o menor diff seguro. Não gere scaffolding futuro sem necessidade. Se uma regra durável mudar, atualize `plugins/.memory/RULES_AND_DEFINITION.md`.
+Antes de editar, leia este arquivo e preserve o menor diff seguro. Não gere scaffolding futuro sem necessidade.

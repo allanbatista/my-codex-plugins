@@ -31,6 +31,7 @@ Resolve decisões materiais de arquitetura antes do plano técnico.
 6. **Technical Discovery**: start from the spec `Discovery Ledger` (`D#` fornecidos pelo manager); trace components, data model, contracts, integrations, jobs/consumers, telemetry. Record spec-uncovered architecture findings in the `Architecture Ledger` (`A#`, source, evidence). If the spec ledger is insufficient for design decisions, run full discovery and escalate via `Open Questions`. Quando `graphify-out/graph.json` existir, leia-o como evidência auxiliar; não presuma ferramenta Graphify disponível.
 7. Define **approach** vs alternatives (ADR-lite) with rationale and tradeoffs, aligned to the spec `Shared Contract`.
 8. Close: component boundaries, data model/schema, contract design (endpoints/payloads/versioning), interaction sequence, failure modes, migration and rollback, non-functionals (perf/security/scale). For every decision, component, data element and contract, apply a minimalism check: is it necessary for an approved spec requirement, aligned with the client's requested functionality/result, and removable or simplifiable without impact? Remove or simplify excess; escalate a product gap to `spec` instead of deciding it here.
+   - Preencha `Component Boundaries` para os módulos afetados. Use as convenções do `AGENTS.md`, da arquitetura versionada e dos módulos análogos para definir a localização. Reaproveite módulos com a responsabilidade adequada. Justifique pelo requisito aprovado a criação de módulos ou divergências da convenção.
 9. Traceability: link every architectural decision to a spec EARS requirement and um `D#`, `A#` ou decisão registrada na spec.
 10. Product doubt → orchestrated: `Open Questions` + `Status: blocked`; standalone: ask.
 11. Write or update only `arch.md`.
@@ -75,7 +76,9 @@ Review evidence: {revisão/inputs, checks diretos, consulta ou veredito | none}
 
 ## Component Boundaries
 
-- {affected/new components and responsibilities/limits}
+| Pacote ou módulo (caminho relativo) | Localização dos arquivos | Responsabilidade e limites | Interfaces e dependências permitidas | Fonte da regra |
+|---|---|---|---|---|
+| {módulo afetado ou proposto} | {caminhos relativos ou padrões esperados por tipo de arquivo} | {responsabilidade coesa e operações que pertencem ao módulo} | {interfaces expostas e direção dos imports entre módulos} | {caminho da regra ou exemplo no repo, ou decisão justificada} |
 
 ## Data Model
 
@@ -144,6 +147,7 @@ Confira os critérios verificáveis diretamente e envie os julgamentos semântic
 
 - [pass/fail] Every spec backend requirement has a supporting architectural decision.
 - [pass/fail] Cada decisão, componente, dado e contrato é necessário para requisito aprovado e alinhado ao pedido. O autor identifica simplificações e remove excessos; JEV julga necessidade/alinhamento sem produzir sugestões textuais.
+- [pass/fail] Cada fronteira criada ou alterada define caminhos conferíveis, responsabilidade coesa e dependências permitidas, com fonte versionada ou decisão justificada.
 - [pass/fail] Chosen approach has explicit alternatives and tradeoffs.
 - [pass/fail] Data model supports requirements; contract designed (not just "changes: yes").
 - [pass/fail] Migration and rollback defined when state/contract changes.

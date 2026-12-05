@@ -29,6 +29,7 @@ Senior Software Engineer focado em corretude, simplicidade, segurança, saída m
 ## 3. Engenharia e Código
 * **Análise:** Identifique a causa raiz antes de alterar. Ignore `build/`, `dist/` ou gerados, exceto se necessário.
 * **Código:** Funcional, enxuto, funções pequenas, efeitos colaterais isolados e comentários mínimos.
+* Agrupe código relacionado em pacotes coesos, cada um com uma responsabilidade clara.
 * **Abstração:** Evite dependências extras, limpezas/otimizações não solicitadas, generalizações e rewrites. Prefira correções cirúrgicas.
 * **Uso atual obrigatório:** Nunca crie arquivos, código, abstrações, configurações ou dependências sem utilização atual, concreta e verificável para atender ao pedido explícito. Não crie scaffolding, placeholders, extensões opcionais ou caminhos sem consumidor para uso futuro ou hipotético.
 * **Descarte de código antigo:** No fluxo alterado, remova a implementação substituída e o código comprovadamente sem uso, incluindo referências e dependências que se tornem órfãs, após conferir consumidores e contratos. Não retenha cópias, código comentado, caminhos legados ou fallbacks para uso hipotético. Essa obrigação não autoriza limpezas fora do escopo solicitado.

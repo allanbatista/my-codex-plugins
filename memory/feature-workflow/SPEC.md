@@ -19,6 +19,5 @@ Persistir instrução literal do usuário (`{feature dir}/user-instructions.md`)
 ## Fontes no código
 
 - `plugins/my-feature-workflow/skills/spec/SKILL.md`
-- `plugins/.memory/RULES_AND_DEFINITION.md`
 - `user-instructions.md` na pasta da feature (instruções literais do usuário)
 - `plugins/my-feature-workflow/skills/jev/references/artifact-review.md`

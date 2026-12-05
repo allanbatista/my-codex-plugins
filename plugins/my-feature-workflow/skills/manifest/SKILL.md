@@ -135,7 +135,7 @@ Authorship budget: {none | limite explícito e origem; transferir ao plan sem du
 - Aplique a invalidação por impacto de CODEX_ADAPTATION: requisito/decisão/método alterado reabre somente artefatos e critérios dependentes. Aprovações não afetadas permanecem válidas; alterações administrativas não exigem nova autoria.
 - Input existente → confira revisão, escopo, aprovações e evidência. Reuse fontes válidas; corrija somente divergências confirmadas, sem reescrita ou nova consulta por rotina.
 - Não marque done com questão, blocker, evidência pendente, revisão rejected/pending/inconclusive ou retomada indefinida nas fontes.
-- Execution, operational resumption or worker-coordination requests → route to `$my-feature-workflow:execute`.
+- Encaminhe execução e retomada pelo CODEX_ADAPTATION, incluindo `manager` quando o pedido for de orquestração dedicada.
 
 ## Checkpoint (mandatory)
 

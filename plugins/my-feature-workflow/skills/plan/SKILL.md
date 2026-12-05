@@ -242,7 +242,7 @@ Critério não atendido retorna à autoria; decisão/evidência ausente mantém 
 - Prefer parallelizable plans when safe: split tasks by disjoint write set, independent contract and own validation.
 - Do not serialize independent tasks for convenience; record an explicit parallel batch.
 - Do not parallelize tasks sharing files, migrations, state, contract, critical fixtures or sequential validation.
-- Even on "fix"/"implement"/"execute" requests, create/refine `plan.md` and return to the manager; only standalone points to `$my-feature-workflow:execute`. No product patches.
+- Mesmo em pedidos de implementação, a entrega desta skill é o plano. A sessão raiz encaminha execução e retomada pelo CODEX_ADAPTATION, incluindo `manager` quando o pedido for de orquestração dedicada.
 - Every phase/task needs own DoD, owner/subagent, planned/actual files, required/produced evidence and blockers.
 - Every feature needs `Phase 0: Preflight` and `Readiness Gates`.
 - No full, o mesmo autor produz plan.md e validation.md; roteiro/progresso V# permanecem somente em validation.md. Autoria conjunta não autoriza testes nem resultado pass antecipado.
@@ -256,7 +256,6 @@ Critério não atendido retorna à autoria; decisão/evidência ausente mantém 
 - Decisão de produto pendente registra blocker e Escalation: spec (ou ux/arch) em plan.md; a sessão raiz encaminha à menor origem, usando manifest somente se a coordenação for necessária. Esta skill não edita spec/ux/arch/manifest.
 - Não marque done com fase/task bloqueada, evidência pendente, DoD sem comprovação ou revisão documental não aprovada.
 - Não edite `manifest.md`; retorne status, blockers e resume point ao manager.
-- Execution, operational resume or worker coordination requests: forward to `$my-feature-workflow:execute`.
 - Não aceite revisão genérica: registre critérios, fontes, checks diretos e resultado da consulta ou do reviewer independente.
 
 ## Skill Extraction

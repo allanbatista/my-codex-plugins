@@ -3,12 +3,15 @@
 
 import argparse
 import ast
+from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
+from contextlib import closing
 import difflib
 import hashlib
 import json
 import os
 from pathlib import Path
 import re
+import sqlite3
 import subprocess
 import symtable
 import sys
@@ -324,29 +327,95 @@ def collect(args):
     return report
 
 
-def submit_report(report, timeout):
-    jev.require(report["coverage_complete"], "Coleta incompleta; nenhuma chamada foi enviada.")
-    units = [unit for unit in report["units"] if unit["status"] == "prepared"]
-    if not units:
-        return
+def record_judgment(units, result, reused):
+    questions = units[0]["request"]["questions"]
+    answers = {}
+    for name, answer in result["answers"].items():
+        answers[name] = {"question": questions[name]["instructions"][len(POLICY):], **answer}
+        if answer["type"] == "noul":
+            answers[name]["answer"] = answer["noul"] >= 0.5
+    for index, unit in enumerate(units):
+        unit.update(status="reviewed", judgment=result, answers=answers, reused=reused or index > 0)
+
+
+def submit_pending(report, pending, timeout, jobs, checkpoint):
     key = os.environ.get("OPENROUTER_API_KEY", "").strip()
     jev.require(bool(key), "OPENROUTER_API_KEY ausente; nenhuma chamada foi enviada.")
+    remaining = iter(pending)
+    in_flight = {}
+    with ThreadPoolExecutor(max_workers=min(jobs, len(pending))) as pool:
+        while True:
+            while report["status"] != "blocked" and len(in_flight) < jobs:
+                units = next(remaining, None)
+                if units is None:
+                    break
+                future = pool.submit(jev.submit, units[0]["request"], key, timeout)
+                in_flight[future] = units
+            if not in_flight:
+                return
+            completed, _ = wait(in_flight, return_when=FIRST_COMPLETED)
+            for future in completed:
+                units = in_flight.pop(future)
+                try:
+                    result = future.result()
+                except ValueError as error:
+                    for unit in units:
+                        unit.update(status="blocked", error=str(error))
+                    report["status"] = "blocked"
+                    continue
+                record_judgment(units, result, reused=False)
+                report["cost"] += result["usage"]["cost"]
+                if checkpoint is None:
+                    continue
+                try:
+                    with checkpoint:
+                        checkpoint.execute("INSERT INTO judgments VALUES (?, ?)",
+                                           (units[0]["input_sha256"], encoded(result)))
+                except sqlite3.Error as error:
+                    report.update(status="blocked", error=f"Falha ao gravar o checkpoint JEV: {error}")
+
+
+def submit_report(report, timeout, jobs=1, checkpoint_path=None):
+    jev.require(report["coverage_complete"], "Coleta incompleta; nenhuma chamada foi enviada.")
+    jev.require(jobs > 0, "--jobs deve ser positivo.")
+    groups = {}
+    for unit in report["units"]:
+        if unit["status"] == "reviewed":
+            unit["reused"] = True
+        elif unit["status"] in ("prepared", "blocked"):
+            unit.pop("error", None)
+            unit["status"] = "prepared"
+            groups.setdefault(unit["input_sha256"], []).append(unit)
+    if not groups:
+        if report["status"] == "reviewed":
+            report["cost"] = 0
+        return
+    report.pop("error", None)
     report.update(status="reviewed", cost=0)
-    for unit in units:
-        try:
-            result = jev.submit(unit["request"], key, timeout)
-            answers = {}
-            for name, answer in result["answers"].items():
-                question = unit["request"]["questions"][name]
-                answers[name] = {"question": question["instructions"][len(POLICY):], **answer}
-                if question["type"] == "noul":
-                    answers[name]["answer"] = answer["noul"] >= 0.5
-            unit.update(status="reviewed", judgment=result, answers=answers)
-            report["cost"] += result["usage"]["cost"]
-        except ValueError as error:
-            unit.update(status="blocked", error=str(error))
-            report["status"] = "blocked"
-            break
+    if checkpoint_path is None:
+        submit_pending(report, groups.values(), timeout, jobs, None)
+        return
+    with closing(sqlite3.connect(checkpoint_path, timeout=0)) as checkpoint:
+        # Um remetente por checkpoint. Cada resposta confirmada sobrevive à interrupção da execução.
+        checkpoint.execute("PRAGMA locking_mode = EXCLUSIVE")
+        checkpoint.execute("BEGIN EXCLUSIVE")
+        checkpoint.execute("CREATE TABLE IF NOT EXISTS judgments (input_sha256 TEXT PRIMARY KEY, response BLOB NOT NULL)")
+        checkpoint.commit()
+        pending = []
+        for fingerprint, units in groups.items():
+            row = checkpoint.execute("SELECT response FROM judgments WHERE input_sha256 = ?", (fingerprint,)).fetchone()
+            if row is None:
+                pending.append(units)
+            else:
+                try:
+                    jev.require(isinstance(row[0], (bytes, str)), "Resposta gravada fora do formato JSON.")
+                    result = jev.parse_json(row[0])
+                    jev.validate_response(result, units[0]["request"]["questions"])
+                except ValueError as error:
+                    raise ValueError(f"Resposta inválida no checkpoint para {fingerprint}: {error}") from error
+                record_judgment(units, result, reused=True)
+        if pending:
+            submit_pending(report, pending, timeout, jobs, checkpoint)
 
 
 def main():
@@ -363,14 +432,21 @@ def main():
     parser.add_argument("--max-request-bytes", type=int, default=800000)
     parser.add_argument("--timeout", type=float, default=60)
     parser.add_argument("--submit", action="store_true", help="Envia para a API paga; sem esta opção, somente coleta local.")
+    parser.add_argument("--jobs", type=int, default=1, help="Máximo de chamadas simultâneas durante o envio (padrão: 1).")
+    parser.add_argument("--checkpoint", type=Path, help="Arquivo SQLite de evidência para retomar respostas por input_sha256.")
     args = parser.parse_args()
     try:
         jev.require(bool(jev.MODEL_PATTERN.fullmatch(args.model)), "A revisão de código usa somente JEV da TypeSafe.")
         jev.require(args.max_request_bytes > 0, "--max-request-bytes deve ser positivo.")
         jev.require(jev.number(args.timeout, 0, float("inf")) and args.timeout > 0, "Timeout deve ser finito e positivo.")
+        jev.require(args.jobs > 0, "--jobs deve ser positivo.")
         report = collect(args)
         if args.submit and report["status"] == "prepared":
-            submit_report(report, args.timeout)
+            try:
+                submit_report(report, args.timeout, args.jobs, args.checkpoint)
+            except (ValueError, sqlite3.Error) as error:
+                message = f"Checkpoint JEV indisponível: {error}" if isinstance(error, sqlite3.Error) else str(error)
+                report.update(status="blocked", error=message)
         print(json.dumps(report, ensure_ascii=False, allow_nan=False, indent=2))
         return 1 if report["status"] == "blocked" else 0
     except (ValueError, OSError) as error:

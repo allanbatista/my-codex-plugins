@@ -1,6 +1,6 @@
 # Revisão semântica de código por AST
 
-Use `scripts/review_code.py` para selecionar blocos deterministicamente e responder perguntas semânticas com JEV. O fluxo `ship-pr-to-deploy` executa esta revisão antes do reviewer independente. Cada resposta orienta a leitura das fontes; nenhuma resposta aprova o código ou ordena uma refatoração.
+Use `scripts/review_code.py` para selecionar blocos deterministicamente e responder perguntas semânticas com JEV. A skill chamadora define quando iniciar a consulta. Interprete cada resposta contra as fontes.
 
 ## Entrada e perguntas
 
@@ -20,15 +20,18 @@ python3 "$JEV_SKILL_DIR/scripts/review_code.py" \
   --contract "$contract_file" > "$prepared_file"
 ```
 
-Depois de conferir escopo, conteúdo, quantidade de chamadas e autorização para processamento externo pago, execute:
+Confira o escopo, o conteúdo e a quantidade de blocos. Para o envio, use um checkpoint privado da entrega no diretório de evidências fora do projeto.
 
 ```bash
 python3 "$JEV_SKILL_DIR/scripts/review_code.py" \
   --repo "$repo" --base "$base_sha" --candidate "$head_sha" \
-  --contract "$contract_file" --submit > "$result_file"
+  --contract "$contract_file" --submit --jobs 4 \
+  --checkpoint "$evidence_dir/jev.sqlite3" > "$result_file"
 ```
 
 Usa `OPENROUTER_API_KEY`, `typesafe/jev-1.14` e nenhuma rota alternativa. `--model` aceita somente a família TypeSafe JEV.
+
+`--jobs` limita as chamadas simultâneas (padrão 1). Ajuste o limite à capacidade e ao orçamento disponíveis. Reutilize o mesmo caminho de `--checkpoint` nas retomadas e nos novos SHAs da entrega. Cada resposta válida é persistida ao chegar. Uma segunda execução sobre o checkpoint ocupado recebe erro antes do envio. Use um arquivo de saída por tentativa para preservar erros e custos. Em caso de falha na gravação do checkpoint, confira as respostas no relatório antes de repetir. Use apenas checkpoints criados pelo coordenador em diretório de confiança.
 
 `--path` seleciona caminhos literais relativos à raiz, é repetível e deve cobrir todos os arquivos suportados do escopo. `--base` e `--candidate` são resolvidos para SHAs; a opção `WORKTREE` inclui staged, unstaged e arquivos novos não ignorados. Na entrega use SHAs fixos. Registre separadamente arquivos não suportados para o reviewer, sem alegar cobertura AST deles. Não reduza o escopo para esconder uma falha de coleta.
 
@@ -58,6 +61,6 @@ Cada unidade enviada registra `request`, `input_sha256`, respostas por ID e `jud
 
 Não há `needs_change`, nota global, `test_validity` ou aprovação geral. O agente verifica cada sinal nas fontes e corrige somente o que for necessário dentro do pedido. JEV não inventa justificativas textuais, comprova execução nem substitui o reviewer independente.
 
-`prepared` significa coleta local; `reviewed` significa respostas válidas recebidas; `not_applicable` significa ausência de blocos atuais a consultar. `blocked` retorna exit 1; os demais retornam 0. Código não suportado ou coleta incompleta impede todo envio. Falha da API interrompe o restante, preservando respostas/custos recebidos; unidades ainda `prepared` não foram enviadas. Timeout pode ter sido cobrado: `cost` soma somente respostas recebidas.
+`prepared` indica coleta local, `reviewed` indica respostas válidas e `not_applicable` indica ausência de blocos atuais a consultar. `blocked` retorna exit 1. Coleta incompleta impede o envio. Ao observar falha, o executor para de despachar e recolhe as respostas em voo. Confira o erro e resolva sua causa antes da retomada. O hash cobre o bloco, diff, contrato, contexto, perguntas e modelo. Unidades com entrada idêntica compartilham a resposta, inclusive em outro SHA. `reused: true` identifica o reuso. `cost` soma somente respostas novas recebidas nessa execução. Uma chamada interrompida sem resposta pode ter sido cobrada. O relatório mantém a ordem da coleta.
 
 Inspecione os pacotes antes do envio e preserve segredos. `python3 scripts/test_review_code.py` verifica as regressões; para TS configure `JEV_TYPESCRIPT_MODULE` quando o SDK não estiver instalado no checkout do plugin. A prova funcional exige CLI → AST/diff → API real → inspeção do JSON, inclusive pelo script instalado. Essa prova não mede precisão geral nem demonstra a execução futura de uma sessão/deploy.

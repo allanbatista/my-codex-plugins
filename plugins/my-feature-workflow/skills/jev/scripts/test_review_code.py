@@ -5,13 +5,24 @@ import json
 import os
 from pathlib import Path
 import shutil
+import sqlite3
 import subprocess
 import tempfile
+import threading
 from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
 import review_code as review
+
+
+def judgment_for(request):
+    return {
+        "id": request["state"]["block"]["code"],
+        "model": request["model"],
+        "usage": {"cost": 0.001, "input_tokens": 5, "output_tokens": 3},
+        "answers": {key: {"type": "noul", "noul": 0.1} for key in request["questions"]},
+    }
 
 
 class RepositoryCase(unittest.TestCase):
@@ -192,6 +203,104 @@ class PythonReviewTests(RepositoryCase):
         self.assertEqual([item["status"] for item in report["units"]], ["reviewed", "blocked", "prepared"])
         self.assertEqual(report["cost"], 0.001)
         self.assertFalse(next(iter(first["answers"].values()))["answer"])
+        with patch.dict(os.environ, {"OPENROUTER_API_KEY": "test-key"}), patch.object(
+                review.jev, "submit", side_effect=lambda request, key, timeout: judgment_for(request)) as submit:
+            review.submit_report(report, 1)
+        self.assertEqual(submit.call_count, 2)
+        self.assertEqual(report["status"], "reviewed")
+        self.assertTrue(all(u["status"] == "reviewed" and "error" not in u for u in report["units"]))
+        self.assertEqual(report["cost"], 0.002)
+
+    def test_parallel_calls_respect_limit_and_keep_inventory_order(self):
+        report = self.collect({}, {"app.py": "a = 1\nb = 2\nc = 3\nd = 4\n"})
+        together = threading.Barrier(2, timeout=5)
+        access = threading.Lock()
+        active = peak = 0
+
+        def submit(request, key, timeout):
+            nonlocal active, peak
+            with access:
+                active += 1
+                peak = max(peak, active)
+            together.wait()
+            with access:
+                active -= 1
+            return judgment_for(request)
+
+        with patch.dict(os.environ, {"OPENROUTER_API_KEY": "test-key"}), patch.object(review.jev, "submit", submit):
+            review.submit_report(report, 1, jobs=2)
+        self.assertEqual(peak, 2)
+        self.assertEqual([unit["judgment"]["id"] for unit in report["units"]], ["a = 1", "b = 2", "c = 3", "d = 4"])
+
+    def test_parallel_failures_stop_new_dispatches(self):
+        report = self.collect({}, {"app.py": "a = 1\nb = 2\nc = 3\n"})
+        together = threading.Barrier(2, timeout=5)
+
+        def fail(request, key, timeout):
+            together.wait()
+            raise ValueError("Serviço indisponível")
+
+        with patch.dict(os.environ, {"OPENROUTER_API_KEY": "test-key"}), patch.object(review.jev, "submit", fail):
+            review.submit_report(report, 1, jobs=2)
+        self.assertEqual(report["status"], "blocked")
+        self.assertEqual([u["status"] for u in report["units"]], ["blocked", "blocked", "prepared"])
+
+    def test_checkpoint_retains_inflight_success_and_reuses_only_matching_inputs(self):
+        checkpoint = self.root / "jev.sqlite3"
+        args = self.args({}, {"app.py": "a = 1\nb = 2\n"})
+        first = review.collect(args)
+        together = threading.Barrier(2, timeout=5)
+
+        def fail_first(request, key, timeout):
+            together.wait()
+            if request["state"]["block"]["code"] == "a = 1":
+                raise ValueError("Falha de transporte")
+            return judgment_for(request)
+
+        with patch.dict(os.environ, {"OPENROUTER_API_KEY": "test-key"}), patch.object(review.jev, "submit", fail_first):
+            review.submit_report(first, 1, jobs=2, checkpoint_path=checkpoint)
+        self.assertEqual([u["status"] for u in first["units"]], ["blocked", "reviewed"])
+        self.assertEqual(first["cost"], 0.001)
+
+        args.candidate = self.snapshot({"app.py": "a = 3\nb = 2\nb = 2\n"}, args.base)
+        second = review.collect(args)
+        with patch.dict(os.environ, {"OPENROUTER_API_KEY": "test-key"}), patch.object(
+                review.jev, "submit", side_effect=lambda request, key, timeout: judgment_for(request)) as submit:
+            review.submit_report(second, 1, jobs=2, checkpoint_path=checkpoint)
+        self.assertEqual(submit.call_count, 1)
+        self.assertEqual(submit.call_args.args[0]["state"]["block"]["code"], "a = 3")
+        self.assertEqual([u["reused"] for u in second["units"]], [False, True, True])
+        self.assertEqual(second["cost"], 0.001)
+
+        replay = review.collect(args)
+        with patch.dict(os.environ, {"OPENROUTER_API_KEY": ""}), patch.object(review.jev, "submit") as submit:
+            review.submit_report(replay, 1, jobs=2, checkpoint_path=checkpoint)
+        submit.assert_not_called()
+        self.assertEqual(replay["cost"], 0)
+        self.assertTrue(all(u["reused"] for u in replay["units"]))
+
+    def test_checkpoint_prevents_concurrent_sender_and_rejects_invalid_record(self):
+        checkpoint = self.root / "jev.sqlite3"
+        args = self.args({}, {"app.py": "value = 1\nvalue = 1\n"})
+        first = review.collect(args)
+        other = review.collect(args)
+
+        def submit(request, key, timeout):
+            with self.assertRaisesRegex(sqlite3.OperationalError, "locked"):
+                review.submit_report(other, 1, checkpoint_path=checkpoint)
+            return judgment_for(request)
+
+        with patch.dict(os.environ, {"OPENROUTER_API_KEY": "test-key"}), patch.object(review.jev, "submit", submit):
+            review.submit_report(first, 1, jobs=2, checkpoint_path=checkpoint)
+        self.assertEqual([u["reused"] for u in first["units"]], [False, True])
+        self.assertEqual(first["cost"], 0.001)
+        connection = sqlite3.connect(checkpoint)
+        with connection:
+            connection.execute("UPDATE judgments SET response = ?", (b'{}',))
+        connection.close()
+        with patch.object(review.jev, "submit") as submit, self.assertRaises(ValueError):
+            review.submit_report(review.collect(args), 1, checkpoint_path=checkpoint)
+        submit.assert_not_called()
 
     def test_choice_questions_keep_selected_option(self):
         args = self.args({}, {"prices.py": "a = 1\n"})
@@ -213,6 +322,28 @@ class PythonReviewTests(RepositoryCase):
                                 capture_output=True, text=True)
         self.assertEqual(result.returncode, 1)
         self.assertIn("somente JEV", json.loads(result.stdout)["error"])
+
+    def test_cli_validates_jobs_and_keeps_cached_progress_without_credentials(self):
+        args = self.args({}, {"app.py": "a = 1\n"})
+        checkpoint = self.root / "jev.sqlite3"
+        with patch.dict(os.environ, {"OPENROUTER_API_KEY": "test-key"}), patch.object(
+                review.jev, "submit", side_effect=lambda request, key, timeout: judgment_for(request)):
+            review.submit_report(review.collect(args), 1, checkpoint_path=checkpoint)
+        candidate = self.snapshot({"app.py": "a = 1\nb = 2\n"}, args.base)
+        command = ["python3", "-B", str(review.SKILL / "scripts/review_code.py"), "--repo", str(self.repo),
+                   "--base", args.base, "--candidate", candidate, "--contract", str(args.contract),
+                   "--submit", "--checkpoint", str(checkpoint)]
+        env = dict(os.environ, OPENROUTER_API_KEY="")
+        invalid = subprocess.run([*command, "--jobs", "0"], capture_output=True, env=env)
+        self.assertEqual(invalid.returncode, 1)
+        self.assertIn("--jobs", json.loads(invalid.stdout)["error"])
+        partial = subprocess.run([*command, "--jobs", "2"], capture_output=True, env=env)
+        self.assertEqual(partial.returncode, 1)
+        report = json.loads(partial.stdout)
+        self.assertEqual(report["status"], "blocked")
+        self.assertEqual([u["status"] for u in report["units"]], ["reviewed", "prepared"])
+        self.assertTrue(report["units"][0]["reused"])
+        self.assertEqual(report["cost"], 0)
 
 
 class TypeScriptReviewTests(RepositoryCase):

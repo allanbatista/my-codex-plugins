@@ -8,7 +8,7 @@ Use com [../SKILL.md](../SKILL.md) para revisar `spec`, `ux`, `arch`, `plan` e o
 - Confira primeiro autorização, decisões materiais, fontes, paths, schemas, referências, dependências e write sets com as ferramentas apropriadas. Falha objetiva ou decisão ausente mantém `draft`/`blocked`, mesmo com sinal favorável do JEV.
 - Leia a rubrica da skill autora. Separe os checks verificáveis diretamente dos julgamentos semânticos; cubra todos os critérios aplicáveis. Exclua da consulta a exigência autorreferente de aprovação e resultados de testes ainda não executados.
 - Envie o pedido literal, decisões aprovadas, conteúdo atual do artefato e trechos das fontes necessários para a rubrica. Paths sozinhos não dão acesso aos arquivos. Não substitua fontes por conclusões do autor nem omita contradições conhecidas. Contexto insuficiente exige coleta ou revisão independente.
-- A autorização para processamento externo pago segue a skill JEV e persiste no escopo já concedido. Sem autorização, chave ou serviço disponível, use a revisão independente abaixo; não envie conteúdo nem bloqueie apenas por falta de JEV se essa alternativa estiver disponível. Remova segredos e dados não autorizados.
+- Aplique a aprovação permanente da skill JEV. Se faltar chave ou serviço, use a revisão independente abaixo. Remova segredos e dados não autorizados.
 
 ## Uma requisição por revisão
 

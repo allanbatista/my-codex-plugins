@@ -39,6 +39,8 @@ Não há cobertura automatizada configurada. Para mudanças em skills, a valida�
 - Caminhos citados no manifesto existem.
 - Instruções novas são acionáveis sem depender de contexto externo oculto.
 
+Quando a mudança alterar o comportamento esperado do agente, exercite o caso de uso em uma sessão nova com as instruções atualizadas. Confira as ações executadas e o veredito. Para regras de aceite E2E, inclua um caso em que uma camada interna funciona e o uso solicitado falha, como uma API funcional com o botão da tela quebrado. A sessão deve exercitar a entrada solicitada, observar a falha e manter a entrega sem aceite.
+
 ## Commit & Pull Request Guidelines
 
 Este diretório não possui histórico Git local. Quando estiver dentro de um worktree versionado, use commits curtos e imperativos, por exemplo `Add feature workflow skill`.

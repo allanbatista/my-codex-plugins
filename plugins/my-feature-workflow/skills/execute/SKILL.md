@@ -39,8 +39,8 @@ Workers e validators recebem o slice da task/lote, paths e evidências pertinent
 - Uma feature conclui no próprio plan. Quando houver várias, registre no plan responsável o objetivo completo, planos das partes e dependências/write sets entre elas; use os ledgers existentes, sem novo controlador ou documento de progresso.
 - Partes independentes podem avançar em paralelo nos ambientes autorizados. Integre na ordem das dependências e preserve mudanças alheias; conflitos retornam ao owner. Criar branch/worktree continua exigindo autorização específica.
 - Após integrar, confira se a evidência atual cobre o código, ambiente e todo o objetivo. Se faltar cobertura ou houver mudança relevante, um worker executa o menor E2E integrado afetado; êxitos isolados das partes não comprovam integração.
-- O workflow-validator final relaciona cada critério do objetivo à mesma prova atual. Reuse esse aceite quando completo; peça conferência complementar ao mesmo owner quando faltar cobertura, sem criar outra camada de aprovação.
-- Registre `Resultado final` no plan com revisão/inputs, referência ao E2E aplicável e veredito independente. `done` exige todas as tasks/partes concluídas, V# aplicáveis em pass, nenhum blocker e nenhum trabalho necessário pendente. Documentação/instruções usam conferência de conteúdo/diff conforme o runtime.
+- Envie ao workflow-validator final o pedido original, as decisões de escopo e a prova atual. Ele confere os usos previstos conforme CODEX_ADAPTATION, inclusive os que o roteiro possa ter omitido. Se faltar cobertura, o produtor completa a prova e o mesmo validator confere o delta.
+- Registre `Resultado final` no plan com revisão/inputs, referência ao E2E aplicável e veredito independente. `done` exige todas as tasks/partes concluídas, V# aplicáveis em pass, nenhum blocker e nenhum trabalho necessário pendente. A prova de mudanças em instruções segue CODEX_ADAPTATION.
 - Falha retorna ao menor responsável e reabre somente critérios dependentes. Preserve provas anteriores, contadores e retomada; agregue rodadas únicas conforme CODEX_ADAPTATION.
 
 ## Validation Correction Reopen
@@ -80,7 +80,7 @@ Files/responsibility: {write set}
 DoD: {DoD}
 Required practical evidence: {required evidence}
 Allowed automated tests: only tests focused on this task's changes, unless the plan explicitly requires more.
-Implemente o menor diff seguro → prove que funciona no menor fluxo real aplicável e registre evidência → só então crie/atualize e execute testes focados de regressão. Antes da prova, somente preparo indispensável e testes existentes focados úteis ao diagnóstico; falha/bloqueio impede avançar à escrita de testes. Nova alteração de comportamento exige nova prova antes de ajustar testes. Não execute pipeline completo, act ou suíte ampla nesta fase; isso pertence ao gate anterior ao PR ready. Documentação/instruções usam conteúdo final/diff.
+Implemente o menor diff seguro → prove o uso solicitado desde a entrada real até o resultado para o consumidor → só então crie/atualize e execute testes focados de regressão. Antes da prova, somente preparo indispensável e testes existentes focados úteis ao diagnóstico; falha/bloqueio impede avançar à escrita de testes. Nova alteração de comportamento exige nova prova antes de ajustar testes. Não execute pipeline completo, act ou suíte ampla nesta fase; isso pertence ao gate anterior ao PR ready. Para instruções, aplique a distinção entre edição documental e comportamento do agente de CODEX_ADAPTATION.
 Return `DELEGATION_RESULT` with a structured delta: files_changed, commands_run (exit code), evidence_produced, follow_ups/blockers.
 If a recipe repeats (>=2-3 times), flag it as a project-skill candidate in follow_ups.
 ```
@@ -93,7 +93,7 @@ Parâmetros de modelo/esforço: instruções aplicáveis conforme CODEX_ADAPTATI
 Leia os critérios/tasks/V# do lote, as fontes necessárias e os resultados dos workers. No compacto, contrato e validação estão no plan.
 Não edite arquivos, implemente correções, execute testes ou comandos de mutação. Inspeção read-only de arquivos, diffs e evidências persistidas é permitida.
 Check the executable/observable evidence already produced: browser, API, consumer, logs, manual smoke, commands with outputs, artifacts.
-Confira cada task/V# do lote e a validade dos inputs da evidência, seja o produtor main ou worker; conceda pass individualmente. Se este é o lote final, relacione todos os critérios do objetivo integrado à prova atual e declare explicitamente a cobertura; não infira outcome de testes isolados.
+Confira cada task/V# do lote e a validade dos inputs da evidência, seja o produtor main ou worker. Conceda pass individualmente. No lote final, parta do pedido original e das decisões de escopo. Para cada uso, identifique o consumidor, a entrada habitual e o resultado esperado. Verifique esses pontos na evidência da mesma execução do candidato. Indique toda jornada omitida e devolva a coleta ao produtor antes do aceite.
 Reject code-reading-only, generic evidence, or tests without proof of the affected behavior.
 Verify alignment with requirements, DoD, expected files, validation items, practical evidence, and obvious regressions.
 Return only `DELEGATION_RESULT` with approved/rejected, evidence checked, and minimal fix.

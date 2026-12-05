@@ -80,7 +80,7 @@ Updated: {YYYY-MM-DD HH:MM}
 - Record real files when they diverge from planned.
 - Record blockers with cause, impact and next action.
 - Do not start implementation if contract, persistence, validation handoff or target files require guessing.
-- Ordem por mudança: implementar → provar que funciona no menor fluxo real aplicável, com evidência → criar/atualizar e executar testes de regressão. Planejar roteiro/cobertura antes não antecipa a escrita de testes; testes existentes podem ser executados para diagnóstico/regressão. Documentação/instruções usam conteúdo final/diff.
+- Ordem por mudança: implementar → provar que funciona no menor fluxo real aplicável, com evidência → criar/atualizar e executar testes de regressão. Planejar roteiro/cobertura antes não antecipa a escrita de testes; testes existentes podem ser executados para diagnóstico/regressão. A aplicabilidade da prova segue CODEX_ADAPTATION.
 - Testes focados pertencem ao produtor após a prova prática; pipeline completo/suíte ampla (como act) somente no gate anterior ao PR ready, nunca por task, commit, push ou draft.
 
 ## Readiness Gates
@@ -221,8 +221,8 @@ Required Changes:
 
 Confira os critérios verificáveis diretamente e envie os julgamentos semânticos em uma requisição, conforme artifact-review.md. Registre cada resultado e sua fonte em `Review evidence`; probabilidades não substituem checks objetivos.
 
-- [pass/fail] Cada R#/AC# tem Impact Map e task/fase correspondente ou not-applicable justificado; toda task referencia seus R#/AC#.
-- [pass/fail] Impact Map covers all `Validation surfaces` of the spec (or justifies `not-applicable`).
+- [pass/fail] Cada R#/AC# do pedido tem linha no Impact Map e task/fase correspondente. Toda task referencia seus R#/AC#.
+- [pass/fail] O mapa cobre as superfícies de uso definidas na spec. Uma etapa fora desses fluxos admite `not-applicable` com fonte e motivo. Uma entrada exigida sem acesso ou prova continua no plano com a pendência registrada.
 - [pass/fail] Frontend tasks derive from `ux.md`; backend tasks from `arch.md` (or spec when solution N/A).
 - [pass/fail] `ux`↔`arch`↔`Shared Contract` conflicts resolved in the plan or escalated with explicit `Escalation`.
 - [pass/fail] Write sets, DAG, batches and sync points are explicit and safe.

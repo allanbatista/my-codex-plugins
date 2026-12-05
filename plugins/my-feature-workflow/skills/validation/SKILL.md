@@ -25,8 +25,8 @@ Em uso standalone sem plan, o escopo explícito pode ter roteiro próprio em val
 2. **Modo standalone:** classifique a intenção como `author-review`, `evidence-audit` ou `execute` antes de delegar.
    - `author-review`: monte/revise o checklist em `validation.md` e faça somente sua revisão documental via JEV; não execute testes nem corrija produto.
    - `evidence-audit`: delegue somente a conferência read-only de evidências existentes ao validator.
-   - `execute`: quando solicitado, um worker executa itens `V#` no ambiente autorizado e um validator confere cada tentativa.
-   - Intenção ambígua assume planejamento. Falha que exigir mudança de produto retorna a `execute`; a autorização já existente pode cobrir a correção, mas um pedido só de teste/revisão não a concede.
+   - `execute`: pedido de teste ou implementação já autorizada inclui a coleta da prova funcional. Reuse prova válida ou encaminhe os V# sem cobertura a um worker e submeta a evidência ao validator. A sessão raiz prossegue com essa coleta sem pedir autorização novamente.
+   - Sem autorização de execução e com intenção ambígua, assuma planejamento. Falha que exigir mudança de produto retorna a `execute`; a autorização já existente pode cobrir a correção, mas um pedido só de teste/revisão não a concede.
    - Efeitos destrutivos e produção exigem autorização específica, sem perguntar novamente por ações já autorizadas.
 
 ### Fronteira de Escrita e Segurança (Fail-Closed)
@@ -58,7 +58,7 @@ Monte ou atualize o `Validation Plan` em `validation.md` **antes** de qualquer e
 1. **O que será validado:**
    - Descrição clara do comportamento, endpoint, componente visual, fluxo de usuário ou regra de negócio sendo validada.
    - Vínculo direto com o requisito EARS (`R#`) e critério de aceite (Dado/Quando/Então) da spec.
-   - Superfície técnica afetada (ex: `API`, `Frontend/E2E`, `CLI`, `Database`, `Integration`).
+   - Para cada uso previsto, identifique quem consome a funcionalidade, sua entrada habitual e o efeito final que deve obter. Vincule as verificações intermediárias ao E2E correspondente.
 
 2. **O que precisa ser feito:**
    - Roteiro passo a passo e comandos executáveis exatos.
@@ -96,7 +96,7 @@ Nesta fase, colete o fluxo real e testes focados; não execute pipeline completo
 ### 5. Conferência independente do lote
 
 1. Um workflow-validator que não implementou os itens confere o lote concluído, read-only, com parâmetros do runtime e contexto necessário. Reuse o owner por followup_task nas correções; não faça um novo spawn por V#.
-2. Exija veredito positivo por task/V#, vinculado à prova e aos inputs atuais. Aceite parcial não promove outros itens. Se for aceite final, confira explicitamente todos os critérios do objetivo integrado; registre a cobertura para evitar outra conferência sobre a mesma prova.
+2. Exija veredito positivo por task/V#, vinculado à prova e aos inputs atuais. No aceite final, entregue o pedido original e as decisões de escopo ao validator. Ele confere cada uso contra as evidências de entrada, ação e resultado da mesma execução, inclusive quando o roteiro omitiu uma jornada.
 3. Resultado suficiente → pass dos itens conferidos. Rejeição → falha e achados consolidados; abra uma rodada corretiva da fase, não uma por comentário ou troca de causa.
 
 ### 6. Falha e Revalidação
@@ -107,7 +107,7 @@ Nesta fase, colete o fluxo real e testes focados; não execute pipeline completo
 4. Registre as rodadas da fase incluindo preparo, produto e revisão, mesmo com causas diferentes. Três rodadas são checkpoint de diagnóstico; continue as etapas autorizadas com progresso verificável. Somente limite explícito aplicável esgotado usa ceiling; pré-requisito externo/decisão ausente usa blocked. Siga CODEX_ADAPTATION e registre tempos observados na fonte de estado.
 
 ### 7. Fechamento e Sincronização
-1. Atualize o cabeçalho `Status:` do `validation.md` para `done` (se todos os itens forem `pass` com conferência aprovada) ou `fail`/`blocked`.
+1. Na execução, marque `done` somente com todos os V# exigidos em `pass` e cobertura de cada uso do pedido confirmada no aceite independente. Resultado divergente fica `fail`. Uso exigido sem acesso ou prova fica `blocked`, com a causa e a coleta pendente.
 2. Atualize `Updated: {YYYY-MM-DD HH:MM}` junto de uma alteração relevante de conteúdo, status ou evidência, conforme CODEX_ADAPTATION. Sem delta novo, preserve arquivo e data; fechamento ou sincronização por si não exigem gravação.
 3. No modo standalone, apresente o relatório final consolidado ao usuário.
 4. No modo orquestrado, retorne o `DELEGATION_RESULT` canônico ao manager chamador.
@@ -133,7 +133,7 @@ Updated: {YYYY-MM-DD HH:MM}
 ## Execution Context
 
 - Ambiente/URL e conta/entidade de teste: {alvo autorizado}
-- Entrada, etapas aplicáveis e resultado final esperado: {fluxo}
+- Fluxo por uso do pedido: {consumidor → entrada real → ação e dados → resultado final esperado}
 - Ferramentas, acesso e efeitos autorizados: {prérequisitos}
 - Correlação e referências: {request/run/entity ID e artefatos}
 
@@ -157,15 +157,15 @@ Itens `V#` derivados dos requisitos da spec e tasks do plano, cobrindo as superf
   - Persistência: `{ex: registro gravado na tabela Y com status Z}`
 - **Fase/task produtora:** {Phase/task do plan.md ou standalone}
 
-### V2 — {Nome do item de API}
+### V2 — Exemplo de filtro na API de pedidos
 
-- **O que será validado:** Validação de endpoint de API `{METHOD /path}` sob condições normais e casos de erro.
-- **Requisito/AC:** {R#}
+- **O que será validado:** Um cliente da API filtra pedidos por status. O contrato prevê rejeição de um status desconhecido.
+- **Requisito/AC:** {R#/AC do filtro e da rejeição}
 - **Superfície:** API
-- **O que precisa ser feito:**
-  - `curl -s -X POST http://localhost:PORT/api/v1/... -H "Content-Type: application/json" -d '{"key":"value"}'`
-- **O que precisa ser confirmado para passar com sucesso:**
-  - HTTP `200 OK` (ou `201 Created`), JSON contendo campos obrigatórios, exit code `0`.
+- **O que precisa ser feito:** Use uma conta de teste com dois pedidos conhecidos, A pago e B em aberto. Execute as duas requisições.
+  - `curl -sS -i -H "Authorization: Bearer $token" "$base_url/api/orders?status=paid"`
+  - `curl -sS -i -H "Authorization: Bearer $token" "$base_url/api/orders?status=unknown"`
+- **O que precisa ser confirmado para passar com sucesso:** A primeira chamada retorna HTTP 200 e somente o pedido A. A segunda retorna HTTP 400 com o código de domínio `invalid_status`. Registre o status e o corpo observados em cada chamada.
 
 ### V3 — {Nome do item E2E / Frontend}
 
@@ -173,9 +173,9 @@ Itens `V#` derivados dos requisitos da spec e tasks do plano, cobrindo as superf
 - **Requisito/AC:** {R#}
 - **Superfície:** Frontend/E2E
 - **O que precisa ser feito:**
-  - Navegar até `{URL/rota}`, interagir com `{elementos/botões}`, preencher formulário `{dados}`, submeter.
+  - Entrar pela tela usada pelo perfil previsto, executar a ação com os dados definidos e seguir até o resultado entregue. Por exemplo, aplicar o filtro e acionar **Exportar**.
 - **O que precisa ser confirmado para passar com sucesso:**
-  - Renderização visual correta, mensagem de sucesso visível na UI, dados refletidos na tela e na API, sem erros no console.
+  - Conferir o efeito contratado. No exemplo de exportação, abrir o arquivo baixado por esse clique e conferir os pedidos incluídos e excluídos pelo filtro.
 
 ## Validation Progress
 
@@ -195,9 +195,9 @@ Rastreamento item a item. O produtor de execute (main em direct ou worker em del
 
 ## Regras de Promoção e Invalidação
 
-- **Promoção:** um item só vira `pass` com evidência prática registrada (saída observável + exit code / HTTP / estado UI) e conferência positiva explícita do `workflow-validator`.
+- **Promoção:** um item só vira `pass` quando a evidência da execução demonstra o resultado esperado daquele critério e o `workflow-validator` confirma a correspondência.
 - **Falha e Correção:** registre fail; mudança de produto exige handoff autorizado a execute e sua Validation Correction Reopen. Após correção, reabra os itens afetados e revalide.
-- **Bloqueio:** itens `pending`/`fail` bloqueiam `Status: done`, conclusão do objetivo e merge.
+- **Bloqueio:** uso exigido sem evidência ou item `pending`, `fail` ou `blocked` impede `Status: done`, conclusão do objetivo e merge.
 - **Invalidação por impacto:** mudança substantiva em requisito/solução/método/código/ambiente reabre somente V# e aprovações dependentes. Sem prova de independência, considere os itens potencialmente afetados. Metadados e índices não invalidam o roteiro.
 - **Limite de escrita:** na autoria conjunta, plan é owner exclusivo de plan.md e validation.md; na revisão isolada, esta skill escreve somente o roteiro. Progresso pertence ao principal de execução/validação; workers paralelos não editam este ledger.
 
@@ -218,7 +218,7 @@ Aplique artifact-review.md ao roteiro, separando checks diretos e julgamentos se
 
 Registre cada critério e sua fonte em `Review evidence`; a consulta cobre somente o roteiro, sem antecipar resultados de execução:
 
-- [pass/fail] Cada R#/AC# tem V# que observa seu resultado final ou not-applicable justificado.
+- [pass/fail] Cada R#/AC# exigido tem V# que observa seu resultado final. Marque `not-applicable` apenas para etapas comprovadamente fora do uso previsto, indicando o motivo. Registre a falta de acesso a uma borda exigida como bloqueio de execução.
 - [pass/fail] `Validation Plan` formulado antes de executar as validações, cobrindo todas as superfícies da feature/escopo.
 - [pass/fail] Cada item `V#` detalha com clareza os 3 pilares: (1) o que será validado (com vínculo a `R#`), (2) o que precisa ser feito (método/comandos concretos, requests de API ou passos E2E) e (3) o que precisa ser confirmado para passar (saída observável, exit code, HTTP status, estado visual).
 - [pass/fail] Cobertura expressa de **API** e **E2E (incluindo Frontend)** quando aplicáveis ao escopo.
@@ -234,8 +234,8 @@ Critério não atendido ou inconclusivo segue o encaminhamento de artifact-revie
 - Status permitidos: `draft`, `ready`, `running`, `done`, `fail`, `blocked`, `ceiling`.
 - Esta skill não corrige produto: em sua coleta própria, worker executa e validator audita. Execute pode fornecer evidência produzida diretamente por main quando elegível; ela exige o mesmo aceite independente e não deve ser repetida só por mudar de skill.
 - Formulário prévio obrigatório: nunca execute validações sem o `Validation Plan` estruturado.
-- A cobertura deriva das superfícies da spec/escopo. Comportamento executável exige o menor E2E completo; API, browser, workers, banco e storage só quando aplicáveis. CLI usa execução e artefatos reais. Documentação usa conteúdo final e diff. Registre `not-applicable` com motivo.
-- Frontend aplicável usa Browser real com URL, ações, estado DOM e efeitos observados. Backend correlaciona requisição HTTP até processamento e persistência final.
+- A cobertura deriva dos usos previstos no pedido. Para documentação e instruções que alteram o comportamento de um agente, aplique CODEX_ADAPTATION.
+- Uso pela interface exige Browser real com URL, ações, estado DOM e efeitos observados. Uso por API parte da requisição HTTP. CLI parte do comando público. Fluxos assíncronos seguem o gatilho contratado até o efeito final da mesma execução. Confira workers, banco e storage quando fizerem parte dessa jornada.
 - Mudança visual no frontend exige screenshot do resultado no fluxo real alterado, vinculado ao V# no ledger. A legenda identifica o que mudou, ambiente/URL, ação e resultado esperado/observado. Registre antes/depois quando necessário para demonstrar a diferença.
 - Screenshot complementa a prova funcional; DOM isolado não substitui o print de uma mudança visual. Sem efeito visual, registre `Screenshot: not-applicable` com justificativa, mantendo as demais evidências aplicáveis.
 - Redija tokens, cookies, credenciais, URIs e dados pessoais antes de persistir evidência.

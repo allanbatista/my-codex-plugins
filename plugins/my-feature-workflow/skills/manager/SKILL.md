@@ -25,7 +25,7 @@ Quando outra skill usar este protocolo, coordene na mesma sessão raiz. Adote as
 
 ## Validação
 
-- Envie entregas estáveis em lotes a um validador independente, em modo somente leitura. Forneça critérios, revisão ou diff e evidências práticas. Exija um veredito explícito por item, com a causa de cada reprovação. Devolva falhas ao produtor e use o mesmo validador para conferir a correção.
+- Envie entregas estáveis em lotes a um validador independente, em modo somente leitura. Forneça critérios, revisão ou diff e evidências práticas. No aceite final, inclua o pedido original e as decisões de escopo para que ele identifique os usos e confira cada prova da entrada ao resultado. Exija um veredito explícito por item, com a causa de cada reprovação. Devolva falhas ao produtor e use o mesmo validador para conferir a correção.
 - Confira se o veredito se refere à versão, aos dados e ao ambiente atuais. Libere trabalho dependente com os pré-requisitos válidos. Reaproveite um único aceite quando a prova integrada já cobrir o lote e o objetivo completo.
 
 ## Junção e fechamento

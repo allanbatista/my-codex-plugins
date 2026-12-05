@@ -43,11 +43,11 @@ Corrections used: 0
 - Preparação mínima: {passos, resultado esperado, custo/limite; nenhum se já disponível}
 - Pré-requisitos/efeitos: {acesso e autorização necessários ao fluxo real; validator independente exigido no aceite final}
 
-| V# / R#/AC# | Método executável | Resultado final esperado | Status | Evidência + inputs conferidos | Validator |
-|---|---|---|---|---|---|
-| V1 / R1/AC1 | {comando/ação real} | {resultado observável} | pending | pending | pending |
+| V# / R#/AC# | Consumidor e entrada real | Ação e dados | Resultado esperado pelo consumidor | Status | Resultado observado, evidência e inputs | Validator |
+|---|---|---|---|---|---|---|
+| V1 / R1/AC1 | {quem usa e por onde} | {passos executáveis} | {efeito final verificável} | pending | pending | pending |
 
-Comportamento executável exige menor E2E completo. Documentação usa conteúdo final/diff. Evidência e reutilização seguem CODEX_ADAPTATION; `pass` exige aceite independente.
+Cubra cada uso do pedido até o efeito final na mesma execução. Para aplicabilidade, evidência e reutilização, siga CODEX_ADAPTATION. O `pass` exige aceite independente.
 
 ## Tempo e correções
 

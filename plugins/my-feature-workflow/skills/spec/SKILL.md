@@ -25,7 +25,7 @@ When invoked by another feature-workflow skill, run as a child `delegate` with c
 4. Determine execution mode: **standalone** (user invoked the skill directly; can answer questions) or **orchestrated** (invoked by another feature-workflow skill with isolated context; cannot ask mid-run). See `Clarification Protocol`.
 5. If input is a feature dir or file (`manifest.md`, `spec.md`, `plan.md`), treat as review: read existing feature files before deciding status (pending questions, contradictory decisions, weak DoD, missing contract/persistence, spec/plan/manifest divergence, missing evidence).
 6. Faça discovery somente nas dimensões afetadas pelo pedido — contratos, persistência, rotas, jobs, configuração, testes, dependências e operação pertinentes — e trace o fluxo atual afetado quando existir. Não imponha varredura de todo o repositório para uma correção local. Para superfície comprovadamente nova, registre `none — greenfield` com base em `D#`; ausência de fluxo existente não é uma pendência. Record every finding in the `Discovery Ledger` with `ID` (`D#`), source, evidence, impact. Claims without evidence become `pending`. Quando `graphify-out/graph.json` existir, leia-o como evidência auxiliar; não presuma ferramenta Graphify disponível.
-7. Reflect and record the user's real intent (localized/focused vs end-to-end feature) with justification from Discovery findings.
+7. Classifique o escopo da implementação com base na descoberta. Para cada uso previsto no pedido, trace a entrada habitual do consumidor até o resultado que ele deve obter, inclusive em correções localizadas.
 8. Raise material clarifications via the taxonomy (see `Clarification Protocol`), prioritized by (Impact × Uncertainty), no máximo 5 de alto impacto per round. Only a doubt that **does not change** scope, acceptance, contract, persistence, UX, security, rollout, or validation may become an explicit assumption.
 9. Resolve per mode: standalone asks in batch and waits; orchestrated fills `Clarifications Needed`, sets `Status: blocked`, returns control to the manager.
 10. Build traceability: every requirement in **EARS** form linked to a Discovery `D#` or a recorded decision; every acceptance criterion in **Given/When/Then** with a validation surface (see `Requirements Grammar`).
@@ -96,13 +96,13 @@ Review evidence: {revisão/inputs, checks diretos, consulta ou veredito | none}
 
 - User intent: {focused/localized | end-to-end feature | pending}
 - Rationale: {why this classification is correct}
-- Coverage expectation: {only affected flow | full end-to-end contract | pending}
+- Cobertura E2E: {usos previstos no pedido e respectivos fluxos-alvo}
 
 ## Actors and Flows
 
 - Actors/systems affected: {users, systems, jobs, consumers, APIs, or none}
 - Current flow: {fluxo atual ponta a ponta, base D# | none — greenfield comprovado, base D#}
-- Target flow: {expected behavior}
+- Fluxo-alvo por uso: {quem usa → entrada real → ação ou dado → resultado observável pelo consumidor}
 
 ## Scope
 

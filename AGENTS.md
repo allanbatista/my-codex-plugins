@@ -49,4 +49,4 @@ PRs devem listar skills ou manifestos alterados, o motivo da mudança e a evidê
 
 ## Agent-Specific Instructions
 
-Antes de editar, leia este arquivo e preserve o menor diff seguro. Não gere scaffolding futuro sem necessidade.
+Antes de editar, leia este arquivo e siga o critério de simplicidade de `.codex/AGENTS.md`. Não gere scaffolding futuro sem necessidade.

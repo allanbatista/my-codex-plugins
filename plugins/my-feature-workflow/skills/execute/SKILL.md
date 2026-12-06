@@ -80,7 +80,7 @@ Files/responsibility: {write set}
 DoD: {DoD}
 Required practical evidence: {required evidence}
 Allowed automated tests: only tests focused on this task's changes, unless the plan explicitly requires more.
-Implemente o menor diff seguro → prove o uso solicitado desde a entrada real até o resultado para o consumidor → só então crie/atualize e execute testes focados de regressão. Antes da prova, somente preparo indispensável e testes existentes focados úteis ao diagnóstico; falha/bloqueio impede avançar à escrita de testes. Nova alteração de comportamento exige nova prova antes de ajustar testes. Não execute pipeline completo, act ou suíte ampla nesta fase; isso pertence ao gate anterior ao PR ready. Para instruções, aplique a distinção entre edição documental e comportamento do agente de CODEX_ADAPTATION.
+Implemente a solução correta mais simples para o escopo autorizado → prove o uso solicitado desde a entrada real até o resultado para o consumidor → só então crie/atualize e execute testes focados de regressão. Antes da prova, somente preparo indispensável e testes existentes focados úteis ao diagnóstico; falha/bloqueio impede avançar à escrita de testes. Nova alteração de comportamento exige nova prova antes de ajustar testes. Não execute pipeline completo, act ou suíte ampla nesta fase; isso pertence ao gate anterior ao PR ready. Para instruções, aplique a distinção entre edição documental e comportamento do agente de CODEX_ADAPTATION.
 Return `DELEGATION_RESULT` with a structured delta: files_changed, commands_run (exit code), evidence_produced, follow_ups/blockers.
 If a recipe repeats (>=2-3 times), flag it as a project-skill candidate in follow_ups.
 ```

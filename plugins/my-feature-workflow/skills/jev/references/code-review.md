@@ -6,7 +6,7 @@ Use `scripts/review_code.py` para selecionar blocos deterministicamente e respon
 
 Esta etapa pressupõe as validações anteriores satisfeitas. O payload contém somente `state.block` (bloco atual completo e diff quando modificado), `state.contract` (requisito/contrato compacto) e `state.context` (definições necessárias). Não envie `test_execution`, logs, histórico do PR ou resultados de execução. A execução dos testes pertence às validações anteriores.
 
-O [checklist versionado](code-review-checklist.json) contém 13 perguntas para código, nove para cada caso de teste e quatro das perguntas de código para tipos/contratos. São perguntas independentes sobre responsabilidade, clareza, abstrações e qualidade das asserções. YAGNI significa a menor mudança suficiente: tamanho isolado ou possibilidade futura não justificam extrações. Uso de símbolos, lint e demais propriedades verificáveis estaticamente ficam na análise determinística.
+O [checklist versionado](code-review-checklist.json) contém 14 perguntas para código, nove para cada caso de teste e quatro das perguntas de código para tipos/contratos. A revisão de código verifica se há partes dispensáveis e se o resultado comunicado ao consumidor descreve a falha corretamente. A revisão de testes verifica se as asserções distinguem a falha esperada de outra. Ao aplicar YAGNI, avalie a simplicidade da solução que atende ao contrato atual. Extrações precisam de um benefício concreto. Uso de símbolos, lint e demais propriedades verificáveis estaticamente ficam na análise determinística.
 
 ## Executar
 

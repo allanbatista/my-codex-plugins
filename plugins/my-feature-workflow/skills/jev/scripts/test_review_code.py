@@ -80,7 +80,10 @@ class PythonReviewTests(RepositoryCase):
         self.assertIn("def decorator", context)
         self.assertNotIn("UNRELATED", context)
         self.assertNotIn("import math", context)
-        self.assertEqual(len(unit["request"]["questions"]), 13)
+        questions = unit["request"]["questions"]
+        self.assertEqual(len(questions), 14)
+        self.assertIn("unnecessary_generality", questions)
+        self.assertIn("misleading_failure_result", questions)
 
     def test_local_shadowing_does_not_pull_unrelated_global(self):
         code = "value = 999\ndef total(value):\n    return value * 2\n"
@@ -103,7 +106,10 @@ class PythonReviewTests(RepositoryCase):
         unit = next(item for item in tests if item["name"].endswith("test_total"))
         self.assertNotIn("test_zero", str(unit["request"]["state"]))
         self.assertIn("def setUp", str(unit["request"]["state"]["context"]))
-        self.assertEqual(len(unit["request"]["questions"]), 9)
+        questions = unit["request"]["questions"]
+        self.assertEqual(len(questions), 9)
+        self.assertIn("wrong_error_satisfies_assertion", questions)
+        self.assertNotIn("misleading_failure_result", questions)
 
     def test_pytest_fixture_parameters_keep_transitive_preparation(self):
         code = "import pytest\n@pytest.fixture\ndef base_price():\n    return 5\n@pytest.fixture\ndef price(base_price):\n    return base_price\ndef test_total(price):\n    assert price * 2 == 10\n"
@@ -410,7 +416,10 @@ test.describe('second', () => {
 
     def test_contract_has_its_own_subset_of_questions(self):
         report = self.collect({}, {"order.ts": "export interface Order { id: string; }"})
-        self.assertEqual(len(report["units"][0]["request"]["questions"]), 4)
+        questions = report["units"][0]["request"]["questions"]
+        self.assertEqual(len(questions), 4)
+        self.assertIn("unnecessary_generality", questions)
+        self.assertNotIn("misleading_failure_result", questions)
 
     def test_missing_sdk_and_invalid_syntax_are_blocked(self):
         report = self.collect({}, {"store.ts": "export const x = 1;"}, typescript_module="/missing/typescript")

@@ -35,7 +35,7 @@
     },
     "unnecessary_generality": {
       "type": "noul",
-      "instructions": "Esta abstração introduz mais conceitos do que o problema atual exige?"
+      "instructions": "Há alguma parte que possa ser removida ou simplificada preservando o contrato, a segurança e a clareza?"
     },
     "misplaced_logic": {
       "type": "noul",
@@ -52,6 +52,10 @@
     "mixed_business_and_effects": {
       "type": "noul",
       "instructions": "Separar decisões de negócio dos efeitos externos tornaria essas decisões mais claras?"
+    },
+    "misleading_failure_result": {
+      "type": "noul",
+      "instructions": "O resultado entregue ao consumidor pode comunicar uma causa diferente da real ou indicar sucesso indevido?"
     },
     "assertion_requires_internals": {
       "type": "noul",
@@ -104,7 +108,8 @@
       "misplaced_logic",
       "caller_knows_internals",
       "hidden_mutable_dependencies",
-      "mixed_business_and_effects"
+      "mixed_business_and_effects",
+      "misleading_failure_result"
     ],
     "test": [
       "assertion_requires_internals",

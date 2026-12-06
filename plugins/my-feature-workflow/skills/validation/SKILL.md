@@ -68,7 +68,7 @@ Monte ou atualize o `Validation Plan` em `validation.md` **antes** de qualquer e
 
 3. **O que precisa ser confirmado para passar com sucesso:**
    - Critérios de aceite objetivos e mensuráveis.
-   - Saída observável esperada: exit code `0`, HTTP Status Code esperado (ex: `200 OK`, `201 Created`, `400 Bad Request` em caso de erro esperado).
+   - Resultado observado pelo consumidor nos cenários relevantes de sucesso e de falha. Confira o sinal esperado para cada cenário e, em caso de falha, se o diagnóstico corresponde à causa exercitada e ao contrato.
    - Assertividade no payload retornado (campos, tipos e valores obrigatórios).
    - Estado visual e DOM no frontend (componentes visíveis, mensagens de sucesso/erro renderizadas, estado reativo atualizado, ausência de erros no console do navegador).
    - Integridade de persistência (dados gravados corretamente no banco/armazenamento).
@@ -150,8 +150,8 @@ Itens `V#` derivados dos requisitos da spec e tasks do plano, cobrindo as superf
   - Passo 1: `{comando concreto / chamada de API / ação no front}`
   - Passo 2: `{comando concreto / verificação de estado}`
 - **O que precisa ser confirmado para passar com sucesso:**
-  - Saída observável: `{saída esperada no terminal / log}`
-  - Exit code esperado: `0`
+  - Resultado que o consumidor recebe — `{resultado esperado, incluindo o diagnóstico em caso de falha}`
+  - Código de saída, quando aplicável — `{código esperado para o cenário}`
   - Status HTTP / Resposta API: `{ex: 200 OK com payload schema { id, status: "active" }}`
   - Estado visual / Frontend: `{ex: componente renderizado com texto X, sem erros no console}`
   - Persistência: `{ex: registro gravado na tabela Y com status Z}`

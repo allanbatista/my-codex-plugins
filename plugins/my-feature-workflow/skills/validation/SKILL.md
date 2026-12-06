@@ -53,7 +53,11 @@ O primeiro worker confirma root/branch, acesso e alvos antes de executar; retoma
 4. No full novo, spec/soluções aprovadas e o plan candidato fundamentam a autoria conjunta do roteiro; a revisão do par vem depois. Em roteiro isolado, consuma as fontes existentes. No compacto, o roteiro já integra plan.
 
 ### 2. Formulação do Checklist / Validation Plan
-Monte ou atualize o `Validation Plan` em `validation.md` **antes** de qualquer execução de validação. Cada item `V#` deve cobrir uma superfície ou requisito da feature/escopo e conter obrigatoriamente os três pilares:
+Monte ou atualize o `Validation Plan` no ledger selecionado, observando a entrada compacta de CODEX_ADAPTATION. Use os próprios V# como matriz de cobertura dos cenários. Confronte pedido original, regras e pontos de entrada com os critérios recebidos. Encaminhe cenário omitido ao contrato de origem e complete o método no V# correspondente.
+
+Inspecione os testes existentes e suas asserções para decidir quais reutilizar, fortalecer ou acrescentar. Identifique dados, ação, resultado, efeitos proibidos e a asserção que detecta um defeito concreto. Fundamente os valores esperados nas regras e exemplos do contrato. Escolha unitários para variações de regra, integração para contratos e efeitos entre componentes e E2E para as jornadas pela entrada habitual até o consumidor. Cada camada deve acrescentar uma comprovação relevante. Registre limitações de mocks e cobertura pelo comportamento efetivamente observado.
+
+Cada V# deve conter os três pilares abaixo. Exemplos podem compartilhar um V# quando preservarem a identificação individual de dados, asserções e resultados.
 
 1. **O que será validado:**
    - Descrição clara do comportamento, endpoint, componente visual, fluxo de usuário ou regra de negócio sendo validada.
@@ -139,13 +143,16 @@ Updated: {YYYY-MM-DD HH:MM}
 
 ## Validation Plan
 
-Itens `V#` derivados dos requisitos da spec e tasks do plano, cobrindo as superfícies aplicáveis e testes pertinentes. HTTP 2xx/healthcheck isolado não comprova processamento; correlacione API, workers/consumers, persistência, storage e UI somente quando existirem no fluxo.
+Os V# constituem a matriz de cobertura formulada conforme esta skill. Correlacione as etapas da mesma execução até o resultado final do consumidor.
 
 ### V1 — {Nome do item / Funcionalidade}
 
 - **O que será validado:** {descrição do comportamento/funcionalidade, componente, endpoint ou fluxo afetado}
 - **Requisito/AC:** {R#} ({AC Given/When/Then})
+- **Fonte e cenário:** {história/regra, D#/C# e variação exercitada}
+- **Dados de partida:** {valores concretos e estado inicial que distinguem o resultado correto}
 - **Superfície:** API | Frontend/E2E | CLI | Integration
+- **Teste e camada:** {path/nome existente ou proposto; reutilizar/fortalecer/acrescentar; unitário/integração/E2E e contribuição para o cenário}
 - **Estado inicial (quando houver atualização):** {versão ou estado anterior suportado e dados representativos a preservar}
 - **O que precisa ser feito:**
   - Passo 1: `{procedimento de atualização, quando aplicável / comando concreto / ação no front}`
@@ -156,6 +163,9 @@ Itens `V#` derivados dos requisitos da spec e tasks do plano, cobrindo as superf
   - Status HTTP / Resposta API: `{ex: 200 OK com payload schema { id, status: "active" }}`
   - Estado visual / Frontend: `{ex: componente renderizado com texto X, sem erros no console}`
   - Persistência: `{ex: registro gravado na tabela Y com status Z ou dados anteriores preservados}`
+- **Efeitos proibidos:** {efeitos vedados pela regra neste cenário ou não aplicável com motivo}
+- **Asserções decisivas e defeito detectável:** {comparações concretas, fonte do esperado e erro de comportamento que faria cada uma falhar}
+- **Evidência prevista:** {saída, estado ou artefato correlacionado à ação; resultado observado registrado em Validation Progress}
 - **Fase/task produtora:** {Phase/task do plan.md ou standalone}
 
 ### V2 — Exemplo de filtro na API de pedidos
@@ -177,6 +187,7 @@ Itens `V#` derivados dos requisitos da spec e tasks do plano, cobrindo as superf
   - Entrar pela tela usada pelo perfil previsto, executar a ação com os dados definidos e seguir até o resultado entregue. Por exemplo, aplicar o filtro e acionar **Exportar**.
 - **O que precisa ser confirmado para passar com sucesso:**
   - Conferir o efeito contratado. No exemplo de exportação, abrir o arquivo baixado por esse clique e conferir os pedidos incluídos e excluídos pelo filtro.
+- **Teste e asserção decisiva:** fortalecer o E2E que verifica apenas o download. Com A pago e B em aberto, filtrar pagos pela tela e conferir que o CSV baixado contém somente A, com os valores esperados. Essa comparação detecta um botão que ignora o filtro mesmo quando a API filtra corretamente.
 
 ## Validation Progress
 
@@ -219,9 +230,9 @@ Aplique artifact-review.md ao roteiro, separando checks diretos e julgamentos se
 
 Registre cada critério e sua fonte em `Review evidence`; a consulta cobre somente o roteiro, sem antecipar resultados de execução:
 
-- [pass/fail] Cada R#/AC# exigido tem V# que observa seu resultado final. Marque `not-applicable` apenas para etapas comprovadamente fora do uso previsto, indicando o motivo. Registre a falta de acesso a uma borda exigida como bloqueio de execução.
-- [pass/fail] `Validation Plan` formulado antes de executar as validações, cobrindo todas as superfícies da feature/escopo.
-- [pass/fail] Cada item `V#` detalha com clareza os 3 pilares: (1) o que será validado (com vínculo a `R#`), (2) o que precisa ser feito (método/comandos concretos, requests de API ou passos E2E) e (3) o que precisa ser confirmado para passar (saída observável, exit code, HTTP status, estado visual).
+- [pass/fail] O roteiro cobre os cenários exigidos pelo pedido e pelas regras descobertas, inclusive se a spec omitiu um deles. Cada R#/AC# exigido tem V# que observa seu resultado final; inspecione se as asserções falhariam com o resultado incorreto. Marque `not-applicable` apenas para etapas comprovadamente fora do uso previsto, indicando o motivo. Registre a falta de acesso a uma borda exigida como bloqueio de execução.
+- [pass/fail] Roteiro prévio para planejamento explícito, coleta standalone e full. Na implementação compacta autorizada, o registro mínimo de CODEX_ADAPTATION define método e resultado antes da primeira prova. A matriz completa e sua revisão são concluídas após fazer funcionar e antes do aceite final.
+- [pass/fail] Cada V# tem fonte/cenário, dados concretos, ação, resultado, efeitos proibidos pertinentes e evidência prevista. O teste identificado foi inspecionado ou está marcado como proposto, com camada, asserções decisivas e defeito detectável. Os valores esperados derivam do contrato. Falhas exercitadas distinguem o diagnóstico esperado de outras causas.
 - [pass/fail] Cobertura expressa de **API** e **E2E (incluindo Frontend)** quando aplicáveis ao escopo. Quando o diff afetar um ambiente existente, o roteiro exercita a atualização desde o estado anterior até o primeiro uso e verifica os dados pertinentes.
 - [pass/fail] `Validation Progress` contém um registro por item `V#`, rastreando evidências práticas e status de conferência pelo `workflow-validator`.
 - [pass/fail] `Status` corresponde aos resultados; `Updated:` registra a última alteração relevante, sem exigir data nova por revisão; nenhum `pass` sem veredito explícito positivo do validador.
@@ -234,7 +245,7 @@ Critério não atendido ou inconclusivo segue o encaminhamento de artifact-revie
 
 - Status permitidos: `draft`, `ready`, `running`, `done`, `fail`, `blocked`, `ceiling`.
 - Esta skill não corrige produto: em sua coleta própria, worker executa e validator audita. Execute pode fornecer evidência produzida diretamente por main quando elegível; ela exige o mesmo aceite independente e não deve ser repetida só por mudar de skill.
-- Formulário prévio obrigatório: nunca execute validações sem o `Validation Plan` estruturado.
+- Use o roteiro prévio do ledger selecionado. Na implementação compacta autorizada, aplique a entrada mínima e a conclusão da matriz conforme CODEX_ADAPTATION e a rubrica acima.
 - A cobertura deriva dos usos previstos no pedido. Para documentação e instruções que alteram o comportamento de um agente, aplique CODEX_ADAPTATION.
 - Uso pela interface exige Browser real com URL, ações, estado DOM e efeitos observados. Uso por API parte da requisição HTTP. CLI parte do comando público. Fluxos assíncronos seguem o gatilho contratado até o efeito final da mesma execução. Confira workers, banco e storage quando fizerem parte dessa jornada.
 - Mudança visual no frontend exige screenshot do resultado no fluxo real alterado, vinculado ao V# no ledger. A legenda identifica o que mudou, ambiente/URL, ação e resultado esperado/observado. Registre antes/depois quando necessário para demonstrar a diferença.

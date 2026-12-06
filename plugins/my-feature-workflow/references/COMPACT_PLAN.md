@@ -27,6 +27,7 @@ Corrections used: 0
 
 - Pedido e autorização: {referência literal; limites/efeitos; criação de branch/worktree só com pedido específico ou resposta afirmativa do usuário}
 - Comportamento atual → esperado: {causa/fatos com fontes e resultado observável}
+- História e regras: {Como <ator/sistema>, quero <ação>, para <objetivo>; condições pertinentes que mudam o resultado e fontes}
 - Critérios de aceite: {R#/AC# verificáveis}
 - Fora do escopo, riscos e reversão: {somente os pertinentes}
 - Decisões materiais pendentes: {none | decisão que bloqueia}
@@ -43,11 +44,11 @@ Corrections used: 0
 - Preparação mínima: {passos, resultado esperado, custo/limite; nenhum se já disponível}
 - Pré-requisitos/efeitos: {acesso e autorização necessários ao fluxo real; validator independente exigido no aceite final}
 
-| V# / R#/AC# | Consumidor e entrada real | Ação e dados | Resultado esperado pelo consumidor | Status | Resultado observado, evidência e inputs | Validator |
-|---|---|---|---|---|---|---|
-| V1 / R1/AC1 | {quem usa e por onde} | {estado inicial e passos executáveis} | {efeito final verificável} | pending | pending | pending |
+| V# / R#/AC# | Consumidor, entrada, ação e dados | Resultado esperado e efeitos proibidos | Teste e ação sobre a cobertura existente | Camada, asserções e defeito detectável | Status | Resultado observado, evidência e inputs | Validator |
+|---|---|---|---|---|---|---|---|
+| V1 / R1/AC1 | {quem usa, estado inicial concreto e passos} | {valores/efeitos fundamentados na regra} | {path/nome existente ou proposto; reutilizar/fortalecer/acrescentar} | {unitário/integração/E2E; comparação e erro que ela detecta} | pending | pending | pending |
 
-Cubra cada uso do pedido até o efeito final na mesma execução. Quando a atualização de um ambiente existente for aplicável, registre no V# o estado anterior, os comandos de atualização, a primeira utilização e os dados a preservar. Para aplicabilidade, evidência e reutilização, siga CODEX_ADAPTATION. O `pass` exige aceite independente.
+Cubra cada uso do pedido até o efeito final na mesma execução. Quando a atualização de um ambiente existente for aplicável, registre no V# o estado anterior, os comandos de atualização, a primeira utilização e os dados a preservar. Para aplicabilidade, evidência e reutilização, siga CODEX_ADAPTATION. O `pass` exige aceite independente. Aplique a formulação e a rubrica de cobertura de [validation](../skills/validation/SKILL.md) nesta matriz. Exemplos agrupados precisam de resultados individuais identificáveis.
 
 ## Tempo e correções
 

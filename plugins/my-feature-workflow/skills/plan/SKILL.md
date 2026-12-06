@@ -33,7 +33,7 @@ As seções restantes descrevem o perfil `full`.
 
 Um único autor escreve plan.md e validation.md na mesma passagem. Leia [../validation/SKILL.md](../validation/SKILL.md) somente como referência para Formulação do Checklist, Template e Rubrica; isso não despacha outro autor nem executa testes. Spec e soluções aplicáveis devem estar aprovadas, mas o plan candidato não precisa de aprovação antes de escrever seu roteiro.
 
-O plano guarda tasks/dependências/owners/orçamento; validation.md guarda método, resultados esperados e progresso V#. Relacione cada task e R#/AC# aos V# pertinentes sem duplicar o roteiro no plano. Preserve evidências, resultados e contadores existentes; alterações reabrem apenas dependentes.
+O plano guarda tasks/dependências/owners/orçamento; validation.md guarda método, resultados esperados e progresso V#. Relacione cada task e R#/AC# aos V# pertinentes sem duplicar o roteiro no plano. Preserve evidências, resultados e contadores existentes; alterações reabrem apenas dependentes. Use os V# existentes como matriz de cobertura: compare o pedido e suas regras ao que cada teste realmente demonstra, não apenas ao nome do teste ou ao resultado da suíte.
 
 A revisão usa uma requisição para o par, com ambas as rubricas e critérios identificados por artefato, conforme artifact-review.md. Registre o resultado correspondente em cada documento; execução só começa com os dois aptos. Se o usuário limitar a escrita a plan.md, respeite e informe o roteiro pendente. Em retomada com um documento já aprovado, altere/revise somente o alcance necessário, sem exigir nova coautoria por rotina.
 
@@ -61,7 +61,7 @@ A revisão usa uma requisição para o par, com ambas as rubricas e critérios i
 
 Leia [../jev/SKILL.md](../jev/SKILL.md) e aplique [artifact-review.md](../jev/references/artifact-review.md) à rubrica abaixo. O manager consulta no modo orquestrado; standalone, esta skill faz a requisição. Não crie um guardian de rotina nem uma consulta consultiva adicional.
 
-Envie requisitos aprovados, soluções aplicáveis, Shared Contract, Impact Map e tarefas. Julgue cobertura por requisito, aderência e consistência entre as soluções. Confira DAG, paths, write sets, contagens, orçamento e autorização diretamente.
+Envie o pedido original, regras/fontes, requisitos aprovados, soluções aplicáveis, Shared Contract, Impact Map, tarefas e matriz V#. Julgue cobertura dos cenários, suficiência das asserções e consistência entre as soluções. Confira DAG, paths, write sets, contagens, orçamento e autorização diretamente.
 
 ## Template
 

@@ -25,7 +25,7 @@ When invoked by another feature-workflow skill, run as a child `delegate` with c
 4. Determine execution mode: **standalone** (user invoked the skill directly; can answer questions) or **orchestrated** (invoked by another feature-workflow skill with isolated context; cannot ask mid-run). See `Clarification Protocol`.
 5. If input is a feature dir or file (`manifest.md`, `spec.md`, `plan.md`), treat as review: read existing feature files before deciding status (pending questions, contradictory decisions, weak DoD, missing contract/persistence, spec/plan/manifest divergence, missing evidence).
 6. Faça discovery somente nas dimensões afetadas pelo pedido — contratos, persistência, rotas, jobs, configuração, testes, dependências e operação pertinentes — e trace o fluxo atual afetado quando existir. Não imponha varredura de todo o repositório para uma correção local. Para superfície comprovadamente nova, registre `none — greenfield` com base em `D#`; ausência de fluxo existente não é uma pendência. Record every finding in the `Discovery Ledger` with `ID` (`D#`), source, evidence, impact. Claims without evidence become `pending`. Quando `graphify-out/graph.json` existir, leia-o como evidência auxiliar; não presuma ferramenta Graphify disponível.
-7. Classifique o escopo da implementação com base na descoberta. Para cada uso previsto no pedido, trace a entrada habitual do consumidor até o resultado que ele deve obter, inclusive em correções localizadas.
+7. Classifique o escopo da implementação com base na descoberta. Registre cada objetivo como história de usuário ou de sistema consumidor e relacione suas regras aos R#. Para cada uso previsto no pedido, trace a entrada habitual até o resultado que o consumidor deve obter, inclusive em correções localizadas.
 8. Raise material clarifications via the taxonomy (see `Clarification Protocol`), prioritized by (Impact × Uncertainty), no máximo 5 de alto impacto per round. Only a doubt that **does not change** scope, acceptance, contract, persistence, UX, security, rollout, or validation may become an explicit assumption.
 9. Resolve per mode: standalone asks in batch and waits; orchestrated fills `Clarifications Needed`, sets `Status: blocked`, returns control to the manager.
 10. Build traceability: every requirement in **EARS** form linked to a Discovery `D#` or a recorded decision; every acceptance criterion in **Given/When/Then** with a validation surface (see `Requirements Grammar`).
@@ -57,7 +57,9 @@ Write each requirement in EARS form (trigger + subject + response = testable):
 - Unwanted: `If <trigger>, then the system must <response>.`
 - Complex: combine trigger + state in one sentence.
 
-Write each acceptance criterion in Gherkin: `Given <context>, When <action>, Then <observable result>` (use `And` for extra steps). Prefer 1-3 criteria per requirement; 4+ means the requirement is too large (split it).
+Derive os cenários das histórias, regras do pedido e fontes D#/C#. Examine limites, entradas inválidas, permissões, transições, repetição, concorrência e falha/recuperação conforme o fluxo afetado. Se condições interagirem, use uma tabela de decisão com as combinações que produzam resultados distintos. Registre os critérios como `Given <estado e dados concretos>, When <ação>, Then <resultado observável e efeitos proibidos pertinentes>`. A quantidade acompanha as variações reais de comportamento. Exemplos equivalentes podem compartilhar um critério com dados parametrizados.
+
+Fundamente o resultado esperado na regra e em exemplos verificáveis independentemente do código de produção. O cenário deve permitir escrever suas asserções com os dados informados. Registre a aplicabilidade das dimensões que afetem a cobertura e encaminhe decisão material sem fonte à clarificação.
 
 Calibration:
 
@@ -100,6 +102,7 @@ Review evidence: {revisão/inputs, checks diretos, consulta ou veredito | none}
 
 ## Actors and Flows
 
+- Histórias e regras relacionadas: {Como <ator ou sistema>, quero <ação/capacidade>, para <resultado/objetivo>; R# e fonte D#/C#}
 - Actors/systems affected: {users, systems, jobs, consumers, APIs, or none}
 - Current flow: {fluxo atual ponta a ponta, base D# | none — greenfield comprovado, base D#}
 - Fluxo-alvo por uso: {quem usa → entrada real → ação ou dado → resultado observável pelo consumidor}
@@ -164,7 +167,7 @@ Review evidence: {revisão/inputs, checks diretos, consulta ou veredito | none}
 
 - [ ] `AGENTS.md` and cited sources were read.
 - [ ] Every requirement is in EARS form and references a Discovery finding (`D#`) or a recorded decision.
-- [ ] Every acceptance criterion is in Given/When/Then with a validation surface.
+- [ ] Histórias e regras têm critérios Given/When/Then com dados, resultados fundamentados nas fontes e superfície de validação, cobrindo as condições que alteram o comportamento.
 - [ ] Every requirement passed the Minimalism Gate: literal request, fundamental and aligned with the client's requested functionality/result, removal/simplification review, and lowest complexity meeting acceptance; the rest is in `Out of Scope`.
 - [ ] Scope Size Estimate preenchido; expansão confirmada pelo usuário ou registrada em Clarifications Needed. Revisão documental não fecha autorização pendente.
 - [ ] `Clarifications Needed` = none, or `Status: blocked`.
@@ -187,7 +190,7 @@ Review evidence: {revisão/inputs, checks diretos, consulta ou veredito | none}
 Confira os critérios verificáveis diretamente e envie os julgamentos semânticos em uma requisição, conforme artifact-review.md. Registre cada resultado e sua fonte em `Review evidence`; probabilidades não substituem checks objetivos.
 
 - [pass/fail] Every requirement is in EARS form (When/While/Where/If-Then/ubiquitous).
-- [pass/fail] Every acceptance criterion is in Given/When/Then with a validation surface.
+- [pass/fail] Histórias e regras do pedido estão cobertas por cenários Given/When/Then com dados concretos, resultados fundamentados nas fontes, efeitos proibidos pertinentes e superfície de validação. As condições que mudam o resultado têm exemplos, inclusive combinações relevantes e falhas. Os exemplos permitem definir asserções independentemente da implementação.
 - [pass/fail] Every fact used in the spec references a Discovery finding (`D#`) with evidence.
 - [pass/fail] `Intent Classification` is justified by findings, not guesswork.
 - [pass/fail] Cada requisito tem pedido literal ou necessidade comprovada e complexidade proporcional. O autor identifica simplificações nas fontes; excessos são removidos ou viram questão. JEV verifica esses critérios sem produzir sugestões textuais.

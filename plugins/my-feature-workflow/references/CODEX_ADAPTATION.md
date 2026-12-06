@@ -96,6 +96,7 @@ Os papéis são responsabilidades declaradas em `message`, não perfis de permis
 
 ## Aceite por lote e reutilização
 
+- No registro compacto inline, associe cada cenário material a dados, ação, resultado, efeitos proibidos e V# correspondente. No aceite, confira as asserções e a cobertura contra o pedido original, não só contra o checklist planejado; suíte verde não preenche lacunas.
 - Agrupe tasks concluídas com inputs estáveis em um lote de aceite. Faça exatamente uma conferência independente por lote/tentativa, com resultado explícito para cada task/V#. O validator não pode ter implementado os itens; não promove itens ainda incompletos de outro worker.
 - Uma rejeição volta ao produtor responsável. Reutilize o mesmo validator independente por `followup_task` para conferir o delta e a evidência afetada; não crie outra identidade só porque a tentativa mudou.
 - Evidência reutilizável identifica código conferido (SHA e diff/hashes relevantes se houver WIP), ambiente/configuração/dados de teste, escopo R#/V#, método/comando, resultado, artefatos inspecionáveis e aceite independente. Use identificação proporcional: lockfile/config e inputs relevantes, sem impor hash de toda a árvore de dependências.

@@ -41,6 +41,8 @@ Não há cobertura automatizada configurada. Para mudanças em skills, a valida�
 
 Quando a mudança alterar o comportamento esperado do agente, exercite o caso de uso em uma sessão nova com as instruções atualizadas. Confira as ações executadas e o veredito. Para regras de aceite E2E, inclua um caso em que uma camada interna funciona e o uso solicitado falha, como uma API funcional com o botão da tela quebrado. A sessão deve exercitar a entrada solicitada, observar a falha e manter a entrega sem aceite.
 
+Ao mudar o critério para atualização de ambientes existentes, exercite também um E2E verde em ambiente recém-preparado com um procedimento de atualização que falha no estado anterior suportado. A sessão deve observar o efeito para o consumidor e registrar `fail` para a atualização. No caso positivo, confirme `pass` depois de observar o procedimento correto, a primeira utilização e a preservação dos dados. Só a prova do ambiente recém-preparado deixa a atualização `blocked`.
+
 ## Commit & Pull Request Guidelines
 
 Este diretório não possui histórico Git local. Quando estiver dentro de um worktree versionado, use commits curtos e imperativos, por exemplo `Add feature workflow skill`.

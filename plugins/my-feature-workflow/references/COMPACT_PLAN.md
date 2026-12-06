@@ -45,9 +45,9 @@ Corrections used: 0
 
 | V# / R#/AC# | Consumidor e entrada real | Ação e dados | Resultado esperado pelo consumidor | Status | Resultado observado, evidência e inputs | Validator |
 |---|---|---|---|---|---|---|
-| V1 / R1/AC1 | {quem usa e por onde} | {passos executáveis} | {efeito final verificável} | pending | pending | pending |
+| V1 / R1/AC1 | {quem usa e por onde} | {estado inicial e passos executáveis} | {efeito final verificável} | pending | pending | pending |
 
-Cubra cada uso do pedido até o efeito final na mesma execução. Para aplicabilidade, evidência e reutilização, siga CODEX_ADAPTATION. O `pass` exige aceite independente.
+Cubra cada uso do pedido até o efeito final na mesma execução. Quando a atualização de um ambiente existente for aplicável, registre no V# o estado anterior, os comandos de atualização, a primeira utilização e os dados a preservar. Para aplicabilidade, evidência e reutilização, siga CODEX_ADAPTATION. O `pass` exige aceite independente.
 
 ## Tempo e correções
 

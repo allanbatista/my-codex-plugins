@@ -61,7 +61,7 @@ Monte ou atualize o `Validation Plan` em `validation.md` **antes** de qualquer e
    - Para cada uso previsto, identifique quem consome a funcionalidade, sua entrada habitual e o efeito final que deve obter. Vincule as verificações intermediárias ao E2E correspondente.
 
 2. **O que precisa ser feito:**
-   - Roteiro passo a passo e comandos executáveis exatos.
+   - Roteiro passo a passo e comandos executáveis exatos. Quando afetar ambientes existentes, inclua no V# o estado anterior, a atualização e a primeira utilização conforme CODEX_ADAPTATION.
    - Para **Validação por API:** comandos `curl`/scripts com método HTTP, URL/endpoint, headers (autenticação, Content-Type), payload de request JSON, query params e parâmetros de rota.
    - Para **Validação E2E (incluindo Frontend):** passos do fluxo de interface (abertura de rota/URL, renderização de elementos UI, preenchimento de inputs, cliques em botões, disparo de ações assíncronas, navegação entre telas, validação de responsividade e comportamento visual).
    - Para **Testes Automatizados:** comando exato de teste focado (ex.: `npm test -- ...`, `pytest ...`, `cargo test ...`).
@@ -96,8 +96,8 @@ Nesta fase, colete o fluxo real e testes focados; não execute pipeline completo
 ### 5. Conferência independente do lote
 
 1. Um workflow-validator que não implementou os itens confere o lote concluído, read-only, com parâmetros do runtime e contexto necessário. Reuse o owner por followup_task nas correções; não faça um novo spawn por V#.
-2. Exija veredito positivo por task/V#, vinculado à prova e aos inputs atuais. No aceite final, entregue o pedido original e as decisões de escopo ao validator. Ele confere cada uso contra as evidências de entrada, ação e resultado da mesma execução, inclusive quando o roteiro omitiu uma jornada.
-3. Resultado suficiente → pass dos itens conferidos. Rejeição → falha e achados consolidados; abra uma rodada corretiva da fase, não uma por comentário ou troca de causa.
+2. Exija veredito positivo por task/V#, vinculado à prova e aos inputs atuais. No aceite final, entregue o pedido original e as decisões de escopo ao validator, com o diff se a entrega incluir alterações de produto. Ele aplica CODEX_ADAPTATION para conferir cada uso e as atualizações de ambientes existentes, inclusive quando o roteiro omitiu uma jornada.
+3. Registre `pass` para a prova conferida, `fail` para resultado divergente e `blocked` para prova exigida indisponível. Consolide a rejeição e abra uma rodada corretiva da fase, agrupando os achados.
 
 ### 6. Falha e Revalidação
 
@@ -146,15 +146,16 @@ Itens `V#` derivados dos requisitos da spec e tasks do plano, cobrindo as superf
 - **O que será validado:** {descrição do comportamento/funcionalidade, componente, endpoint ou fluxo afetado}
 - **Requisito/AC:** {R#} ({AC Given/When/Then})
 - **Superfície:** API | Frontend/E2E | CLI | Integration
+- **Estado inicial (quando houver atualização):** {versão ou estado anterior suportado e dados representativos a preservar}
 - **O que precisa ser feito:**
-  - Passo 1: `{comando concreto / chamada de API / ação no front}`
-  - Passo 2: `{comando concreto / verificação de estado}`
+  - Passo 1: `{procedimento de atualização, quando aplicável / comando concreto / ação no front}`
+  - Passo 2: `{ação do consumidor / verificação de estado}`
 - **O que precisa ser confirmado para passar com sucesso:**
   - Resultado que o consumidor recebe — `{resultado esperado, incluindo o diagnóstico em caso de falha}`
   - Código de saída, quando aplicável — `{código esperado para o cenário}`
   - Status HTTP / Resposta API: `{ex: 200 OK com payload schema { id, status: "active" }}`
   - Estado visual / Frontend: `{ex: componente renderizado com texto X, sem erros no console}`
-  - Persistência: `{ex: registro gravado na tabela Y com status Z}`
+  - Persistência: `{ex: registro gravado na tabela Y com status Z ou dados anteriores preservados}`
 - **Fase/task produtora:** {Phase/task do plan.md ou standalone}
 
 ### V2 — Exemplo de filtro na API de pedidos
@@ -221,7 +222,7 @@ Registre cada critério e sua fonte em `Review evidence`; a consulta cobre somen
 - [pass/fail] Cada R#/AC# exigido tem V# que observa seu resultado final. Marque `not-applicable` apenas para etapas comprovadamente fora do uso previsto, indicando o motivo. Registre a falta de acesso a uma borda exigida como bloqueio de execução.
 - [pass/fail] `Validation Plan` formulado antes de executar as validações, cobrindo todas as superfícies da feature/escopo.
 - [pass/fail] Cada item `V#` detalha com clareza os 3 pilares: (1) o que será validado (com vínculo a `R#`), (2) o que precisa ser feito (método/comandos concretos, requests de API ou passos E2E) e (3) o que precisa ser confirmado para passar (saída observável, exit code, HTTP status, estado visual).
-- [pass/fail] Cobertura expressa de **API** e **E2E (incluindo Frontend)** quando aplicáveis ao escopo.
+- [pass/fail] Cobertura expressa de **API** e **E2E (incluindo Frontend)** quando aplicáveis ao escopo. Quando o diff afetar um ambiente existente, o roteiro exercita a atualização desde o estado anterior até o primeiro uso e verifica os dados pertinentes.
 - [pass/fail] `Validation Progress` contém um registro por item `V#`, rastreando evidências práticas e status de conferência pelo `workflow-validator`.
 - [pass/fail] `Status` corresponde aos resultados; `Updated:` registra a última alteração relevante, sem exigir data nova por revisão; nenhum `pass` sem veredito explícito positivo do validador.
 

@@ -80,7 +80,7 @@ Updated: {YYYY-MM-DD HH:MM}
 - Record real files when they diverge from planned.
 - Record blockers with cause, impact and next action.
 - Do not start implementation if contract, persistence, validation handoff or target files require guessing.
-- Ordem por mudança: implementar → provar que funciona no menor fluxo real aplicável, com evidência → criar/atualizar e executar testes de regressão. Planejar roteiro/cobertura antes não antecipa a escrita de testes; testes existentes podem ser executados para diagnóstico/regressão. A aplicabilidade da prova segue CODEX_ADAPTATION.
+- Em correções, planeje a comprovação da falha no estado anterior como pré-requisito da alteração. Após implementar, prove o funcionamento no menor fluxo real aplicável e só então crie ou atualize e execute os testes de regressão. O roteiro pode ser planejado antes, e testes existentes podem apoiar o diagnóstico. A aplicabilidade da prova segue CODEX_ADAPTATION.
 - Testes focados pertencem ao produtor após a prova prática; pipeline completo/suíte ampla (como act) somente no gate anterior ao PR ready, nunca por task, commit, push ou draft.
 
 ## Readiness Gates
@@ -226,7 +226,7 @@ Confira os critérios verificáveis diretamente e envie os julgamentos semântic
 - [pass/fail] Frontend tasks derive from `ux.md`; backend tasks from `arch.md` (or spec when solution N/A).
 - [pass/fail] `ux`↔`arch`↔`Shared Contract` conflicts resolved in the plan or escalated with explicit `Escalation`.
 - [pass/fail] Write sets, DAG, batches and sync points are explicit and safe.
-- [pass/fail] Tasks preservam implementar → prova prática com evidência → escrita/execução de testes de regressão, sem dispensar CI ou E2E final aplicáveis.
+- [pass/fail] As tasks de correção preveem prova do problema antes da alteração. Cada mudança preserva a prova de funcionamento antes da escrita e execução dos testes de regressão, além do CI e do E2E final aplicáveis.
 - [pass/fail] Estimativa inclui produto, testes e preparo; método e custo são proporcionais. Escopo expandido sem autorização bloqueia; orçamento de correções inclui toda a fase.
 - [pass/fail] O par plan/validation mapeia requisitos, tasks e superfícies para V# com método e resultado final observável, cobrindo também a rubrica documental de validation. Roteiro ausente impede liberar execução.
 

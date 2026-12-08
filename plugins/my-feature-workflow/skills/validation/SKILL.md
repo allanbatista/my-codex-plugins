@@ -68,7 +68,7 @@ Cada V# deve conter os três pilares abaixo. Exemplos podem compartilhar um V# q
    - Roteiro passo a passo e comandos executáveis exatos. Quando afetar ambientes existentes, inclua no V# o estado anterior, a atualização e a primeira utilização conforme CODEX_ADAPTATION.
    - Para **Validação por API:** comandos `curl`/scripts com método HTTP, URL/endpoint, headers (autenticação, Content-Type), payload de request JSON, query params e parâmetros de rota.
    - Para **Validação E2E (incluindo Frontend):** passos do fluxo de interface (abertura de rota/URL, renderização de elementos UI, preenchimento de inputs, cliques em botões, disparo de ações assíncronas, navegação entre telas, validação de responsividade e comportamento visual).
-   - Para **Testes Automatizados:** comando exato de teste focado (ex.: `npm test -- ...`, `pytest ...`, `cargo test ...`).
+   - Para **testes automatizados**, indique o comando exato. Em correções reproduzíveis, identifique o E2E versionado da entrada afetada e a asserção a conferir na base e no candidato, conforme a [coleta de evidência](../../references/CODEX_ADAPTATION.md#ambiente-e-coleta-de-evidência).
 
 3. **O que precisa ser confirmado para passar com sucesso:**
    - Critérios de aceite objetivos e mensuráveis.
@@ -102,6 +102,7 @@ Nesta fase, colete o fluxo real e testes focados; não execute pipeline completo
 1. Um workflow-validator que não implementou os itens confere o lote concluído, read-only, com parâmetros do runtime e contexto necessário. Reuse o owner por followup_task nas correções; não faça um novo spawn por V#.
 2. Exija veredito positivo por task/V#, vinculado à prova e aos inputs atuais. No aceite final, entregue o pedido original e as decisões de escopo ao validator, com o diff se a entrega incluir alterações de produto. Ele aplica CODEX_ADAPTATION para conferir cada uso e as atualizações de ambientes existentes, inclusive quando o roteiro omitiu uma jornada.
 3. Registre `pass` para a prova conferida, `fail` para resultado divergente e `blocked` para prova exigida indisponível. Consolide a rejeição e abra uma rodada corretiva da fase, agrupando os achados.
+4. Quando o aceite abranger um PR, confira as [evidências publicadas no draft](../../references/CODEX_ADAPTATION.md#evidências-no-pr) a partir da URL recebida.
 
 ### 6. Falha e Revalidação
 
@@ -248,8 +249,7 @@ Critério não atendido ou inconclusivo segue o encaminhamento de artifact-revie
 - Use o roteiro prévio do ledger selecionado. Na implementação compacta autorizada, aplique a entrada mínima e a conclusão da matriz conforme CODEX_ADAPTATION e a rubrica acima.
 - A cobertura deriva dos usos previstos no pedido. Para documentação e instruções que alteram o comportamento de um agente, aplique CODEX_ADAPTATION.
 - Uso pela interface exige Browser real com URL, ações, estado DOM e efeitos observados. Uso por API parte da requisição HTTP. CLI parte do comando público. Fluxos assíncronos seguem o gatilho contratado até o efeito final da mesma execução. Confira workers, banco e storage quando fizerem parte dessa jornada.
-- Mudança visual no frontend exige screenshot do resultado no fluxo real alterado, vinculado ao V# no ledger. A legenda identifica o que mudou, ambiente/URL, ação e resultado esperado/observado. Registre antes/depois quando necessário para demonstrar a diferença.
-- Screenshot complementa a prova funcional; DOM isolado não substitui o print de uma mudança visual. Sem efeito visual, registre `Screenshot: not-applicable` com justificativa, mantendo as demais evidências aplicáveis.
+- Em mudanças visuais, vincule ao V# a captura ou o vídeo do fluxo real conforme a [coleta de evidência](../../references/CODEX_ADAPTATION.md#ambiente-e-coleta-de-evidência). Identifique ambiente/URL, ação e resultado esperado/observado. Para alterações sem efeito visual, justifique a mídia visual como `not-applicable` e apresente a saída pertinente.
 - Redija tokens, cookies, credenciais, URIs e dados pessoais antes de persistir evidência.
 - Evidência real obrigatória: "parece certo", leitura de diff ou resumo genérico não são evidências. Exija stdout/stderr relevante e sanitizado, exit codes, responses de API e confirmação de estado de tela.
 - Falhas de produto retornam a execute para correção autorizada; depois, revalide os itens afetados. Não amplie escopo para obter aprovação.

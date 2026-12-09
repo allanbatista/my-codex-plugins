@@ -7,7 +7,7 @@ description: Orquestra um grupo de subagentes do Codex da delegação ao aceite 
 
 Atue na sessão raiz como responsável pelo objetivo, pelas decisões de coordenação e pelo fechamento. Delegue a produção, os testes, as correções e a integração de mudanças aos workers. O aceite cabe a um validador independente que não produziu o resultado.
 
-Leia o `AGENTS.md` aplicável e siga [CODEX_ADAPTATION.md](../../references/CODEX_ADAPTATION.md) para as ferramentas de colaboração, permissões, checkpoints e retomadas. Use o checkout atual e os ambientes autorizados.
+Leia o `AGENTS.md` aplicável e siga [CODEX_ADAPTATION.md](../../references/CODEX_ADAPTATION.md) para as ferramentas de colaboração, permissões, checkpoints e retomadas. Use o checkout atribuído à tarefa e os ambientes autorizados.
 
 Quando outra skill usar este protocolo, coordene na mesma sessão raiz. Adote as tarefas, dependências, autorizações e critérios de aceite da chamadora. Use seu registro de estado e aproveite o revisor ou validador já responsável pelo critério.
 
@@ -33,4 +33,4 @@ Quando outra skill usar este protocolo, coordene na mesma sessão raiz. Adote as
 - Quando houver entregas a combinar, atribua a junção a um worker com entradas, destino e limites claros. Peça que integre na ordem das dependências, confira as mudanças já presentes e preserve o trabalho existente. Em tarefas sem código, peça a consolidação dos resultados com suas evidências e divergências.
 - Encaminhe conflitos ao responsável pela integração ou pelo contrato afetado. Faça o worker comprovar o menor fluxo completo aplicável após a última alteração relevante. Submeta a versão integrada ao validador independente com os critérios do objetivo e as evidências atualizadas.
 - Quando o pedido incluir PR, o responsável publica as provas no draft e entrega URL e SHA ao mesmo validador para a [conferência pelo PR](../../references/CODEX_ADAPTATION.md#evidências-no-pr). Reaproveite o aceite funcional que continuar válido.
-- Conclua quando todas as entregas necessárias estiverem integradas e o validador aprovar explicitamente o objetivo completo. Informe o resultado, a evidência verificável e eventuais bloqueios. Operações de branch, worktree, publicação e produção seguem a autorização específica aplicável.
+- Conclua quando todas as entregas necessárias estiverem integradas e o validador aprovar explicitamente o objetivo completo. Informe o resultado, a evidência verificável e eventuais bloqueios. Siga a política de worktree de `references/CODEX_ADAPTATION.md` e as autorizações aplicáveis à publicação e à produção.

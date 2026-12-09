@@ -5,9 +5,9 @@ description: Inspeciona ou executa operações solicitadas em Git worktrees, com
 
 # Worktrees isolados
 
-Leia `AGENTS.md` e confirme repositório, branch, operação autorizada, write set e ambiente de teste antes de mutar. `status` é somente leitura. Criação, inicialização e migração exigem a operação solicitada; reset e remoção são destrutivos e precisam de autorização específica. Não faça merge, remoção ou limpeza automática ao terminar outra tarefa.
+Leia `AGENTS.md` e confirme repositório, branch, operação autorizada, write set e ambiente de teste antes de mutar. `status` é somente leitura. Inicialização e migração exigem autorização para a operação; reset e remoção são destrutivos e precisam de autorização específica. Não faça merge, remoção ou limpeza automática ao terminar outra tarefa.
 
-**Criação de branch/worktree exige autorização explícita:** só crie quando o usuário solicitar especificamente ou responder afirmativamente a uma pergunta sobre a criação. Pedido genérico de desenvolvimento, correção, testes, isolamento, paralelismo ou deploy não concede essa autorização. Confira também a branch criada por `mkworktree`; sem autorização que cubra os efeitos, pergunte e aguarde. Não execute enquanto a pergunta estiver sem resposta; use o checkout/branch atuais quando adequados.
+A criação local de branch ou worktree, inclusive da branch criada pelo helper, está sempre autorizada. Priorize o worktree conforme `references/CODEX_ADAPTATION.md`.
 
 Resolva `WT_SH` para o caminho absoluto de `scripts/wt.sh` dentro desta skill. Execute operações locais na raiz do checkout selecionado, sem depender do cwd do plugin.
 

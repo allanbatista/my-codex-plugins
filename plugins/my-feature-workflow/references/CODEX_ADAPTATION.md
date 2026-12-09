@@ -8,7 +8,7 @@ Este arquivo define o contrato do runtime de colaboração do plugin Codex.
 - A sessão raiz escolhe as skills necessárias conforme pedido, estado e evidência; não há entry point ou controlador obrigatório. Managers de planejamento, execução, validação e incidente permanecem na raiz.
 - Skills folha, workers, validadores e reviewers recebem somente o contexto mínimo da tarefa com `fork_turns: "none"`.
 - Use o perfil e as fontes de estado abaixo; não replique a mesma decisão em vários ledgers.
-- Não crie branch e/ou worktree automaticamente. Exija pedido específico do usuário ou resposta afirmativa a uma pergunta explícita sobre a criação; registre a autorização e repasse-a ao child responsável. Implementar, corrigir, testar, isolar, paralelizar ou entregar não implica essa permissão. Use checkout/branch atuais quando adequados; se precisar criar outro, pergunte e aguarde. Silêncio não autoriza. A regra vale também para helpers que criam branches como efeito da criação de worktrees.
+- Crie branches e worktrees locais automaticamente quando necessários a uma tarefa autorizada, inclusive a branch criada pelo helper. Antes de editar, prepare ou reutilize um worktree dedicado à tarefa. Use só uma branch se o worktree for inviável ou se o usuário pedir esse formato. Respeite restrições explícitas da tarefa e informe ao worker o checkout e a branch atribuídos.
 
 ## Escolha da próxima etapa
 
@@ -138,4 +138,4 @@ Na coautoria full, `artifact` lista plan.md e validation.md e o retorno identifi
 
 - Sem as ferramentas de colaboração exigidas pela etapa, registre `blocked` no artefato; nunca simule independência inline. A consulta documental JEV não exige colaboração por si; autoria delegada, revisão independente quando necessária e aceite da execução continuam exigindo-a.
 - Em delegated, managers editam somente documentos de workflow autorizados; produto pertence ao worker. A exceção direct é exclusiva da execução elegível por execute, com write set registrado e aceite independente; não amplia a escrita das skills de autoria ou auditoria.
-- Worktrees paralelos devem usar isolamento real e write sets disjuntos, em ambientes existentes autorizados ou com criação especificamente autorizada pelo usuário. Sem essa autorização, prefira execução sequencial segura no checkout atual; se isso impedir a tarefa, pergunte antes de criar. Reviewers documentais e validadores permanecem no checkout de leitura.
+- Worktrees paralelos devem usar isolamento real e write sets disjuntos, com um checkout dedicado por tarefa. Se o isolamento estiver indisponível, execute em sequência no checkout da tarefa. Reviewers documentais e validadores permanecem no checkout de leitura.

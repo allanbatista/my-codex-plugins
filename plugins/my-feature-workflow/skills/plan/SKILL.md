@@ -23,7 +23,7 @@ Resolva o perfil conforme CODEX_ADAPTATION antes dos pré-requisitos completos. 
 
 Em pedido de implementação compacta, execute pode iniciar com o registro mínimo inline de CODEX_ADAPTATION, sem despachar esta autoria nem exigir revisão documental prévia. A primeira fase é fazer funcionar; complete o plano/revisão aplicável após a prova e antes do aceite final. Pedido explícito de planejamento segue a autoria abaixo.
 
-Planeje no checkout/branch atuais quando adequados. Proposta de branch/worktree novo não autoriza sua criação: exige pedido específico ou resposta afirmativa do usuário a uma pergunta explícita. Registre esse pré-requisito antes de planejar execução dependente; não interprete desenvolvimento, isolamento ou paralelismo como autorização.
+Ao gravar o plano ou preparar execução autorizada em Git, siga a política de worktree em `references/CODEX_ADAPTATION.md`.
 
 Orquestrado: retorne draft e a versão produzida; o manager aplica a revisão documental de COMPACT_PLAN e registra o resultado sem chamar novamente o autor. Standalone: faça a consulta e persista o resultado conforme artifact-review.md. Correção substantiva volta à autoria; o workflow-validator aprova os resultados da execução. Pedido só de planejamento encerra aqui; implementação já autorizada continua com execute pela sessão raiz.
 

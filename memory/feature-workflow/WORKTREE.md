@@ -10,13 +10,13 @@ Worktree Git, slot, `.env.worktree`, `.tmp/dev.sqlite`, `WORKTREE_SLOT`, `PORT_O
 
 ## Relações
 
-Implementação, correção, testes, isolamento, paralelismo ou entrega não autorizam criar branch/worktree. Use o checkout/branch atuais quando adequados; se a criação for necessária, pergunte e aguarde autorização.
+A criação local de branches e worktrees está sempre autorizada. Priorize o worktree conforme `plugins/my-feature-workflow/references/CODEX_ADAPTATION.md`.
 
 É usado pelo agente e por `execute` quando features independentes precisam de filesystem, estado e validação isolados.
 
 ## Fluxo
 
-Pedido específico de criação ou resposta afirmativa do usuário (incluindo a branch criada pelo helper) → operação autorizada → `wt.sh create <nova-branch> <branch-base> <repo>` delega exclusivamente a `mkworktree` → inicializar slot/env somente se SQLite já for suportado → executar migração explícita e inspecionar banco/porta → executar worker. Remoção é uma operação separadamente autorizada via `rmworktree`, sem fallback destrutivo.
+`wt.sh create <nova-branch> <branch-base> <repo>` delega exclusivamente a `mkworktree` → inicializar slot/env somente se SQLite já for suportado → executar migração explícita e inspecionar banco/porta → executar worker. Remoção é uma operação separadamente autorizada via `rmworktree`, sem fallback destrutivo.
 
 ## Fontes no código
 

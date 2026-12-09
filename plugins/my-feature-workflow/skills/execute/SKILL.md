@@ -22,7 +22,7 @@ Workers e validators recebem o slice da task/lote, paths e evidências pertinent
 ## Workflow
 
 1. Leia AGENTS.md e resolva perfil, root, branch, paths e fontes de estado conforme CODEX_ADAPTATION. Confirme ferramentas e capture baseline; não crie canary separado.
-   Use o checkout/branch atuais. Criar branch/worktree depende de pedido específico ou resposta afirmativa do usuário, inclusive quando sugerido por isolamento, paralelismo ou preparação; repasse a autorização ao worker ou pergunte antes de criar.
+   Prepare ou reutilize o worktree da tarefa conforme `references/CODEX_ADAPTATION.md` e repasse o checkout e a branch ao worker.
 2. No compacto, registre diretamente no plan pedido/autorização, resultado esperado, write set/owner e método real de prova; não bloqueie a implementação por plan ready, JEV ou roteiro formal ainda incompleto. Complete esses registros/revisões após fazer funcionar, antes do aceite final. No full, resolva contratos e decisões materiais com as fontes aplicáveis antes dos efeitos dependentes. Manifest só quando coordenar documentos for necessário. Pedido só de diagnóstico/planejamento não autoriza implementar.
 3. Ao retomar, confira somente owner, revisão, diff e evidência relevantes. Plan running/fail com task pendente é retomável dentro da autorização e dos limites explícitos; ceiling legado segue a verificação de origem em CODEX_ADAPTATION. Reabra os V# afetados antes da correção. Não duplique trabalho aplicado nem apague histórico.
 4. Registre no plan modo/motivo, lote, tasks, write sets, owners, validação, orçamento e próxima ação, proporcionalmente ao trabalho. Antes de escrever, o produtor confirma root/branch, acesso, alvos e ambiente necessários ao fluxo real. Disponibilidade de validator é requisito do aceite final, sem impedir começar a implementação/coleta autorizada.
@@ -37,7 +37,7 @@ Workers e validators recebem o slice da task/lote, paths e evidências pertinent
 ## Integração e aceite do objetivo
 
 - Uma feature conclui no próprio plan. Quando houver várias, registre no plan responsável o objetivo completo, planos das partes e dependências/write sets entre elas; use os ledgers existentes, sem novo controlador ou documento de progresso.
-- Partes independentes podem avançar em paralelo nos ambientes autorizados. Integre na ordem das dependências e preserve mudanças alheias; conflitos retornam ao owner. Criar branch/worktree continua exigindo autorização específica.
+- Partes independentes podem avançar em paralelo nos ambientes autorizados. Integre na ordem das dependências e preserve mudanças alheias; conflitos retornam ao owner.
 - Após integrar, confira se a evidência atual cobre o código, ambiente e todo o objetivo. Se faltar cobertura ou houver mudança relevante, um worker executa o menor E2E integrado afetado; êxitos isolados das partes não comprovam integração.
 - Envie ao workflow-validator final o pedido original, as decisões de escopo, o diff do candidato e a prova atual. Ele confere os usos e as atualizações de ambientes existentes conforme CODEX_ADAPTATION, inclusive os que o roteiro possa ter omitido. Se faltar cobertura, o produtor completa a prova e o mesmo validator confere o delta.
 - Registre `Resultado final` no plan com revisão/inputs, referência ao E2E aplicável e veredito independente. `done` exige todas as tasks/partes concluídas, V# aplicáveis em pass, nenhum blocker e nenhum trabalho necessário pendente. A prova de mudanças em instruções segue CODEX_ADAPTATION.
@@ -72,7 +72,7 @@ Implementation worker:
 You are the worker responsible for this task/phase only.
 Leia AGENTS.md e o slice recebido de plan/contrato/V#. Consulte apenas as fontes adicionais necessárias; spec/validation separados só existem no full.
 Root/worktree: {caminho canônico}; antes de escrever, confirme root/branch e os pré-requisitos mutáveis de ambiente/ferramentas/alvos desta task.
-Efeitos autorizados: {nenhum | operações aprovadas e origem da autorização}. Preserve mudanças preexistentes fora do write set; não crie branch/worktree nem faça ações destrutivas, produção, commit/push/PR/merge/tag/deploy ou mensagens sem autorização específica. Criação de branch/worktree requer pedido específico ou resposta afirmativa do usuário; autorização genérica de desenvolvimento não basta.
+Efeitos autorizados: {nenhum | operações aprovadas e origem da autorização}. Preserve mudanças preexistentes fora do write set; siga a política de worktree de `references/CODEX_ADAPTATION.md` e só faça ações destrutivas, operações em produção, commit/push/PR/merge/tag/deploy ou envio de mensagens com a autorização aplicável.
 Limite de trabalho/checkpoint: {task delimitada}; não amplie o escopo. Redija segredos nas evidências.
 Scope: {task/fase}
 Parallel batch: {batch-id | sequential}

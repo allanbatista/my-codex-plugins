@@ -19,5 +19,5 @@ Investigue o alcance → defina tasks, ambiente existente e preparo mínimo → 
 ## Fontes no código
 
 - `plugins/my-feature-workflow/skills/plan/SKILL.md`
-- `plugins/my-feature-workflow/references/CODEX_ADAPTATION.md`
+- `plugins/my-feature-workflow/references/RUNTIME.md`
 - `plugins/my-feature-workflow/skills/jev/references/artifact-review.md`

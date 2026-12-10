@@ -1,6 +1,6 @@
 # Plano compacto
 
-Leia somente ao criar/revisar um plano no perfil `compact` definido em `CODEX_ADAPTATION.md`. O manager registra a instrução literal em `user-instructions.md`; o autor escreve somente `plan.md`. Em autoria standalone, a skill plan também pode criar/acrescentar esse registro literal, sem alterar entradas anteriores.
+Leia somente ao criar/revisar um plano no perfil `compact` definido em `RUNTIME.md`. O manager registra a instrução literal em `user-instructions.md`; o autor escreve somente `plan.md`. Em autoria standalone, a skill plan também pode criar/acrescentar esse registro literal, sem alterar entradas anteriores.
 
 Não crie documentos paralelos para reproduzir estas seções. Use fatos do fluxo afetado, sem varredura de dimensões não relacionadas. Se descobrir decisão material estrutural, retorne o motivo para promoção a `full`; nunca reduza o aceite para caber no perfil.
 
@@ -48,7 +48,7 @@ Corrections used: 0
 |---|---|---|---|---|---|---|---|
 | V1 / R1/AC1 | {quem usa, estado inicial concreto e passos} | {valores/efeitos fundamentados na regra} | {path/nome existente ou proposto; reutilizar/fortalecer/acrescentar} | {unitário/integração/E2E; comparação e erro que ela detecta} | pending | pending | pending |
 
-Cubra cada uso do pedido até o efeito final na mesma execução. Quando a atualização de um ambiente existente for aplicável, registre no V# o estado anterior, os comandos de atualização, a primeira utilização e os dados a preservar. Para aplicabilidade, evidência e reutilização, siga CODEX_ADAPTATION. O `pass` exige aceite independente. Aplique a formulação e a rubrica de cobertura de [validation](../skills/validation/SKILL.md) nesta matriz. Exemplos agrupados precisam de resultados individuais identificáveis.
+Cubra cada uso do pedido até o efeito final na mesma execução. Quando a atualização de um ambiente existente for aplicável, registre no V# o estado anterior, os comandos de atualização, a primeira utilização e os dados a preservar. Para aplicabilidade, evidência e reutilização, siga RUNTIME. O `pass` exige aceite independente. Aplique a formulação e a rubrica de cobertura de [validation](../skills/validation/SKILL.md) nesta matriz. Exemplos agrupados precisam de resultados individuais identificáveis.
 
 ## Tempo e correções
 

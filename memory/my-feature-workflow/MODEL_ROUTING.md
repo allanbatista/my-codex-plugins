@@ -10,7 +10,7 @@ Delegate, worker, workflow-validator, reviewer e investigador. A revisão docume
 
 ## Relações
 
-Modelo e esforço seguem as instruções aplicáveis do usuário e os arquivos `AGENTS.md` do projeto-alvo. Campos não especificados usam o padrão do runtime. CODEX_ADAPTATION descreve os papéis, sem definir modelos.
+Modelo e esforço seguem as instruções aplicáveis do usuário e os arquivos `AGENTS.md` do projeto-alvo. Campos não especificados usam o padrão do runtime. RUNTIME descreve os papéis, sem definir modelos.
 
 ## Fluxo
 
@@ -18,4 +18,4 @@ Resolva papel → aplique modelo/esforço especificados e omita campos não espe
 
 ## Fontes no código
 
-- `plugins/my-feature-workflow/references/CODEX_ADAPTATION.md`
+- `plugins/my-feature-workflow/references/RUNTIME.md`

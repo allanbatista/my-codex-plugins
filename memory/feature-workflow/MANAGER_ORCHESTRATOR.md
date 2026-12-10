@@ -19,4 +19,4 @@ Retome as mesmas fontes e contadores. Tarefas compactas elegíveis podem ser imp
 ## Fontes no código
 
 - `plugins/my-feature-workflow/skills/execute/SKILL.md`
-- `plugins/my-feature-workflow/references/CODEX_ADAPTATION.md`
+- `plugins/my-feature-workflow/references/RUNTIME.md`

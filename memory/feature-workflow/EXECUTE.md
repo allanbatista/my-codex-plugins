@@ -19,4 +19,4 @@ Produtor main em mudança compacta elegível ou workers nos demais casos → con
 ## Fontes no código
 
 - `plugins/my-feature-workflow/skills/execute/SKILL.md`
-- `plugins/my-feature-workflow/references/CODEX_ADAPTATION.md`
+- `plugins/my-feature-workflow/references/RUNTIME.md`

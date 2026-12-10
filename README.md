@@ -1,6 +1,6 @@
 # My Codex Plugins
 
-Este repositório reúne dois plugins para o Codex. O `my-feature-workflow` oferece rotinas chamadas *skills* para planejar mudanças de software, implementá-las e verificar o resultado pelo fluxo que o usuário percorre. O `rtk-hook` é uma integração opcional com o RTK, ferramenta que filtra a saída de comandos Bash para reduzir o volume de texto enviado ao agente.
+Este repositório reúne dois plugins para o Codex. O `my-feature-workflow` também funciona no Claude Code e oferece rotinas chamadas *skills* para planejar mudanças de software, implementá-las e verificar o resultado pelo fluxo que o usuário percorre. O `rtk-hook` é uma integração opcional com o RTK, ferramenta que filtra a saída de comandos Bash para reduzir o volume de texto enviado ao agente.
 
 ## Instalar no Codex
 
@@ -30,6 +30,19 @@ No chat do Codex, descreva o resultado desejado em linguagem natural ou escolha 
 | Registrar uma reunião | `$my-feature-workflow:meeting-minutes Redija a ata com estas notas. A equipe aprovou o piloto e Ana ficou de enviar os convites.` |
 
 O planejamento de uma funcionalidade fica em `.features/` no projeto em que você está trabalhando. Para mudanças localizadas, `plan.md` reúne tarefas e critérios de validação. No planejamento completo, o roteiro de testes fica em `validation.md`. Há também skills para especificação, UX, arquitetura, investigação de incidentes e entrega de PR até o deploy. [Catálogo de skills](plugins/my-feature-workflow/skills/).
+
+## Instalar no Claude Code
+
+Com o Claude Code instalado, registre a cópia clonada como marketplace local e instale o plugin de workflow a partir da raiz do repositório.
+
+```bash
+claude plugin marketplace add .
+claude plugin install my-feature-workflow@my-codex-plugins
+```
+
+As skills são as mesmas do Codex. No Claude Code, a invocação explícita usa `/` no lugar de `$`, por exemplo `/my-feature-workflow:plan Planeje a exportação dos pedidos filtrados em CSV.`. O agente também pode escolher a skill pela descrição do pedido. A correspondência entre as ferramentas de delegação de cada runtime fica em [RUNTIME.md](plugins/my-feature-workflow/references/RUNTIME.md). Por enquanto, o `rtk-hook` é exclusivo do Codex.
+
+Após editar uma skill, rode `claude plugin marketplace update my-codex-plugins` e `claude plugin update my-feature-workflow@my-codex-plugins`, depois inicie uma nova sessão. Para testar sem instalar, use `claude --plugin-dir plugins/my-feature-workflow`.
 
 As revisões que consultam o JEV via OpenRouter usam Python 3 e a variável de ambiente `OPENROUTER_API_KEY`. [Configuração do JEV](plugins/my-feature-workflow/skills/jev/SKILL.md).
 

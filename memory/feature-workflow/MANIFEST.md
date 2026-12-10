@@ -19,5 +19,5 @@ Descoberta proporcional → seleção do perfil → autor → consulta JEV (ou r
 ## Fontes no código
 
 - `plugins/my-feature-workflow/skills/manifest/SKILL.md`
-- `plugins/my-feature-workflow/references/CODEX_ADAPTATION.md`
+- `plugins/my-feature-workflow/references/RUNTIME.md`
 - `plugins/my-feature-workflow/skills/jev/references/artifact-review.md`

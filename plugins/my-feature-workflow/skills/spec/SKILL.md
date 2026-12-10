@@ -1,21 +1,21 @@
 ---
 name: spec
-description: Cria, revisa e mantém `spec.md` e registra a instrução literal em `user-instructions.md`, dentro de `.features/{YYYY-MM-DD}_{HHMM}-{short-desc}/`. Use como `$my-feature-workflow:spec` para especificação, contrato de produto, Definition of Done, classificação de intenção, esclarecimento de requisitos ou revisão antes do plano técnico.
+description: Cria, revisa e mantém `spec.md` e registra a instrução literal em `user-instructions.md`, dentro de `.features/{YYYY-MM-DD}_{HHMM}-{short-desc}/`. Use para especificação, contrato de produto, Definition of Done, classificação de intenção, esclarecimento de requisitos ou revisão antes do plano técnico.
 ---
 
 # Feature Spec
 
 ## Runtime & Delegation
 
-Read and follow `../../references/CODEX_ADAPTATION.md` for Codex runtime, delegation, isolation, state reconciliation, and checkpoints.
+Read and follow `../../references/RUNTIME.md` for runtime, delegation, isolation, state reconciliation, and checkpoints.
 
-Autoria usa os parâmetros por papel de CODEX_ADAPTATION; revisão documental segue a skill JEV. O manager pode persistir exclusivamente metadados administrativos de aprovação na revisão conferida, sem reinvocar o autor.
+Autoria usa os parâmetros por papel de RUNTIME; revisão documental segue a skill JEV. O manager pode persistir exclusivamente metadados administrativos de aprovação na revisão conferida, sem reinvocar o autor.
 
 Use this skill to close the product contract before any technical plan. Edite somente `spec.md` e `user-instructions.md` dentro da feature; nunca manifest, plan, produto, testes, configs ou migrations.
 
 No guesswork: investigate before concluding, cite concrete evidence, and record any claim you cannot confirm via file, command, log, test, browser, or user response as `pending`.
 
-When invoked by another feature-workflow skill, run as a child `delegate` with contexto mínimo (fresh) (see `../../references/CODEX_ADAPTATION.md`), receiving only the request, project root, feature dir, and needed docs.
+When invoked by another feature-workflow skill, run as a child `delegate` with contexto mínimo (fresh) (see `../../references/RUNTIME.md`), receiving only the request, project root, feature dir, and needed docs.
 
 ## Workflow
 
@@ -33,8 +33,8 @@ When invoked by another feature-workflow skill, run as a child `delegate` with c
 11b. Preencha Scope Size Estimate com novas superfícies e estimativas de arquivos/linhas, comparando-as ao pedido literal. Expansão exige confirmação do usuário registrada em Questions and Decisions; revisão documental não concede essa autorização. Sem confirmação, registre Clarifications Needed e Status: blocked.
 12. Explicitly close contract, persistence, mandatory evidence, and out-of-scope before `Status: ready`.
 13. Write or update only `spec.md`. Do not write `plan.md`.
-14. Aplique o Fail-Closed Clarification Gate. Orquestrado: grave draft/blocked e retorne ao manager, que consulta JEV e registra a revisão sem reinvocar o autor. Standalone: aplique a revisão documental abaixo. Correções seguem checkpoints e limites explícitos de CODEX_ADAPTATION; somente limite explícito esgotado usa ceiling e decisão/evidência ausente mantém blocked.
-15. Respond per `Final Response`; orchestrated returns only the `Delegation Result` from `../../references/CODEX_ADAPTATION.md`.
+14. Aplique o Fail-Closed Clarification Gate. Orquestrado: grave draft/blocked e retorne ao manager, que consulta JEV e registra a revisão sem reinvocar o autor. Standalone: aplique a revisão documental abaixo. Correções seguem checkpoints e limites explícitos de RUNTIME; somente limite explícito esgotado usa ceiling e decisão/evidência ausente mantém blocked.
+15. Respond per `Final Response`; orchestrated returns only the `Delegation Result` from `../../references/RUNTIME.md`.
 
 ## Revisão documental via JEV
 
@@ -246,7 +246,7 @@ Resume (orchestrated), when re-invoked with answers referenced by `C#`:
 
 ## Checkpoint (mandatory)
 
-Antes da revisão ou handoff, persista em `spec.md` somente deltas ainda não registrados de conteúdo, `Status`, `Review`, `Review evidence`, retomada e bloqueios. Atualize `Updated:` junto de uma alteração relevante, conforme CODEX_ADAPTATION; sem delta, preserve arquivo e data. A consulta deve receber o conteúdo atual, sem exigir uma data nova a cada revisão.
+Antes da revisão ou handoff, persista em `spec.md` somente deltas ainda não registrados de conteúdo, `Status`, `Review`, `Review evidence`, retomada e bloqueios. Atualize `Updated:` junto de uma alteração relevante, conforme RUNTIME; sem delta, preserve arquivo e data. A consulta deve receber o conteúdo atual, sem exigir uma data nova a cada revisão.
 
 ## State & Memory
 
@@ -262,7 +262,7 @@ Antes da revisão ou handoff, persista em `spec.md` somente deltas ainda não re
 - When a manager exists, accept orchestrated invocation as a child `delegate` with contexto mínimo (fresh).
 - Do not inherit irrelevant context from the manager session.
 - Pass only minimal artifacts: request, paths, `AGENTS.md`, and feature docs.
-- Orquestrado: não faça a consulta/revisão nem converse com o usuário; retorne Delegation Result ao manager conforme CODEX_ADAPTATION.
+- Orquestrado: não faça a consulta/revisão nem converse com o usuário; retorne Delegation Result ao manager conforme RUNTIME.
 
 ## Final Response
 

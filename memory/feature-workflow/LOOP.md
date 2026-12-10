@@ -20,6 +20,6 @@ Novos trabalhos usam plan e o ledger V# do perfil. Done exige objetivo completo 
 
 ## Fontes no código
 
-- `plugins/my-feature-workflow/references/CODEX_ADAPTATION.md`
+- `plugins/my-feature-workflow/references/RUNTIME.md`
 - `plugins/my-feature-workflow/skills/execute/SKILL.md`
 - `plugins/my-feature-workflow/skills/manifest/SKILL.md`

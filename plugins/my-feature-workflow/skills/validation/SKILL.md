@@ -1,19 +1,19 @@
 ---
 name: validation
-description: Planeja, executa ou audita validações com aceite independente por lote. Usa V# no plan compacto ou validation.md no completo. Use `$my-feature-workflow:validation` para roteiro, testes/E2E ou auditoria; correção de produto pertence a execute.
+description: Planeja, executa ou audita validações com aceite independente por lote. Usa V# no plan compacto ou validation.md no completo. Use para roteiro, testes/E2E ou auditoria; correção de produto pertence a execute.
 ---
 
 # Feature Validation
 
 ## Runtime & Delegation
 
-Leia e siga `../../references/CODEX_ADAPTATION.md` para delegação, isolamento, reconciliação de estado e checkpoints no Codex.
+Leia e siga `../../references/RUNTIME.md` para delegação, isolamento, reconciliação de estado e checkpoints.
 
 ### Ledger selecionado
 
 Perfil compact → seções de validação/progresso do plan.md; full → validation.md. Não crie ledger duplicado. No compacto, o roteiro integra plan; no full, o autor de plan produz os dois arquivos juntos usando o template/rubrica desta skill. Não despache outra autoria/revisão para roteiro já aprovado. As menções abaixo a validation.md significam o ledger selecionado, exceto o template completo.
 
-Em uso standalone sem plan, o escopo explícito pode ter roteiro próprio em validation.md, sem exigir uma feature completa. Aprovação/evidência existentes são reutilizadas somente pelos critérios de CODEX_ADAPTATION. Modelo/esforço seguem as instruções aplicáveis conforme CODEX_ADAPTATION.
+Em uso standalone sem plan, o escopo explícito pode ter roteiro próprio em validation.md, sem exigir uma feature completa. Aprovação/evidência existentes são reutilizadas somente pelos critérios de RUNTIME. Modelo/esforço seguem as instruções aplicáveis conforme RUNTIME.
 
 ### Modos de Operação
 
@@ -42,7 +42,7 @@ Em uso standalone sem plan, o escopo explícito pode ter roteiro próprio em val
 
 Confirme ferramentas, autorização e o Execution Context: ambiente/URL, conta/entidade de teste, entrada, resultado esperado, correlação e efeitos. Pré-requisito ausente bloqueia execução dependente, não a autoria que registra a lacuna.
 
-O primeiro worker confirma root/branch, acesso e alvos antes de executar; retomadas conferem apenas condições mutáveis. Reuse a stack isolada, fixtures e comandos existentes conforme CODEX_ADAPTATION. Não lance canary separado nem crie sandbox/wrappers/cópias de dependências sem risco concreto e custo no orçamento da fase.
+O primeiro worker confirma root/branch, acesso e alvos antes de executar; retomadas conferem apenas condições mutáveis. Reuse a stack isolada, fixtures e comandos existentes conforme RUNTIME. Não lance canary separado nem crie sandbox/wrappers/cópias de dependências sem risco concreto e custo no orçamento da fase.
 
 ## Workflow
 
@@ -53,7 +53,7 @@ O primeiro worker confirma root/branch, acesso e alvos antes de executar; retoma
 4. No full novo, spec/soluções aprovadas e o plan candidato fundamentam a autoria conjunta do roteiro; a revisão do par vem depois. Em roteiro isolado, consuma as fontes existentes. No compacto, o roteiro já integra plan.
 
 ### 2. Formulação do Checklist / Validation Plan
-Monte ou atualize o `Validation Plan` no ledger selecionado, observando a entrada compacta de CODEX_ADAPTATION. Use os próprios V# como matriz de cobertura dos cenários. Confronte pedido original, regras e pontos de entrada com os critérios recebidos. Encaminhe cenário omitido ao contrato de origem e complete o método no V# correspondente.
+Monte ou atualize o `Validation Plan` no ledger selecionado, observando a entrada compacta de RUNTIME. Use os próprios V# como matriz de cobertura dos cenários. Confronte pedido original, regras e pontos de entrada com os critérios recebidos. Encaminhe cenário omitido ao contrato de origem e complete o método no V# correspondente.
 
 Inspecione os testes existentes e suas asserções para decidir quais reutilizar, fortalecer ou acrescentar. Identifique dados, ação, resultado, efeitos proibidos e a asserção que detecta um defeito concreto. Fundamente os valores esperados nas regras e exemplos do contrato. Escolha unitários para variações de regra, integração para contratos e efeitos entre componentes e E2E para as jornadas pela entrada habitual até o consumidor. Cada camada deve acrescentar uma comprovação relevante. Registre limitações de mocks e cobertura pelo comportamento efetivamente observado.
 
@@ -65,10 +65,10 @@ Cada V# deve conter os três pilares abaixo. Exemplos podem compartilhar um V# q
    - Para cada uso previsto, identifique quem consome a funcionalidade, sua entrada habitual e o efeito final que deve obter. Vincule as verificações intermediárias ao E2E correspondente.
 
 2. **O que precisa ser feito:**
-   - Roteiro passo a passo e comandos executáveis exatos. Quando afetar ambientes existentes, inclua no V# o estado anterior, a atualização e a primeira utilização conforme CODEX_ADAPTATION.
+   - Roteiro passo a passo e comandos executáveis exatos. Quando afetar ambientes existentes, inclua no V# o estado anterior, a atualização e a primeira utilização conforme RUNTIME.
    - Para **Validação por API:** comandos `curl`/scripts com método HTTP, URL/endpoint, headers (autenticação, Content-Type), payload de request JSON, query params e parâmetros de rota.
    - Para **Validação E2E (incluindo Frontend):** passos do fluxo de interface (abertura de rota/URL, renderização de elementos UI, preenchimento de inputs, cliques em botões, disparo de ações assíncronas, navegação entre telas, validação de responsividade e comportamento visual).
-   - Para **testes automatizados**, indique o comando exato. Em correções reproduzíveis, identifique o E2E versionado da entrada afetada e a asserção a conferir na base e no candidato, conforme a [coleta de evidência](../../references/CODEX_ADAPTATION.md#ambiente-e-coleta-de-evidência).
+   - Para **testes automatizados**, indique o comando exato. Em correções reproduzíveis, identifique o E2E versionado da entrada afetada e a asserção a conferir na base e no candidato, conforme a [coleta de evidência](../../references/RUNTIME.md#ambiente-e-coleta-de-evidência).
 
 3. **O que precisa ser confirmado para passar com sucesso:**
    - Critérios de aceite objetivos e mensuráveis.
@@ -89,7 +89,7 @@ Depois da coleta prática, uma dúvida semântica sobre relato pode usar JEV con
 
 ### 4. Coleta por worker
 
-Na execução de mudanças, a prova prática precede a criação/atualização de testes de regressão, conforme CODEX_ADAPTATION. O roteiro pode ser planejado antes e testes existentes podem ser executados; falha ou bloqueio da prova retorna ao produtor em execute antes da escrita de testes. Planejamento e auditoria de evidências existentes não exigem nova implementação.
+Na execução de mudanças, a prova prática precede a criação/atualização de testes de regressão, conforme RUNTIME. O roteiro pode ser planejado antes e testes existentes podem ser executados; falha ou bloqueio da prova retorna ao produtor em execute antes da escrita de testes. Planejamento e auditoria de evidências existentes não exigem nova implementação.
 
 Nesta fase, colete o fluxo real e testes focados; não execute pipeline completo/suíte ampla, inclusive `act`, para preencher V# ou fechar lote. Esse gate pertence somente à preparação do PR ready; indisponibilidade dele não bloqueia a implementação/coleta funcional autorizada.
 
@@ -99,21 +99,21 @@ Nesta fase, colete o fluxo real e testes focados; não execute pipeline completo
 
 ### 5. Conferência independente do lote
 
-1. Um workflow-validator que não implementou os itens confere o lote concluído, read-only, com parâmetros do runtime e contexto necessário. Reuse o owner por followup_task nas correções; não faça um novo spawn por V#.
-2. Exija veredito positivo por task/V#, vinculado à prova e aos inputs atuais. No aceite final, entregue o pedido original e as decisões de escopo ao validator, com o diff se a entrega incluir alterações de produto. Ele aplica CODEX_ADAPTATION para conferir cada uso e as atualizações de ambientes existentes, inclusive quando o roteiro omitiu uma jornada.
+1. Um workflow-validator que não implementou os itens confere o lote concluído, read-only, com parâmetros do runtime e contexto necessário. Reuse o owner pela continuação do runtime nas correções; não faça um novo spawn por V#.
+2. Exija veredito positivo por task/V#, vinculado à prova e aos inputs atuais. No aceite final, entregue o pedido original e as decisões de escopo ao validator, com o diff se a entrega incluir alterações de produto. Ele aplica RUNTIME para conferir cada uso e as atualizações de ambientes existentes, inclusive quando o roteiro omitiu uma jornada.
 3. Registre `pass` para a prova conferida, `fail` para resultado divergente e `blocked` para prova exigida indisponível. Consolide a rejeição e abra uma rodada corretiva da fase, agrupando os achados.
-4. Quando o aceite abranger um PR, confira as [evidências publicadas no draft](../../references/CODEX_ADAPTATION.md#evidências-no-pr) a partir da URL recebida.
+4. Quando o aceite abranger um PR, confira as [evidências publicadas no draft](../../references/RUNTIME.md#evidências-no-pr) a partir da URL recebida.
 
 ### 6. Falha e Revalidação
 
 1. Persista causa observada, evidência, impacto e itens `V#` afetados; diferencie falha de produto, ambiente, dados, ferramenta e evidência insuficiente.
 2. Alteração de produto exige handoff ao manager/`execute`, com task e write set dentro do escopo autorizado. Sem autorização de correção, registre `fail`/`blocked` e entregue o diagnóstico concreto; esta skill não cria um worker de correção de produto.
 3. Após correção por execute, use a nova evidência/aceite se já cobrirem o fluxo afetado e os inputs atuais. Caso contrário, reexecute o menor E2E completo afetado e faça uma conferência do lote; preserve resultados não afetados.
-4. Registre as rodadas da fase incluindo preparo, produto e revisão, mesmo com causas diferentes. Três rodadas são checkpoint de diagnóstico; continue as etapas autorizadas com progresso verificável. Somente limite explícito aplicável esgotado usa ceiling; pré-requisito externo/decisão ausente usa blocked. Siga CODEX_ADAPTATION e registre tempos observados na fonte de estado.
+4. Registre as rodadas da fase incluindo preparo, produto e revisão, mesmo com causas diferentes. Três rodadas são checkpoint de diagnóstico; continue as etapas autorizadas com progresso verificável. Somente limite explícito aplicável esgotado usa ceiling; pré-requisito externo/decisão ausente usa blocked. Siga RUNTIME e registre tempos observados na fonte de estado.
 
 ### 7. Fechamento e Sincronização
 1. Na execução, marque `done` somente com todos os V# exigidos em `pass` e cobertura de cada uso do pedido confirmada no aceite independente. Resultado divergente fica `fail`. Uso exigido sem acesso ou prova fica `blocked`, com a causa e a coleta pendente.
-2. Atualize `Updated: {YYYY-MM-DD HH:MM}` junto de uma alteração relevante de conteúdo, status ou evidência, conforme CODEX_ADAPTATION. Sem delta novo, preserve arquivo e data; fechamento ou sincronização por si não exigem gravação.
+2. Atualize `Updated: {YYYY-MM-DD HH:MM}` junto de uma alteração relevante de conteúdo, status ou evidência, conforme RUNTIME. Sem delta novo, preserve arquivo e data; fechamento ou sincronização por si não exigem gravação.
 3. No modo standalone, apresente o relatório final consolidado ao usuário.
 4. No modo orquestrado, retorne o `DELEGATION_RESULT` canônico ao manager chamador.
 
@@ -232,7 +232,7 @@ Aplique artifact-review.md ao roteiro, separando checks diretos e julgamentos se
 Registre cada critério e sua fonte em `Review evidence`; a consulta cobre somente o roteiro, sem antecipar resultados de execução:
 
 - [pass/fail] O roteiro cobre os cenários exigidos pelo pedido e pelas regras descobertas, inclusive se a spec omitiu um deles. Cada R#/AC# exigido tem V# que observa seu resultado final; inspecione se as asserções falhariam com o resultado incorreto. Marque `not-applicable` apenas para etapas comprovadamente fora do uso previsto, indicando o motivo. Registre a falta de acesso a uma borda exigida como bloqueio de execução.
-- [pass/fail] Roteiro prévio para planejamento explícito, coleta standalone e full. Na implementação compacta autorizada, o registro mínimo de CODEX_ADAPTATION define método e resultado antes da primeira prova. A matriz completa e sua revisão são concluídas após fazer funcionar e antes do aceite final.
+- [pass/fail] Roteiro prévio para planejamento explícito, coleta standalone e full. Na implementação compacta autorizada, o registro mínimo de RUNTIME define método e resultado antes da primeira prova. A matriz completa e sua revisão são concluídas após fazer funcionar e antes do aceite final.
 - [pass/fail] Cada V# tem fonte/cenário, dados concretos, ação, resultado, efeitos proibidos pertinentes e evidência prevista. O teste identificado foi inspecionado ou está marcado como proposto, com camada, asserções decisivas e defeito detectável. Os valores esperados derivam do contrato. Falhas exercitadas distinguem o diagnóstico esperado de outras causas.
 - [pass/fail] Cobertura expressa de **API** e **E2E (incluindo Frontend)** quando aplicáveis ao escopo. Quando o diff afetar um ambiente existente, o roteiro exercita a atualização desde o estado anterior até o primeiro uso e verifica os dados pertinentes.
 - [pass/fail] `Validation Progress` contém um registro por item `V#`, rastreando evidências práticas e status de conferência pelo `workflow-validator`.
@@ -246,10 +246,10 @@ Critério não atendido ou inconclusivo segue o encaminhamento de artifact-revie
 
 - Status permitidos: `draft`, `ready`, `running`, `done`, `fail`, `blocked`, `ceiling`.
 - Esta skill não corrige produto: em sua coleta própria, worker executa e validator audita. Execute pode fornecer evidência produzida diretamente por main quando elegível; ela exige o mesmo aceite independente e não deve ser repetida só por mudar de skill.
-- Use o roteiro prévio do ledger selecionado. Na implementação compacta autorizada, aplique a entrada mínima e a conclusão da matriz conforme CODEX_ADAPTATION e a rubrica acima.
-- A cobertura deriva dos usos previstos no pedido. Para documentação e instruções que alteram o comportamento de um agente, aplique CODEX_ADAPTATION.
-- Uso pela interface exige Browser real com URL, ações, estado DOM e efeitos observados. Uso por API parte da requisição HTTP. CLI parte do comando público. Fluxos assíncronos seguem o gatilho contratado até o efeito final da mesma execução. Confira workers, banco e storage quando fizerem parte dessa jornada.
-- Em mudanças visuais, vincule ao V# a captura ou o vídeo do fluxo real conforme a [coleta de evidência](../../references/CODEX_ADAPTATION.md#ambiente-e-coleta-de-evidência). Identifique ambiente/URL, ação e resultado esperado/observado. Para alterações sem efeito visual, justifique a mídia visual como `not-applicable` e apresente a saída pertinente.
+- Use o roteiro prévio do ledger selecionado. Na implementação compacta autorizada, aplique a entrada mínima e a conclusão da matriz conforme RUNTIME e a rubrica acima.
+- A cobertura deriva dos usos previstos no pedido. Para documentação e instruções que alteram o comportamento de um agente, aplique RUNTIME.
+- Uso pela interface exige navegador real com URL, ações, estado DOM e efeitos observados. Uso por API parte da requisição HTTP. CLI parte do comando público. Fluxos assíncronos seguem o gatilho contratado até o efeito final da mesma execução. Confira workers, banco e storage quando fizerem parte dessa jornada.
+- Em mudanças visuais, vincule ao V# a captura ou o vídeo do fluxo real conforme a [coleta de evidência](../../references/RUNTIME.md#ambiente-e-coleta-de-evidência). Identifique ambiente/URL, ação e resultado esperado/observado. Para alterações sem efeito visual, justifique a mídia visual como `not-applicable` e apresente a saída pertinente.
 - Redija tokens, cookies, credenciais, URIs e dados pessoais antes de persistir evidência.
 - Evidência real obrigatória: "parece certo", leitura de diff ou resumo genérico não são evidências. Exija stdout/stderr relevante e sanitizado, exit codes, responses de API e confirmação de estado de tela.
 - Falhas de produto retornam a execute para correção autorizada; depois, revalide os itens afetados. Não amplie escopo para obter aprovação.

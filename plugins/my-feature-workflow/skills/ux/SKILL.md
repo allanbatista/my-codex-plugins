@@ -1,18 +1,18 @@
 ---
 name: ux
-description: Cria ou revisa ux.md para decisões materiais de fluxo, estados, interação e acessibilidade. Use como `$my-feature-workflow:ux` para desenhar ou revisar usabilidade.
+description: Cria ou revisa ux.md para decisões materiais de fluxo, estados, interação e acessibilidade. Use para desenhar ou revisar usabilidade.
 ---
 
 # Feature UX
 
 ## Runtime & Delegation
 
-- Follow `../../references/CODEX_ADAPTATION.md` for Codex runtime, delegation, isolation, state reconciliation and checkpoints.
-- Autoria usa os parâmetros por papel de CODEX_ADAPTATION; revisão documental segue a skill JEV. O manager pode persistir exclusivamente metadados administrativos de aprovação na revisão conferida, sem reinvocar o autor.
+- Follow `../../references/RUNTIME.md` for runtime, delegation, isolation, state reconciliation and checkpoints.
+- Autoria usa os parâmetros por papel de RUNTIME; revisão documental segue a skill JEV. O manager pode persistir exclusivamente metadados administrativos de aprovação na revisão conferida, sem reinvocar o autor.
 - Resolva decisões materiais de usabilidade antes do plano técnico. Estética, tokens e pixels ficam para a implementação autorizada conforme ferramentas disponíveis.
 - Edite somente `ux.md`. Never product code, tests, configs, migrations or files outside the feature dir.
 - No guessing: investigate first, cite concrete evidence; mark `pending` any claim unconfirmed by file, command, log, test, browser or user answer.
-- Invoked by another feature-workflow skill → run as child `delegate` with contexto mínimo (fresh) (see `../../references/CODEX_ADAPTATION.md`), receiving only request, project root, feature dir and needed docs.
+- Invoked by another feature-workflow skill → run as child `delegate` with contexto mínimo (fresh) (see `../../references/RUNTIME.md`), receiving only request, project root, feature dir and needed docs.
 
 ## Applicability
 
@@ -32,14 +32,14 @@ description: Cria ou revisa ux.md para decisões materiais de fluxo, estados, in
 8. Build traceability: cada decisão ligada a requisito EARS e base `D#`, `U#` ou decisão registrada.
 9. Close states, a11y and out of scope before `Status: ready`. Product doubt → orchestrated: `Open Questions` + `Status: blocked`; standalone: ask.
 10. Write or update only `ux.md`.
-11. Orquestrado: grave draft/blocked e retorne; o manager faz a consulta JEV e registra a revisão sem reinvocar o autor. Standalone: aplique a revisão documental abaixo. Aplique checkpoints e limites explícitos de CODEX_ADAPTATION; decisão/evidência ausente mantém blocked.
-12. Respond per `Final Response`; orchestrated: return only the `Delegation Result` from `../../references/CODEX_ADAPTATION.md`.
+11. Orquestrado: grave draft/blocked e retorne; o manager faz a consulta JEV e registra a revisão sem reinvocar o autor. Standalone: aplique a revisão documental abaixo. Aplique checkpoints e limites explícitos de RUNTIME; decisão/evidência ausente mantém blocked.
+12. Respond per `Final Response`; orchestrated: return only the `Delegation Result` from `../../references/RUNTIME.md`.
 
 ## Revisão documental via JEV
 
 Leia [../jev/SKILL.md](../jev/SKILL.md) e aplique [artifact-review.md](../jev/references/artifact-review.md) à rubrica abaixo. O manager consulta no modo orquestrado; standalone, esta skill faz a requisição. Não crie um guardian de rotina nem uma consulta consultiva adicional.
 
-Envie requisitos, Shared Contract, fluxos, estados e fontes U#. Julgue conclusão das tarefas, feedback, recuperação e compatibilidade do desenho. A consulta textual não comprova pixels, acessibilidade ou funcionamento; a validação visual continua no Browser.
+Envie requisitos, Shared Contract, fluxos, estados e fontes U#. Julgue conclusão das tarefas, feedback, recuperação e compatibilidade do desenho. A consulta textual não comprova pixels, acessibilidade ou funcionamento; a validação visual continua no navegador.
 
 ## Template
 
@@ -154,7 +154,7 @@ Critério não atendido retorna à autoria; decisão/evidência ausente mantém 
 
 ## Checkpoint (mandatory)
 
-Antes da revisão ou handoff, persista em `ux.md` somente deltas ainda não registrados de conteúdo, `Status`, `Review`, `Review evidence`, `Open Questions` e bloqueios. Atualize `Updated:` junto de uma alteração relevante, conforme CODEX_ADAPTATION; sem delta, preserve arquivo e data.
+Antes da revisão ou handoff, persista em `ux.md` somente deltas ainda não registrados de conteúdo, `Status`, `Review`, `Review evidence`, `Open Questions` e bloqueios. Atualize `Updated:` junto de uma alteração relevante, conforme RUNTIME; sem delta, preserve arquivo e data.
 
 ## State & Memory
 
@@ -168,7 +168,7 @@ Antes da revisão ou handoff, persista em `ux.md` somente deltas ainda não regi
 - With a manager, accept orchestrated invocation as child `delegate` with contexto mínimo (fresh).
 - Don't inherit irrelevant manager-session context.
 - Pass only minimal artifacts: request, paths, `AGENTS.md`, `spec.md` and feature docs.
-- Orquestrado: sem consulta/revisão nesta folha e sem conversa com o usuário; retorne Delegation Result conforme CODEX_ADAPTATION.
+- Orquestrado: sem consulta/revisão nesta folha e sem conversa com o usuário; retorne Delegation Result conforme RUNTIME.
 
 ## Final Response
 

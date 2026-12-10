@@ -1,6 +1,6 @@
 ---
 name: incident
-description: "Manager de incidente e causa raiz na sessão raiz: descobre erros de produção, investiga, planeja e delega correção, acompanha deploy e monitora o pós-deploy. Use como `$my-feature-workflow:incident` para incidente, degradação, pico de erros ou pedido de investigação, correção, deploy e monitoramento."
+description: "Manager de incidente e causa raiz na sessão raiz: descobre erros de produção, investiga, planeja e delega correção, acompanha deploy e monitora o pós-deploy. Use para incidente, degradação, pico de erros ou pedido de investigação, correção, deploy e monitoramento."
 ---
 
 # Incidente em Produção
@@ -13,13 +13,13 @@ Persista `Authorized scope: investigate | fix | ship | rollback` conforme o pedi
 
 ## Runtime & Delegation
 
-Leia `../../references/CODEX_ADAPTATION.md` para o contrato de delegação, isolamento, reconciliação de estado e checkpoints do Codex.
+Leia `../../references/RUNTIME.md` para o contrato de delegação, isolamento, reconciliação de estado e checkpoints.
 
-O manager recebe o incidente e garante sua resolução com evidência: identifica serviço/ambiente, descobre erros, investiga a causa raiz, planeja a correção enxuta, implementa, publica e monitora até o gate "tudo corrigido" (ou causa externa comprovada, ceiling, blocker ou rollback). Selecione diretamente a próxima skill pelo estado do incidente, conforme CODEX_ADAPTATION; não há controlador intermediário. Execute cobre integração e aceite final, mantendo diagnóstico e monitoramento neste incidente. Managers ficam na raiz; children (`delegate`/`worker`/`workflow-validator`/`reviewer`) recebem contexto mínimo. Skills reutilizadas são lidas pelo path, sem emitir invocações textuais entre skills.
+O manager recebe o incidente e garante sua resolução com evidência: identifica serviço/ambiente, descobre erros, investiga a causa raiz, planeja a correção enxuta, implementa, publica e monitora até o gate "tudo corrigido" (ou causa externa comprovada, ceiling, blocker ou rollback). Selecione diretamente a próxima skill pelo estado do incidente, conforme RUNTIME; não há controlador intermediário. Execute cobre integração e aceite final, mantendo diagnóstico e monitoramento neste incidente. Managers ficam na raiz; children (`delegate`/`worker`/`workflow-validator`/`reviewer`) recebem contexto mínimo. Skills reutilizadas são lidas pelo path, sem emitir invocações textuais entre skills.
 
 Sem ferramentas de colaboração obrigatórias, persista `blocked`; não simule child ou aprovação. Papéis são contratos na message, não perfis selecionáveis da API. Confirme ferramentas e paths; grave checkpoint antes de delegar, declare write set e exija read-only de reviewers documentais/validators, conferindo o diff após o retorno.
 
-Modelo/esforço seguem as instruções aplicáveis conforme CODEX_ADAPTATION.
+Modelo/esforço seguem as instruções aplicáveis conforme RUNTIME.
 
 ## Entrada e identificação do alvo (a)
 
@@ -104,7 +104,7 @@ Rollback exige alvo SHA/versão, impacto, procedimento versionado e autorizaçã
 - Tudo corrigido exige monitoramento pós-deploy aprovado e V# aplicáveis pass no ledger do perfil, conforme gate (g).
 - Reuso por leitura dos `SKILL.md` (sem invocações textuais entre skills) e sem duplicação das receitas de plan/validation/execute/ship.
 - Primeiro worker confirma root/branch e pré-requisitos mutáveis antes de efeitos; sem ferramentas necessárias, blocked. Sem canary/dispatch administrativo adicional.
-- Aplique modelo/esforço conforme as instruções do usuário e do projeto-alvo, seguindo CODEX_ADAPTATION.
+- Aplique modelo/esforço conforme as instruções do usuário e do projeto-alvo, seguindo RUNTIME.
 - Instruções do repo-alvo têm precedência sobre os defaults desta skill (CloudWatch/observability, janelas, rollback, deploy).
 - Min config work; menor sobrecarga (doc do incidente + evidência).
 
@@ -136,7 +136,7 @@ Ou reuse o fluxo de feature do pacote (spec/plan/validation) quando o repo-alvo 
 
 - **Resolvido**: gate "tudo corrigido" (g) aprovado + encerramento (h) com evidências.
 - **Blocked**: decisão de produto/externo ou alvo ambíguo bloqueando avanço seguro; registre o blocker exato, pergunte ao usuário.
-- **Ceiling**: antes de abrir nova rodada, confira limites explícitos de tempo, custo ou tentativas e suas origens conforme CODEX_ADAPTATION. Somente um limite explícito aplicável esgotado impede continuar; três rodadas são checkpoint de diagnóstico. A última rodada permitida pode concluir. Preserve contadores e reporte diagnóstico/próximo passo; sem progresso, investigue e mude a abordagem dentro do escopo.
+- **Ceiling**: antes de abrir nova rodada, confira limites explícitos de tempo, custo ou tentativas e suas origens conforme RUNTIME. Somente um limite explícito aplicável esgotado impede continuar; três rodadas são checkpoint de diagnóstico. A última rodada permitida pode concluir. Preserve contadores e reporte diagnóstico/próximo passo; sem progresso, investigue e mude a abordagem dentro do escopo.
 - **Rollback**: só com autorização explícita e procedimento/evidências definidos; a operação não comprova recuperação.
 
 ## Final Response

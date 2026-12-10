@@ -1,6 +1,6 @@
 ---
 name: stakeholder-doc
-description: Cria um DOCX de uma página para alinhar uma funcionalidade com stakeholders, em linguagem simples e alto nível, com imagens ou diagramas quando ajudarem. Use como `$my-feature-workflow:stakeholder-doc` para documento de alinhamento, resumo de funcionalidade ou spec executiva para compartilhar; a spec técnica do workflow pertence a `spec`.
+description: Cria um DOCX de uma página para alinhar uma funcionalidade com stakeholders, em linguagem simples e alto nível, com imagens ou diagramas quando ajudarem. Use para documento de alinhamento, resumo de funcionalidade ou spec executiva para compartilhar; a spec técnica do workflow pertence a `spec`.
 ---
 
 # Alinhamento de funcionalidade com stakeholders

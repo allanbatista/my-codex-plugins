@@ -1,0 +1,14 @@
+{
+  "name": "my-codex-plugins",
+  "owner": {
+    "name": "Local developer"
+  },
+  "plugins": [
+    {
+      "name": "my-feature-workflow",
+      "source": "./plugins/my-feature-workflow",
+      "description": "Skills de planejamento, execução, validação, incidentes e entrega, com revisão documental JEV.",
+      "category": "productivity"
+    }
+  ]
+}

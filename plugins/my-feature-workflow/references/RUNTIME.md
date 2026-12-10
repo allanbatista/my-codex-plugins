@@ -1,12 +1,25 @@
-# Adaptação do workflow para Codex
+# Contrato de runtime do workflow
 
-Este arquivo define o contrato do runtime de colaboração do plugin Codex.
+Este arquivo define o contrato de colaboração do plugin, válido no Codex e no Claude Code. A seção [Equivalência entre runtimes](#equivalência-entre-runtimes) traduz as operações genéricas para as ferramentas de cada um.
+
+## Equivalência entre runtimes
+
+| Termo nas skills | Codex | Claude Code |
+|---|---|---|
+| Invocação `$my-feature-workflow:<skill>` | `$my-feature-workflow:<skill>` | `/my-feature-workflow:<skill>` |
+| `AGENTS.md` do projeto | `AGENTS.md` | `CLAUDE.md` e os arquivos que ele importa; `AGENTS.md` quando existir |
+| Delegar child com contexto mínimo | `spawn_agent({ task_name, message, fork_turns: "none" })` | Agent tool com `subagent_type` diferente de `fork` e `prompt` autocontido |
+| Continuar o mesmo child (correção, delta) | `followup_task` com o identificador retornado | `SendMessage` para o id ou nome do agente |
+| Redirecionar child em execução | `send_message` | `SendMessage` |
+| Aguardar resultado | `wait_agent({ timeout_ms })` | notificação automática de conclusão; não faça polling |
+| Modelo e esforço por papel | `model`, `reasoning_effort` | `model`, `effort` |
+| Navegador para prova de interface | Browser do Codex | navegador disponível na sessão (built-in browser, Claude in Chrome ou MCP de browser) |
 
 ## Entrada e isolamento
 
 - A entrada do usuário é `$my-feature-workflow:<skill>`; texto produzido pelo agente não invoca outra skill.
 - A sessão raiz escolhe as skills necessárias conforme pedido, estado e evidência; não há entry point ou controlador obrigatório. Managers de planejamento, execução, validação e incidente permanecem na raiz.
-- Skills folha, workers, validadores e reviewers recebem somente o contexto mínimo da tarefa com `fork_turns: "none"`.
+- Skills folha, workers, validadores e reviewers recebem somente o contexto mínimo da tarefa sem herdar o histórico da sessão.
 - Use o perfil e as fontes de estado abaixo; não replique a mesma decisão em vários ledgers.
 - Crie branches e worktrees locais automaticamente quando necessários a uma tarefa autorizada, inclusive a branch criada pelo helper. Antes de editar, prepare ou reutilize um worktree dedicado à tarefa. Use só uma branch se o worktree for inviável ou se o usuário pedir esse formato. Respeite restrições explícitas da tarefa e informe ao worker o checkout e a branch atribuídos.
 
@@ -50,23 +63,15 @@ Este arquivo define o contrato do runtime de colaboração do plugin Codex.
 - Preserve a data e não regrave o documento quando não houver delta relevante. Leitura, revisão sem alteração, repetição de comando/veredito já registrado, troca de agente/etapa, pausa, retomada e passagem do tempo não justificam atualização. Ajustes apenas de formatação também preservam a data.
 - Antes da revisão/handoff, persista somente deltas ainda não registrados. Não faça uma gravação separada só para a data, nem propague a data aos demais documentos ou índices sem mudança relevante neles. A data não é heartbeat nem prova de revisão; use o veredito e a evidência registrados.
 
-## Delegação Codex
+## Delegação
 
-Use as ferramentas de colaboração do Codex:
+Delegue pela ferramenta de colaboração do runtime (ver [Equivalência entre runtimes](#equivalência-entre-runtimes)). A mensagem do child declara papel, contexto mínimo, paths, write set, DoD e evidência exigida.
 
-```text
-spawn_agent({
-  task_name: "worker_task_a01",
-  message: "papel, contexto mínimo, paths, write set, DoD e evidência exigida",
-  fork_turns: "none"
-})
-```
-
-- Os nomes dos exemplos são ilustrativos: derive task_name de feature, artefato/item, papel, tentativa e run/iteração; confira que não existe no registro antes do spawn. Continue um owner existente via followup_task. Use somente minúsculas, dígitos e `_`; exemplos: `delegate_task_a01`, `validator_task_a01`, `reviewer_task_a01`.
-- Para lotes independentes, faça todos os `spawn_agent` antes de aguardar qualquer resultado, respeitando a capacidade disponível.
-- `task_name` identifica o child; `message` declara seu papel, limites e contexto. `role`, `prompt`, `description`, `max_turns` e `fork_context` não são argumentos desta API. Registre orçamento e checkpoints em `message` e nos artefatos; não prometa um limite de turnos imposto pelo runtime.
-- Aguarde atualizações com `wait_agent({ timeout_ms })`; identifique o child pelo remetente. Ausência de texto não é sucesso: reconstrua pelo artefato, diff e evidência.
-- Para uma correção ou continuação do mesmo child, use `followup_task` com o identificador retornado; para redirecionar um child em execução, use `send_message`.
+- Dê a cada child um nome derivado de feature, artefato/item, papel, tentativa e run/iteração; confira que não existe no registro antes de delegar. Use somente minúsculas, dígitos e `_`; exemplos: `delegate_task_a01`, `validator_task_a01`, `reviewer_task_a01`. No Codex, o nome é o `task_name`; no Claude Code, use-o em `name`/`description`.
+- Para lotes independentes, delegue todos os children antes de aguardar qualquer resultado, respeitando a capacidade disponível.
+- Registre orçamento e checkpoints na mensagem e nos artefatos; não prometa um limite de turnos imposto pelo runtime.
+- Aguarde o resultado pelo mecanismo do runtime e identifique o child pelo remetente. Ausência de texto não é sucesso: reconstrua pelo artefato, diff e evidência.
+- Para uma correção ou continuação do mesmo child, use a continuação do runtime com o identificador retornado; para redirecionar um child em execução, use o redirecionamento.
 - Não duplique o mesmo par `papel + task` na tentativa atual.
 - O manager grava um checkpoint por lote/handoff; relê somente fontes alteradas ou necessárias à decisão. Um lote independente pode compartilhar esse checkpoint.
 
@@ -79,9 +84,9 @@ spawn_agent({
 | `workflow-validator` | read-only, aceite independente |
 | `reviewer` / investigador | revisão ou diagnóstico complexo |
 
-Modelo e esforço são definidos pelas instruções aplicáveis do usuário e pelos arquivos `AGENTS.md` do projeto-alvo, respeitando sua precedência. Para cada papel, passe `model` e `reasoning_effort` somente quando especificados; omita o campo não especificado e deixe o runtime aplicar seu padrão. O exemplo acima omite ambos para ilustrar esse caso. Registre os parâmetros solicitados ou omitidos e a confirmação disponível do runtime, sem autorrelato como prova.
+Modelo e esforço são definidos pelas instruções aplicáveis do usuário e pelos arquivos `AGENTS.md` do projeto-alvo, respeitando sua precedência. Para cada papel, passe modelo e esforço somente quando especificados; omita o campo não especificado e deixe o runtime aplicar seu padrão. Registre os parâmetros solicitados ou omitidos e a confirmação disponível do runtime, sem autorrelato como prova.
 
-Os papéis são responsabilidades declaradas em `message`, não perfis de permissões selecionáveis por `spawn_agent`. Instrua reviewers documentais e validadores a não escrever nem executar mutações e confira o diff; não invente allowlists ou isolamento impostos pela ferramenta. Registre o modelo/esforço solicitado e qualquer confirmação fornecida pelo runtime; autorrelato do child não comprova o modelo efetivo. Modelo exigido indisponível deve ser registrado como bloqueio, sem substituição silenciosa.
+Os papéis são responsabilidades declaradas na mensagem do child, não perfis de permissões impostos pela ferramenta de delegação. Instrua reviewers documentais e validadores a não escrever nem executar mutações e confira o diff; não invente allowlists ou isolamento impostos pela ferramenta. Registre o modelo/esforço solicitado e qualquer confirmação fornecida pelo runtime; autorrelato do child não comprova o modelo efetivo. Modelo exigido indisponível deve ser registrado como bloqueio, sem substituição silenciosa.
 
 ## Ambiente e coleta de evidência
 
@@ -107,7 +112,7 @@ Os papéis são responsabilidades declaradas em `message`, não perfis de permis
 
 - No registro compacto inline, associe cada cenário material a dados, ação, resultado, efeitos proibidos e V# correspondente. No aceite, confira as asserções e a cobertura contra o pedido original, não só contra o checklist planejado; suíte verde não preenche lacunas.
 - Agrupe tasks concluídas com inputs estáveis em um lote de aceite. Faça exatamente uma conferência independente por lote/tentativa, com resultado explícito para cada task/V#. Em correções, confira que a evidência demonstra a falha antes da mudança e o resultado depois. O validator não pode ter implementado os itens; não promove itens ainda incompletos de outro worker.
-- Uma rejeição volta ao produtor responsável. Reutilize o mesmo validator independente por `followup_task` para conferir o delta e a evidência afetada; não crie outra identidade só porque a tentativa mudou.
+- Uma rejeição volta ao produtor responsável. Reutilize o mesmo validator independente pela continuação do runtime para conferir o delta e a evidência afetada; não crie outra identidade só porque a tentativa mudou.
 - Evidência reutilizável identifica código conferido (SHA e diff/hashes relevantes se houver WIP), ambiente/configuração/dados de teste, escopo R#/V#, método/comando, resultado, artefatos inspecionáveis e aceite independente. Use identificação proporcional: lockfile/config e inputs relevantes, sem impor hash de toda a árvore de dependências.
 - Só reutilize se esses inputs permanecerem válidos e o escopo cobrir o aceite atual. Alteração relevante, evidência não inspecionável, estado volátil incompatível ou cobertura insuficiente exige reexecução do menor fluxo completo afetado.
 - O E2E da fase pode atender à raiz quando já comprovar todo o objetivo integrado. Merge, interação nova entre features ou ambiente diferente exige conferir impacto e executar a integração afetada. Aprovação por tarefa isolada nunca comprova automaticamente o objetivo inteiro.

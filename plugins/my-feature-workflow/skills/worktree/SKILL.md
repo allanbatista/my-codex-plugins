@@ -1,13 +1,13 @@
 ---
 name: worktree
-description: Inspeciona ou executa operações solicitadas em Git worktrees, com helpers do projeto e isolamento de estado e portas. Use como `$my-feature-workflow:worktree` para preparar, verificar, migrar ou remover worktrees; SQLite somente quando o projeto já o suporta.
+description: Inspeciona ou executa operações solicitadas em Git worktrees, com helpers do projeto e isolamento de estado e portas. Use para preparar, verificar, migrar ou remover worktrees; SQLite somente quando o projeto já o suporta.
 ---
 
 # Worktrees isolados
 
 Leia `AGENTS.md` e confirme repositório, branch, operação autorizada, write set e ambiente de teste antes de mutar. `status` é somente leitura. Inicialização e migração exigem autorização para a operação; reset e remoção são destrutivos e precisam de autorização específica. Não faça merge, remoção ou limpeza automática ao terminar outra tarefa.
 
-A criação local de branch ou worktree, inclusive da branch criada pelo helper, está sempre autorizada. Priorize o worktree conforme `references/CODEX_ADAPTATION.md`.
+A criação local de branch ou worktree, inclusive da branch criada pelo helper, está sempre autorizada. Priorize o worktree conforme `references/RUNTIME.md`.
 
 Resolva `WT_SH` para o caminho absoluto de `scripts/wt.sh` dentro desta skill. Execute operações locais na raiz do checkout selecionado, sem depender do cwd do plugin.
 

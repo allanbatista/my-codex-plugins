@@ -1,15 +1,15 @@
 ---
 name: manifest
-description: Orquestra planejamento compacto ou completo conforme o risco, com revisão documental via JEV. Use como `$my-feature-workflow:manifest` para criar, revisar ou retomar o planejamento; execução pertence a `$my-feature-workflow:execute`.
+description: Orquestra planejamento compacto ou completo conforme o risco, com revisão documental via JEV. Use para criar, revisar ou retomar o planejamento; execução pertence a `execute`.
 ---
 
 # Feature Manifest
 
 ## Runtime & Delegation
 
-Leia `../../references/CODEX_ADAPTATION.md` para runtime Codex, delegação, isolamento, reconciliação de estado e checkpoints.
+Leia `../../references/RUNTIME.md` para runtime, delegação, isolamento, reconciliação de estado e checkpoints.
 
-O manager coordena spec, ux, arch e plan via children delegate; no full, o autor de plan também escreve validation.md. Validation só recebe autoria isolada quando houver lacuna específica. Use spawn_agent, sem invocações textuais entre skills. Use quando a coordenação de documentos for necessária; não é entrada obrigatória. A sessão raiz escolhe a próxima skill conforme CODEX_ADAPTATION.
+O manager coordena spec, ux, arch e plan via children delegate; no full, o autor de plan também escreve validation.md. Validation só recebe autoria isolada quando houver lacuna específica. Use a ferramenta de delegação do runtime, sem invocações textuais entre skills. Use quando a coordenação de documentos for necessária; não é entrada obrigatória. A sessão raiz escolhe a próxima skill conforme RUNTIME.
 
 Escopo: somente os documentos de workflow da feature — nunca produto, testes, configs, migrations ou arquivos fora da pasta da feature.
 
@@ -17,7 +17,7 @@ Sem achismo: investigue primeiro, cite evidência concreta e registre como block
 
 ## Perfil e entrada
 
-Selecione `compact` ou `full` pelos critérios de `../../references/CODEX_ADAPTATION.md` antes de criar documentos. Registre a instrução literal em `user-instructions.md`, preservando entradas anteriores.
+Selecione `compact` ou `full` pelos critérios de `../../references/RUNTIME.md` antes de criar documentos. Registre a instrução literal em `user-instructions.md`, preservando entradas anteriores.
 
 - `compact`: se implementação já estiver autorizada e não houver decisão material pendente, a sessão raiz segue diretamente para execute com registro mínimo inline, priorizando fazer funcionar/provar; não imponha autoria/JEV prévios de rotina. Em pedido de planejamento, delegue somente plan e revise conforme `../../references/COMPACT_PLAN.md`. Não crie manifest/spec/UX/Arch/validation paralelos; complete registro/revisão aplicável após a prova, antes do aceite final.
 - `full`: aplique o workflow abaixo. Artefatos existentes sem perfil mantêm esse modo. Migração de compacto para completo preserva registros e invalida apenas os critérios afetados.
@@ -61,11 +61,11 @@ Casos inconclusivos/indisponíveis seguem para reviewer independente. O manager 
 
 ### Autoria → revisão documental
 
-1. Resolva o SKILL.md desta instalação; delegue a folha com papel, paths, write set, perfil e evidência exigida. Aplique os parâmetros de spawn_agent conforme CODEX_ADAPTATION; não selecione a skill apenas pelo nome.
+1. Resolva o SKILL.md desta instalação; delegue a folha com papel, paths, write set, perfil e evidência exigida. Aplique os parâmetros de delegação conforme RUNTIME; não selecione a skill apenas pelo nome.
 2. Confira o artefato. Questão material → blocked na fonte selecionada, sem consulta nem criação de manifesto no compacto.
 3. Sem questões materiais e com checks diretos completos → aplique artifact-review.md à rubrica da folha ou às duas rubricas do par plan/validation. Chame JEV diretamente; use reviewer independente somente no encaminhamento previsto. Não consulte duas vezes o mesmo candidato sem mudança relevante.
 4. Rejeição → autor inspeciona critério/fontes; divergência pode seguir à revisão independente. Quando houver correção necessária, consolide os achados em uma rodada da fase e retorne ao autor, respeitando o orçamento comum. Decisão/evidência ausente mantém blocked.
-5. Aprovado → confira a revisão e persista diretamente os campos administrativos de aprovação na folha, conforme CODEX_ADAPTATION. Não reinvoque o autor. Alteração substantiva retorna ao autor e reabre os critérios afetados; o manifesto apenas deriva o estado da fonte.
+5. Aprovado → confira a revisão e persista diretamente os campos administrativos de aprovação na folha, conforme RUNTIME. Não reinvoque o autor. Alteração substantiva retorna ao autor e reabre os critérios afetados; o manifesto apenas deriva o estado da fonte.
 
 ## Solution Gate
 
@@ -131,11 +131,11 @@ Authorship budget: {none | limite explícito e origem; transferir ao plan sem du
 - `not-applicable` in the manifest satisfies the solution gate; `missing` after the solution step is a blocker.
 - No full, a revisão cobre spec, soluções aplicáveis e o par plan/validation em uma consulta conjunta. No compacto, uma consulta de plan cobre contrato, solução local e roteiro. A aprovação documental não substitui o aceite independente da execução.
 - **User Scope Gate** is mandatory on any spec expansion beyond the literal request: never dispatch `validation` or execution without `Scope confirmed by user` recorded in the manifest. A revisão documental nunca substitui confirmação do usuário.
-- **Rodadas e limites**: aplique checkpoints e limites explícitos de CODEX_ADAPTATION, incluindo correções de todos os artefatos e do preparo. Três rodadas não exigem nova autorização. Troca de artefato/causa não zera o contador; transfira-o ao plan quando disponível.
-- Aplique a invalidação por impacto de CODEX_ADAPTATION: requisito/decisão/método alterado reabre somente artefatos e critérios dependentes. Aprovações não afetadas permanecem válidas; alterações administrativas não exigem nova autoria.
+- **Rodadas e limites**: aplique checkpoints e limites explícitos de RUNTIME, incluindo correções de todos os artefatos e do preparo. Três rodadas não exigem nova autorização. Troca de artefato/causa não zera o contador; transfira-o ao plan quando disponível.
+- Aplique a invalidação por impacto de RUNTIME: requisito/decisão/método alterado reabre somente artefatos e critérios dependentes. Aprovações não afetadas permanecem válidas; alterações administrativas não exigem nova autoria.
 - Input existente → confira revisão, escopo, aprovações e evidência. Reuse fontes válidas; corrija somente divergências confirmadas, sem reescrita ou nova consulta por rotina.
 - Não marque done com questão, blocker, evidência pendente, revisão rejected/pending/inconclusive ou retomada indefinida nas fontes.
-- Encaminhe execução e retomada pelo CODEX_ADAPTATION, incluindo `manager` quando o pedido for de orquestração dedicada.
+- Encaminhe execução e retomada pelo RUNTIME, incluindo `manager` quando o pedido for de orquestração dedicada.
 
 ## Checkpoint (mandatory)
 
@@ -152,10 +152,10 @@ Antes do lote/handoff, registre o delta na fonte de estado: plan no compacto; ma
 ## Context Isolation
 
 - Delegue a autoria coordenada com owners exclusivos. No full, plan e roteiro validation compartilham o mesmo autor; não lance children separados para esse par.
-- Delegue folhas e, quando necessário, reviewers independentes com os parâmetros por papel de CODEX_ADAPTATION e contexto mínimo. Passe o slice necessário e links para consulta; não imponha releitura de artefatos inalterados fora do escopo.
+- Delegue folhas e, quando necessário, reviewers independentes com os parâmetros por papel de RUNTIME e contexto mínimo. Passe o slice necessário e links para consulta; não imponha releitura de artefatos inalterados fora do escopo.
 - Run applicable `ux`/`arch` in parallel when supported; otherwise serialize; pass only the spec as anchor contract plus needed docs.
 - Pass minimal context: request, paths, `AGENTS.md`, feature dir and relevant docs.
-- `spawn_agent` indisponível → siga `../../references/CODEX_ADAPTATION.md`, registre blocker e nunca simule revisão independente ou autoria delegada inline.
+- Ferramenta de delegação indisponível → siga `../../references/RUNTIME.md`, registre blocker e nunca simule revisão independente ou autoria delegada inline.
 
 ## Final Response
 

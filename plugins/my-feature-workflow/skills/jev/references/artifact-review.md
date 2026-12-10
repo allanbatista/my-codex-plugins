@@ -53,7 +53,7 @@ Fixe a política antes da consulta. Para revisão documental, o padrão provisó
 
 Não use média para compensar um critério reprovado; `score`/`choice` não substituem esta política. JEV não explica falhas: registre o critério e a probabilidade, e atribua diagnósticos somente às fontes inspecionadas pelo agente. Contradição factual conhecida impede aprovação mesmo com probabilidades altas.
 
-A revisão independente usa um `reviewer` que não escreveu o artefato, read-only, com parâmetros de CODEX_ADAPTATION. Ele recebe rubrica, revisão atual e fontes, sem veredito esperado nem probabilidades do JEV como orientação. Seu veredito fundamentado resolve a pendência, inclusive uma divergência com JEV; registre o método `independent` e a relação com a consulta anterior. Sem reviewer disponível, mantenha `blocked`, sem autoaprovação.
+A revisão independente usa um `reviewer` que não escreveu o artefato, read-only, com parâmetros de RUNTIME. Ele recebe rubrica, revisão atual e fontes, sem veredito esperado nem probabilidades do JEV como orientação. Seu veredito fundamentado resolve a pendência, inclusive uma divergência com JEV; registre o método `independent` e a relação com a consulta anterior. Sem reviewer disponível, mantenha `blocked`, sem autoaprovação.
 
 Não repita a mesma consulta até obter aprovação. Nova chamada exige mudança relevante no artefato, critérios ou evidência; erro transitório usa o encaminhamento independente. Correções respeitam o orçamento da fase, sem contador paralelo para JEV. Reuse aprovação enquanto os inputs e a cobertura continuarem válidos.
 

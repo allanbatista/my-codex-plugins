@@ -1,6 +1,6 @@
 ---
 name: manager-repetitive-work
-description: Coordena tarefas repetitivas com uma skill do projeto que evolui a partir de falhas e métodos comprovados. Use como `$my-feature-workflow:manager-repetitive-work` quando o pedido incluir criar ou aprimorar essa orientação entre lotes da mesma operação.
+description: Coordena tarefas repetitivas com uma skill do projeto que evolui a partir de falhas e métodos comprovados. Use quando o pedido incluir criar ou aprimorar essa orientação entre lotes da mesma operação.
 ---
 
 # Manager de tarefas repetitivas
@@ -9,7 +9,7 @@ Leia [manager](../manager/SKILL.md) na mesma sessão raiz e siga seu contrato de
 
 ## Prepare a skill da operação
 
-1. Confirme a operação recorrente, os critérios de aceite, a prova por item e o escopo autorizado para criar ou atualizar a skill. Use a localização de skills do projeto ou `.agents/skills/<operacao>/SKILL.md` quando o projeto seguir a convenção do Codex.
+1. Confirme a operação recorrente, os critérios de aceite, a prova por item e o escopo autorizado para criar ou atualizar a skill. Use a localização de skills do projeto ou `.agents/skills/<operacao>/SKILL.md` no Codex ou `.claude/skills/<operacao>/SKILL.md` no Claude Code.
 2. Reutilize o `SKILL.md` da operação quando existir. Caso contrário, delegue sua autoria antes do primeiro item. Baseie as instruções iniciais no procedimento conhecido e em uma entrada representativa. Inclua as etapas comuns, as variações conhecidas e as checagens que o executor deve fazer antes de entregar.
 3. Registre o caminho e a revisão da skill no acompanhamento existente do manager. Identifique a revisão pelo conteúdo atual, inclusive alterações locais, por exemplo com `sha256sum`. Em cada despacho ou retomada, passe o caminho e a revisão esperada e exija que o executor releia o arquivo e informe a revisão usada com a evidência do item. O validador recebe os critérios de aceite e a revisão correspondente.
 

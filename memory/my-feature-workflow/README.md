@@ -22,7 +22,7 @@ flowchart LR
   spec --> solutions[Soluções aplicáveis]
   solutions --> plan
   plan --> execute
-  runtime[CODEX_ADAPTATION] --> manifest
+  runtime[RUNTIME] --> manifest
   runtime --> execute
 ```
 
@@ -39,4 +39,4 @@ Não há entrada obrigatória. Compact concentra contrato/tasks/V# no plan; full
 - `plugins/my-feature-workflow/skills/plan/SKILL.md`
 - `plugins/my-feature-workflow/skills/execute/SKILL.md`
 - `plugins/my-feature-workflow/skills/jev/references/artifact-review.md`
-- `plugins/my-feature-workflow/references/CODEX_ADAPTATION.md`
+- `plugins/my-feature-workflow/references/RUNTIME.md`

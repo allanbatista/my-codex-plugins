@@ -60,6 +60,6 @@ flowchart LR
 ## Fontes no código
 
 - `plugins/my-feature-workflow/skills/`
-- `plugins/my-feature-workflow/references/CODEX_ADAPTATION.md`
+- `plugins/my-feature-workflow/references/RUNTIME.md`
 - `plugins/my-feature-workflow/.codex-plugin/plugin.json`
 

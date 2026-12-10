@@ -1,6 +1,6 @@
 ---
 name: arch
-description: Cria ou revisa arch.md para decisões estruturais de contrato, persistência, segurança ou integração. Use como `$my-feature-workflow:arch` para desenho ou revisão de arquitetura.
+description: Cria ou revisa arch.md para decisões estruturais de contrato, persistência, segurança ou integração. Use para desenho ou revisão de arquitetura.
 ---
 
 # Feature Architecture
@@ -9,11 +9,11 @@ Resolve decisões materiais de arquitetura antes do plano técnico.
 
 ## Runtime & Delegation
 
-- Follow `../../references/CODEX_ADAPTATION.md` (Codex runtime, delegation, isolation, state reconciliation, checkpoints).
-- Autoria usa os parâmetros por papel de CODEX_ADAPTATION; revisão documental segue a skill JEV. O manager pode persistir exclusivamente metadados administrativos de aprovação na revisão conferida, sem reinvocar o autor.
+- Follow `../../references/RUNTIME.md` (runtime, delegation, isolation, state reconciliation, checkpoints).
+- Autoria usa os parâmetros por papel de RUNTIME; revisão documental segue a skill JEV. O manager pode persistir exclusivamente metadados administrativos de aprovação na revisão conferida, sem reinvocar o autor.
 - Edite somente `arch.md`; never product code, tests, configs, migrations or files outside the feature dir.
 - No guessing: investigate first, cite concrete evidence; any premise unconfirmed by file/command/log/test/browser/user answer goes to `pending`/blocker.
-- Invoked by another workflow skill → run as child `delegate`, contexto mínimo (fresh) (see `../../references/CODEX_ADAPTATION.md`), receiving only request, project root, feature dir and needed docs.
+- Invoked by another workflow skill → run as child `delegate`, contexto mínimo (fresh) (see `../../references/RUNTIME.md`), receiving only request, project root, feature dir and needed docs.
 
 ## Applicability
 
@@ -35,8 +35,8 @@ Resolve decisões materiais de arquitetura antes do plano técnico.
 9. Traceability: link every architectural decision to a spec EARS requirement and um `D#`, `A#` ou decisão registrada na spec.
 10. Product doubt → orchestrated: `Open Questions` + `Status: blocked`; standalone: ask.
 11. Write or update only `arch.md`.
-12. Orquestrado: grave draft/blocked e retorne; o manager faz a consulta JEV e registra a revisão sem reinvocar o autor. Standalone: aplique a revisão documental abaixo. Aplique checkpoints e limites explícitos de CODEX_ADAPTATION; decisão/evidência ausente mantém blocked.
-13. Respond per `Final Response`; orchestrated returns only the `Delegation Result` from `../../references/CODEX_ADAPTATION.md`.
+12. Orquestrado: grave draft/blocked e retorne; o manager faz a consulta JEV e registra a revisão sem reinvocar o autor. Standalone: aplique a revisão documental abaixo. Aplique checkpoints e limites explícitos de RUNTIME; decisão/evidência ausente mantém blocked.
+13. Respond per `Final Response`; orchestrated returns only the `Delegation Result` from `../../references/RUNTIME.md`.
 
 ## Revisão documental via JEV
 
@@ -177,7 +177,7 @@ Critério não atendido retorna à autoria; decisão/evidência ausente mantém 
 
 ## Checkpoint (mandatory)
 
-Antes da revisão ou handoff, persista em `arch.md` somente deltas ainda não registrados de conteúdo, `Status`, `Review`, `Review evidence`, `Open Questions` e `Resume Point`. Atualize `Updated:` junto de uma alteração relevante, conforme CODEX_ADAPTATION; sem delta, preserve arquivo e data.
+Antes da revisão ou handoff, persista em `arch.md` somente deltas ainda não registrados de conteúdo, `Status`, `Review`, `Review evidence`, `Open Questions` e `Resume Point`. Atualize `Updated:` junto de uma alteração relevante, conforme RUNTIME; sem delta, preserve arquivo e data.
 
 ## State & Memory
 
@@ -190,7 +190,7 @@ Antes da revisão ou handoff, persista em `arch.md` somente deltas ainda não re
 - With a manager, accept orchestrated invocation as child `delegate` with contexto mínimo (fresh).
 - Don't inherit irrelevant manager-session context.
 - Pass only minimal artifacts: request, paths, `AGENTS.md`, `spec.md`, feature docs.
-- Orquestrado: sem consulta/revisão nesta folha e sem conversa com o usuário; retorne Delegation Result conforme CODEX_ADAPTATION.
+- Orquestrado: sem consulta/revisão nesta folha e sem conversa com o usuário; retorne Delegation Result conforme RUNTIME.
 
 ## Final Response
 

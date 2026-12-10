@@ -19,5 +19,5 @@ Resolva author-review/evidence-audit/execute → use roteiro aprovado atual → 
 ## Fontes no código
 
 - `plugins/my-feature-workflow/skills/validation/SKILL.md`
-- `plugins/my-feature-workflow/references/CODEX_ADAPTATION.md`
+- `plugins/my-feature-workflow/references/RUNTIME.md`
 - `plugins/my-feature-workflow/skills/jev/references/artifact-review.md`

@@ -1,29 +1,29 @@
 ---
 name: plan
-description: Cria plano compacto ou elabora plan.md e validation.md juntos no perfil full. Use como `$my-feature-workflow:plan` para planejar tarefas e testes; implementação pertence a `$my-feature-workflow:execute`.
+description: Cria plano compacto ou elabora plan.md e validation.md juntos no perfil full. Use para planejar tarefas e testes; implementação pertence a `execute`.
 ---
 
 # Feature Plan
 
 ## Runtime & Delegation
 
-Read and follow `../../references/CODEX_ADAPTATION.md` for Codex runtime, delegation, isolation, state reconciliation and checkpoints.
+Read and follow `../../references/RUNTIME.md` for runtime, delegation, isolation, state reconciliation and checkpoints.
 
-Autoria usa os parâmetros por papel de CODEX_ADAPTATION; revisão documental segue a skill JEV.
+Autoria usa os parâmetros por papel de RUNTIME; revisão documental segue a skill JEV.
 
 Escopo: plan.md no compacto; plan.md e o roteiro de validation.md no full, conforme o write set autorizado. Em autoria compacta standalone, também user-instructions.md. Nunca implemente produto, testes executáveis, configs ou migrations.
 
 No guessing: investigate before concluding, cite concrete evidence, register as blocker any premise unconfirmable via file, command, log, test, browser or user answer.
 
-Invoked by another feature-workflow skill? Run as child `delegate`, contexto mínimo (fresh) (see `../../references/CODEX_ADAPTATION.md`), receiving only request, project root, feature dir and needed docs.
+Invoked by another feature-workflow skill? Run as child `delegate`, contexto mínimo (fresh) (see `../../references/RUNTIME.md`), receiving only request, project root, feature dir and needed docs.
 
 ## Perfil compacto
 
-Resolva o perfil conforme CODEX_ADAPTATION antes dos pré-requisitos completos. Para `compact`, leia `../../references/COMPACT_PLAN.md`, confira elegibilidade e escreva o plano curto com contrato, tasks, ambiente, V#, orçamento e retomada. Spec/UX/Arch/validation separados não são pré-requisitos.
+Resolva o perfil conforme RUNTIME antes dos pré-requisitos completos. Para `compact`, leia `../../references/COMPACT_PLAN.md`, confira elegibilidade e escreva o plano curto com contrato, tasks, ambiente, V#, orçamento e retomada. Spec/UX/Arch/validation separados não são pré-requisitos.
 
-Em pedido de implementação compacta, execute pode iniciar com o registro mínimo inline de CODEX_ADAPTATION, sem despachar esta autoria nem exigir revisão documental prévia. A primeira fase é fazer funcionar; complete o plano/revisão aplicável após a prova e antes do aceite final. Pedido explícito de planejamento segue a autoria abaixo.
+Em pedido de implementação compacta, execute pode iniciar com o registro mínimo inline de RUNTIME, sem despachar esta autoria nem exigir revisão documental prévia. A primeira fase é fazer funcionar; complete o plano/revisão aplicável após a prova e antes do aceite final. Pedido explícito de planejamento segue a autoria abaixo.
 
-Ao gravar o plano ou preparar execução autorizada em Git, siga a política de worktree em `references/CODEX_ADAPTATION.md`.
+Ao gravar o plano ou preparar execução autorizada em Git, siga a política de worktree em `references/RUNTIME.md`.
 
 Orquestrado: retorne draft e a versão produzida; o manager aplica a revisão documental de COMPACT_PLAN e registra o resultado sem chamar novamente o autor. Standalone: faça a consulta e persista o resultado conforme artifact-review.md. Correção substantiva volta à autoria; o workflow-validator aprova os resultados da execução. Pedido só de planejamento encerra aqui; implementação já autorizada continua com execute pela sessão raiz.
 
@@ -53,9 +53,9 @@ A revisão usa uma requisição para o par, com ambas as rubricas e critérios i
 12. Crie/atualize plan.md e o roteiro de validation.md na autoria conjunta acima. Não execute testes nesta skill.
 13. Orquestrado: retorne os dois artefatos draft/blocked, identificando a revisão de cada um; o manager consulta JEV para o par e persiste os resultados. Standalone: aplique a mesma revisão conjunta. Não reinvoque o autor só para registrar aprovação.
 14. Após plan e roteiro validation ficarem ready com revisão aprovada, encerre o planejamento. A sessão raiz segue para execute somente se a implementação estiver autorizada; não despache outra autoria de validation para o mesmo roteiro.
-15. Rejeição exige ajuste mínimo, incluindo autoria e preparo. Aplique checkpoints e limites explícitos de CODEX_ADAPTATION; três rodadas não exigem nova autorização.
+15. Rejeição exige ajuste mínimo, incluindo autoria e preparo. Aplique checkpoints e limites explícitos de RUNTIME; três rodadas não exigem nova autorização.
 16. Durante execução, `execute` atualiza status e evidência antes/depois de cada task.
-17. Orchestrated: return only the `Delegation Result` (see `../../references/CODEX_ADAPTATION.md`); else respond per `Final Response`.
+17. Orchestrated: return only the `Delegation Result` (see `../../references/RUNTIME.md`); else respond per `Final Response`.
 
 ## Revisão documental via JEV
 
@@ -80,7 +80,7 @@ Updated: {YYYY-MM-DD HH:MM}
 - Record real files when they diverge from planned.
 - Record blockers with cause, impact and next action.
 - Do not start implementation if contract, persistence, validation handoff or target files require guessing.
-- Em correções, planeje a comprovação da falha no estado anterior como pré-requisito da alteração. Após implementar, prove o funcionamento no menor fluxo real aplicável e só então crie ou atualize e execute os testes de regressão. O roteiro pode ser planejado antes, e testes existentes podem apoiar o diagnóstico. A aplicabilidade da prova segue CODEX_ADAPTATION.
+- Em correções, planeje a comprovação da falha no estado anterior como pré-requisito da alteração. Após implementar, prove o funcionamento no menor fluxo real aplicável e só então crie ou atualize e execute os testes de regressão. O roteiro pode ser planejado antes, e testes existentes podem apoiar o diagnóstico. A aplicabilidade da prova segue RUNTIME.
 - Testes focados pertencem ao produtor após a prova prática; pipeline completo/suíte ampla (como act) somente no gate anterior ao PR ready, nunca por task, commit, push ou draft.
 
 ## Readiness Gates
@@ -122,7 +122,7 @@ Preparação declara método existente, resultado esperado, custo/limite e write
 |---|---|---|---|---|
 | {planejamento/preparação/implementação/testes/revisão} | {timestamp} | {timestamp/pending} | {duração/pending} | {none ou rodada consolidada} |
 
-Use CODEX_ADAPTATION para contagem, medição e ceiling. Registre só dados observados, sem executar outro agent ou teste para produzir telemetria.
+Use RUNTIME para contagem, medição e ceiling. Registre só dados observados, sem executar outro agent ou teste para produzir telemetria.
 
 Scope Budget Gate: compare produto, testes e preparo com a autorização registrada. Mais de 2.000 linhas executáveis estimadas, 8 arquivos executáveis novos ou 3 superfícies novas exige revisar tamanho/decomposição e necessidade do preparo. Tamanho isolado não exige nova autorização quando o escopo já está coberto; expansão real não autorizada mantém blocked e retorna à sessão raiz para decisão do usuário, sem exigir manifest.
 
@@ -242,12 +242,12 @@ Critério não atendido retorna à autoria; decisão/evidência ausente mantém 
 - Prefer parallelizable plans when safe: split tasks by disjoint write set, independent contract and own validation.
 - Do not serialize independent tasks for convenience; record an explicit parallel batch.
 - Do not parallelize tasks sharing files, migrations, state, contract, critical fixtures or sequential validation.
-- Mesmo em pedidos de implementação, a entrega desta skill é o plano. A sessão raiz encaminha execução e retomada pelo CODEX_ADAPTATION, incluindo `manager` quando o pedido for de orquestração dedicada.
+- Mesmo em pedidos de implementação, a entrega desta skill é o plano. A sessão raiz encaminha execução e retomada pelo RUNTIME, incluindo `manager` quando o pedido for de orquestração dedicada.
 - Every phase/task needs own DoD, owner/subagent, planned/actual files, required/produced evidence and blockers.
 - Every feature needs `Phase 0: Preflight` and `Readiness Gates`.
 - No full, o mesmo autor produz plan.md e validation.md; roteiro/progresso V# permanecem somente em validation.md. Autoria conjunta não autoriza testes nem resultado pass antecipado.
 - A referenced test that does not exist yet must appear as a planned new file.
-- Não acrescente nova autoria/revisão de validation se o par já estiver aprovado e inalterado. No full, roteiro ausente ou revisão pending/rejected/inconclusive impede liberar o plano como ready. No compacto autorizado, o registro mínimo permite começar a fazer funcionar conforme CODEX_ADAPTATION, sem antecipar o aceite final.
+- Não acrescente nova autoria/revisão de validation se o par já estiver aprovado e inalterado. No full, roteiro ausente ou revisão pending/rejected/inconclusive impede liberar o plano como ready. No compacto autorizado, o registro mínimo permite começar a fazer funcionar conforme RUNTIME, sem antecipar o aceite final.
 - Não planeje pipeline completo/suíte ampla por task ou fechamento de fase funcional; pertencem somente ao gate anterior ao PR ready. Planeje primeiro implementação/prova real e depois testes focados de regressão.
 - Done requires practical working evidence, not code review or diff reading.
 - Parallelize only independent tasks; record dependencies, write sets and sync points.

@@ -2,9 +2,11 @@
 
 ## Project Structure & Module Organization
 
-Este repositório guarda plugins e skills locais para Codex. Cada plugin deve ser tratado como uma unidade isolada em `plugins/{plugin-name}/`.
+Este repositório guarda plugins e skills locais para Codex e Claude Code. Cada plugin deve ser tratado como uma unidade isolada em `plugins/{plugin-name}/`.
 
 - `plugins/my-feature-workflow/.codex-plugin/plugin.json`: manifesto do plugin, versão, metadados e caminho das skills.
+- `plugins/my-feature-workflow/.claude-plugin/plugin.json` e `.claude-plugin/marketplace.json`: manifesto do plugin e marketplace para o Claude Code. Mantenha `description` alinhada ao manifesto do Codex.
+- `plugins/my-feature-workflow/references/RUNTIME.md`: contrato de runtime e equivalência das ferramentas entre Codex e Claude Code. Nas skills, descreva operações genéricas e mantenha nomes de ferramentas só nessa tabela.
 - `plugins/my-feature-workflow/skills/{skill-name}/SKILL.md`: instruções principais de cada skill.
 - `plugins/my-feature-workflow/skills/{skill-name}/agents/openai.yaml`: metadados de interface para o agente.
 
@@ -17,6 +19,7 @@ Não há `package.json`, `Makefile` ou runner de testes neste diretório. Valide
 ```bash
 rtk rg --files --hidden
 rtk proxy python -m json.tool plugins/my-feature-workflow/.codex-plugin/plugin.json
+claude plugin validate .
 rtk rg "name:|description:" plugins/my-feature-workflow/skills
 ```
 

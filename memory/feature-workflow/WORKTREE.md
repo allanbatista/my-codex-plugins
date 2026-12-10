@@ -10,7 +10,7 @@ Worktree Git, slot, `.env.worktree`, `.tmp/dev.sqlite`, `WORKTREE_SLOT`, `PORT_O
 
 ## Relações
 
-A criação local de branches e worktrees está sempre autorizada. Priorize o worktree conforme `plugins/my-feature-workflow/references/CODEX_ADAPTATION.md`.
+A criação local de branches e worktrees está sempre autorizada. Priorize o worktree conforme `plugins/my-feature-workflow/references/RUNTIME.md`.
 
 É usado pelo agente e por `execute` quando features independentes precisam de filesystem, estado e validação isolados.
 

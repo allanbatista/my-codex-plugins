@@ -27,6 +27,7 @@ No chat do Codex, descreva o resultado desejado em linguagem natural ou escolha 
 | Planejar uma mudança | `$my-feature-workflow:plan Planeje a exportação dos pedidos filtrados em CSV e defina como verificar o arquivo gerado.` |
 | Implementar o plano | `$my-feature-workflow:execute Implemente a exportação descrita no plano e confira o CSV baixado pela tela de pedidos.` |
 | Validar uma entrega | `$my-feature-workflow:validation Verifique se o CSV baixado contém apenas os pedidos do período selecionado.` |
+| Organizar instruções de um projeto | `$my-feature-workflow:organize-agents Deixe o AGENTS.md enxuto e separe detalhes em .agents/guides/ e skills locais.` |
 | Registrar uma reunião | `$my-feature-workflow:meeting-minutes Redija a ata com estas notas. A equipe aprovou o piloto e Ana ficou de enviar os convites.` |
 
 O planejamento de uma funcionalidade fica em `.features/` no projeto em que você está trabalhando. Para mudanças localizadas, `plan.md` reúne tarefas e critérios de validação. No planejamento completo, o roteiro de testes fica em `validation.md`. Há também skills para especificação, UX, arquitetura, investigação de incidentes e entrega de PR até o deploy. [Catálogo de skills](plugins/my-feature-workflow/skills/).

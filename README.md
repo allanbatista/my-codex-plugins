@@ -43,7 +43,7 @@ claude plugin install my-feature-workflow@my-codex-plugins
 
 As skills são as mesmas do Codex. No Claude Code, a invocação explícita usa `/` no lugar de `$`, por exemplo `/my-feature-workflow:plan Planeje a exportação dos pedidos filtrados em CSV.`. O agente também pode escolher a skill pela descrição do pedido. A correspondência entre as ferramentas de delegação de cada runtime fica em [RUNTIME.md](plugins/my-feature-workflow/references/RUNTIME.md). Por enquanto, o `rtk-hook` é exclusivo do Codex.
 
-Após editar uma skill, rode `claude plugin marketplace update my-codex-plugins` e `claude plugin update my-feature-workflow@my-codex-plugins`, depois inicie uma nova sessão. Para testar sem instalar, use `claude --plugin-dir plugins/my-feature-workflow`.
+Após editar uma skill, rode `bash scripts/update-plugin-cache.sh`, que atualiza o Codex e o Claude Code, e inicie uma nova sessão. Sem mudar `version` no manifesto, `claude plugin update` mantém o cache anterior. Para testar sem instalar, use `claude --plugin-dir plugins/my-feature-workflow`.
 
 As revisões que consultam o JEV via OpenRouter usam Python 3 e a variável de ambiente `OPENROUTER_API_KEY`. [Configuração do JEV](plugins/my-feature-workflow/skills/jev/SKILL.md).
 
@@ -68,7 +68,7 @@ Na raiz do repositório, execute o script com Bash e Python 3.9 ou superior em L
 bash scripts/update-plugin-cache.sh
 ```
 
-O script altera a versão no `plugin.json` da cópia local, reinstala o plugin e compara os arquivos do cache com os da origem. Após a mensagem `Atualização comprovada`, inicie uma nova sessão do CLI ou reinicie o aplicativo desktop.
+O script altera a versão em `.codex-plugin/plugin.json` e, para plugins listados em `.claude-plugin/marketplace.json`, também em `.claude-plugin/plugin.json`. Em seguida, reinstala o plugin no Codex e no Claude Code e compara os arquivos de cada cache com os da origem. Ele exige os CLIs `codex` e `claude` no `PATH`; para plugins ausentes do catálogo do Claude Code, como `rtk-hook`, só o Codex é atualizado. Após as mensagens `Atualização comprovada (Codex)` e `Atualização comprovada (Claude Code)`, inicie uma nova sessão do CLI ou reinicie o aplicativo desktop.
 
 ## Usar as skills no Pi
 

@@ -93,6 +93,67 @@ finish({'error': 'comando desconhecido'}, 10)
 '''
 
 
+FAKE_CLAUDE = r'''
+import json
+import os
+import shutil
+import sys
+from pathlib import Path
+
+root = Path.cwd()
+home = Path(os.environ['CLAUDE_CONFIG_DIR'])
+state_path = home / 'test-state.json'
+state = json.loads(state_path.read_text()) if state_path.exists() else {'copies': 0, 'commands': []}
+args = [arg for arg in sys.argv[1:] if arg != '--json']
+state['commands'].append(args)
+mode = os.environ.get('TEST_MODE', '')
+selector = 'sample@local-test'
+source = root / 'plugins/sample'
+
+def finish(value, code=0):
+    state_path.write_text(json.dumps(state))
+    print(json.dumps(value, indent=2) if isinstance(value, list) else json.dumps(value))
+    sys.exit(code)
+
+def copy():
+    state['copies'] += 1
+    version = json.loads((source / '.claude-plugin/plugin.json').read_text())['version']
+    cache = home / 'plugins/cache/local-test/sample' / version.replace('+', '-')
+    shutil.rmtree(cache, ignore_errors=True)
+    shutil.copytree(source, cache)
+    if mode == 'claude-always-corrupt' or mode == 'claude-corrupt-once' and state['copies'] == 1:
+        (cache / 'skills/example/SKILL.md').write_text('desatualizado')
+    state['installed'] = {'id': selector, 'version': version, 'enabled': True, 'installPath': str(cache), 'readFromFolder': str(source)}
+
+if args[:3] == ['plugin', 'marketplace', 'list']:
+    registered = state.get('marketplacePath')
+    finish([{'name': 'local-test', 'source': 'directory', 'path': registered}] if registered else [])
+if args[:3] == ['plugin', 'marketplace', 'remove']:
+    state.pop('marketplacePath', None)
+    finish({'outcome': 'ok'})
+if args[:3] == ['plugin', 'marketplace', 'add']:
+    state['marketplacePath'] = args[3]
+    print('Validando marketplace local')
+    finish({'outcome': 'ok', 'marketplace': 'local-test'})
+if args[:3] == ['plugin', 'marketplace', 'update']:
+    finish({'outcome': 'ok'})
+if args[:2] == ['plugin', 'list']:
+    finish([state['installed']] if 'installed' in state else [])
+if args[:2] == ['plugin', 'install']:
+    copy()
+    finish({'outcome': 'ok'})
+if args[:2] == ['plugin', 'update']:
+    version = json.loads((source / '.claude-plugin/plugin.json').read_text())['version']
+    if state['installed']['version'] != version:
+        copy()
+    finish({'outcome': 'ok'})
+if args[:2] == ['plugin', 'uninstall']:
+    state.pop('installed', None)
+    finish({'outcome': 'ok'})
+finish({'outcome': 'error'}, 10)
+'''
+
+
 class UpdatePluginCacheTests(unittest.TestCase):
     def setUp(self):
         self.temporary = tempfile.TemporaryDirectory(prefix="plugin-cache-test-")
@@ -100,6 +161,8 @@ class UpdatePluginCacheTests(unittest.TestCase):
         self.root = Path(self.temporary.name) / "marketplace with spaces"
         self.home = Path(self.temporary.name) / "codex home"
         self.home.mkdir()
+        self.claude_home = Path(self.temporary.name) / "claude home"
+        self.claude_home.mkdir()
         (self.root / "scripts").mkdir(parents=True)
         shutil.copy2(Path(__file__).with_name("update-plugin-cache.sh"), self.root / "scripts/update-plugin-cache.sh")
         self.source = self.root / "plugins/sample"
@@ -111,11 +174,21 @@ class UpdatePluginCacheTests(unittest.TestCase):
         catalog = self.root / ".agents/plugins/marketplace.json"
         catalog.parent.mkdir(parents=True)
         catalog.write_text(json.dumps({"name": "local-test", "plugins": [{"name": "sample", "source": {"source": "local", "path": "./plugins/sample"}}]}))
-        binary = self.root / "bin/codex"
-        binary.parent.mkdir()
-        binary.write_text(f"#!{sys.executable}\n" + FAKE_CODEX)
-        binary.chmod(0o755)
-        self.environment = dict(os.environ, CODEX_HOME=str(self.home), PATH=str(binary.parent) + os.pathsep + os.environ["PATH"])
+        self.claude_manifest = self.source / ".claude-plugin/plugin.json"
+        self.claude_manifest.parent.mkdir()
+        self.claude_manifest.write_text(json.dumps({"name": "sample"}))
+        self.claude_catalog = self.root / ".claude-plugin/marketplace.json"
+        self.claude_catalog.parent.mkdir()
+        self.claude_catalog.write_text(json.dumps({"name": "local-test", "plugins": [{"name": "sample", "source": "./plugins/sample"}]}))
+        binaries = self.root / "bin"
+        binaries.mkdir()
+        for name, program in (("codex", FAKE_CODEX), ("claude", FAKE_CLAUDE)):
+            (binaries / name).write_text(f"#!{sys.executable}\n" + program)
+            (binaries / name).chmod(0o755)
+        self.environment = dict(
+            os.environ, CODEX_HOME=str(self.home), CLAUDE_CONFIG_DIR=str(self.claude_home),
+            PATH=str(binaries) + os.pathsep + os.environ["PATH"],
+        )
 
     def run_script(self, mode="", plugin="sample", marketplace="local-test"):
         return subprocess.run(
@@ -126,6 +199,21 @@ class UpdatePluginCacheTests(unittest.TestCase):
 
     def state(self):
         return json.loads((self.home / "test-state.json").read_text())
+
+    def claude_state(self):
+        return json.loads((self.claude_home / "test-state.json").read_text())
+
+    def assert_valid_claude_cache(self):
+        version = json.loads(self.claude_manifest.read_text())["version"]
+        self.assertTrue(version.startswith("1.2.3+claude."))
+        self.assertEqual(version.split("+claude.")[1], json.loads(self.manifest.read_text())["version"].split("+codex.")[1])
+        installed = self.claude_state()["installed"]
+        self.assertEqual(installed["version"], version)
+        cache = Path(installed["installPath"])
+        self.assertTrue(cache.is_relative_to(self.claude_home))
+        source_files = {str(p.relative_to(self.source)): p.read_bytes() for p in self.source.rglob("*") if p.is_file()}
+        cache_files = {str(p.relative_to(cache)): p.read_bytes() for p in cache.rglob("*") if p.is_file()}
+        self.assertEqual(source_files, cache_files)
 
     def assert_valid_cache(self):
         version = json.loads(self.manifest.read_text())["version"]
@@ -145,6 +233,54 @@ class UpdatePluginCacheTests(unittest.TestCase):
         self.assert_valid_cache()
         self.assertEqual(self.state()["adds"], 2)
         self.assertFalse(any(command[:2] == ["plugin", "remove"] for command in self.state()["commands"]))
+        self.assert_valid_claude_cache()
+        self.assertEqual(self.claude_state()["copies"], 2)
+        self.assertIn(["plugin", "update", "sample@local-test"], self.claude_state()["commands"])
+        self.assertNotIn(["plugin", "uninstall", "sample@local-test"], self.claude_state()["commands"])
+        self.assertIn("Atualização comprovada (Claude Code)", result.stdout)
+
+    def test_claude_recovers_corrupted_cache(self):
+        result = self.run_script("claude-corrupt-once")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("Tentando recuperar a instalação do plugin no Claude Code", result.stderr)
+        self.assertIn(["plugin", "uninstall", "sample@local-test"], self.claude_state()["commands"])
+        self.assert_valid_claude_cache()
+
+    def test_claude_persistent_corruption_returns_failure(self):
+        result = self.run_script("claude-always-corrupt")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("Recuperação falhou no Claude Code", result.stderr)
+        self.assertNotIn("Atualização comprovada (Claude Code)", result.stdout)
+
+    def test_claude_wrong_marketplace_source_is_repaired(self):
+        (self.claude_home / "test-state.json").write_text(json.dumps({"copies": 0, "commands": [], "marketplacePath": str(self.root / "old-root")}))
+        result = self.run_script()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(self.claude_state()["marketplacePath"], str(self.root))
+        self.assertIn(["plugin", "marketplace", "remove", "local-test"], self.claude_state()["commands"])
+        self.assert_valid_claude_cache()
+
+    def test_plugin_absent_from_claude_catalog_skips_claude(self):
+        self.claude_catalog.write_text(json.dumps({"name": "local-test", "plugins": []}))
+        original = self.claude_manifest.read_bytes()
+        result = self.run_script()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("atualização no Claude Code não aplicável", result.stdout)
+        self.assertEqual(self.claude_manifest.read_bytes(), original)
+        self.assertFalse((self.claude_home / "test-state.json").exists())
+        self.assert_valid_cache()
+
+    def test_missing_claude_cli_does_not_modify_manifests(self):
+        (self.root / "bin/claude").unlink()
+        self.environment["PATH"] = str(self.root / "bin") + os.pathsep + "/usr/bin" + os.pathsep + "/bin"
+        if shutil.which("claude", path=self.environment["PATH"]):
+            self.skipTest("claude disponível no PATH do sistema")
+        original = self.manifest.read_bytes()
+        result = self.run_script()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("CLI claude não encontrado", result.stderr)
+        self.assertEqual(self.manifest.read_bytes(), original)
+        self.assertFalse((self.home / "test-state.json").exists())
 
     def test_runs_with_python3_without_python_command(self):
         binary_directory = self.root / "bin"

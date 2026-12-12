@@ -44,9 +44,9 @@ Corrections used: 0
 - Preparação mínima: {passos, resultado esperado, custo/limite; nenhum se já disponível}
 - Pré-requisitos/efeitos: {acesso e autorização necessários ao fluxo real; validator independente exigido no aceite final}
 
-| V# / R#/AC# | Consumidor, entrada, ação e dados | Resultado esperado e efeitos proibidos | Teste e ação sobre a cobertura existente | Camada, asserções e defeito detectável | Status | Resultado observado, evidência e inputs | Validator |
+| V# / R#/AC# | Consumidor, entrada, ação e dados | Resultado esperado e efeitos proibidos | Teste e ação sobre a cobertura existente | Camada, propósito do E2E, asserções e defeito detectável | Status | Resultado observado, evidência e inputs | Validator |
 |---|---|---|---|---|---|---|---|
-| V1 / R1/AC1 | {quem usa, estado inicial concreto e passos} | {valores/efeitos fundamentados na regra} | {path/nome existente ou proposto; reutilizar/fortalecer/acrescentar} | {unitário/integração/E2E; comparação e erro que ela detecta} | pending | pending | pending |
+| V1 / R1/AC1 | {quem usa, estado inicial concreto e passos} | {valores/efeitos fundamentados na regra} | {path/nome existente ou proposto; reutilizar/fortalecer/acrescentar} | {unitário/integração/E2E; funcional e/ou aceitação BDD com AC# no E2E; comparação e erro que ela detecta} | pending | pending | pending |
 
 Cubra cada uso do pedido até o efeito final na mesma execução. Quando a atualização de um ambiente existente for aplicável, registre no V# o estado anterior, os comandos de atualização, a primeira utilização e os dados a preservar. Para aplicabilidade, evidência e reutilização, siga RUNTIME. O `pass` exige aceite independente. Aplique a formulação e a rubrica de cobertura de [validation](../skills/validation/SKILL.md) nesta matriz. Exemplos agrupados precisam de resultados individuais identificáveis.
 

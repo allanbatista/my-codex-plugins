@@ -57,6 +57,13 @@ Monte ou atualize o `Validation Plan` no ledger selecionado, observando a entrad
 
 Inspecione os testes existentes e suas asserções para decidir quais reutilizar, fortalecer ou acrescentar. Identifique dados, ação, resultado, efeitos proibidos e a asserção que detecta um defeito concreto. Fundamente os valores esperados nas regras e exemplos do contrato. Escolha unitários para variações de regra, integração para contratos e efeitos entre componentes e E2E para as jornadas pela entrada habitual até o consumidor. Cada camada deve acrescentar uma comprovação relevante. Registre limitações de mocks e cobertura pelo comportamento efetivamente observado.
 
+Ao definir um teste E2E, registre o propósito no V#:
+
+- **Funcional** — verifica a jornada pela entrada habitual até o efeito recebido pelo consumidor na mesma execução.
+- **De aceitação (BDD)** — comprova um AC# cujo resultado exige a jornada completa. Vincule um cenário executável Given/When/Then ao AC#, com os dados e a ação do critério e asserções para o resultado e os efeitos proibidos pertinentes. Siga a convenção de testes do projeto.
+
+Quando o mesmo teste percorre a jornada e comprova o AC#, reutilize-o e registre ambos os propósitos. Se a jornada já existe, inspecione dados e asserções para decidir se basta reutilizar ou se é preciso fortalecer o teste. Critérios demonstráveis integralmente em uma camada menor podem ser testados nela. O requisito de prova real por jornada segue RUNTIME.
+
 Cada V# deve conter os três pilares abaixo. Exemplos podem compartilhar um V# quando preservarem a identificação individual de dados, asserções e resultados.
 
 1. **O que será validado:**
@@ -153,7 +160,7 @@ Os V# constituem a matriz de cobertura formulada conforme esta skill. Correlacio
 - **Fonte e cenário:** {história/regra, D#/C# e variação exercitada}
 - **Dados de partida:** {valores concretos e estado inicial que distinguem o resultado correto}
 - **Superfície:** API | Frontend/E2E | CLI | Integration
-- **Teste e camada:** {path/nome existente ou proposto; reutilizar/fortalecer/acrescentar; unitário/integração/E2E e contribuição para o cenário}
+- **Teste e camada:** {path/nome existente ou proposto; reutilizar/fortalecer/acrescentar; unitário/integração/E2E e contribuição para o cenário; em E2E, funcional e/ou aceitação BDD com AC#}
 - **Estado inicial (quando houver atualização):** {versão ou estado anterior suportado e dados representativos a preservar}
 - **O que precisa ser feito:**
   - Passo 1: `{procedimento de atualização, quando aplicável / comando concreto / ação no front}`
@@ -182,8 +189,9 @@ Os V# constituem a matriz de cobertura formulada conforme esta skill. Correlacio
 ### V3 — {Nome do item E2E / Frontend}
 
 - **O que será validado:** Fluxo de ponta a ponta na interface do usuário (Frontend UI + integração Backend).
-- **Requisito/AC:** {R#}
+- **Requisito/AC:** R3/AC3.1. Dado A pago e B em aberto, quando o usuário filtra pagos e exporta pela tela, então o CSV contém somente A com os valores esperados.
 - **Superfície:** Frontend/E2E
+- **Teste e camada:** fortalecer o E2E existente para cobrir a jornada funcional e executar o cenário BDD de AC3.1 no mesmo teste.
 - **O que precisa ser feito:**
   - Entrar pela tela usada pelo perfil previsto, executar a ação com os dados definidos e seguir até o resultado entregue. Por exemplo, aplicar o filtro e acionar **Exportar**.
 - **O que precisa ser confirmado para passar com sucesso:**
@@ -234,6 +242,7 @@ Registre cada critério e sua fonte em `Review evidence`; a consulta cobre somen
 - [pass/fail] O roteiro cobre os cenários exigidos pelo pedido e pelas regras descobertas, inclusive se a spec omitiu um deles. Cada R#/AC# exigido tem V# que observa seu resultado final; inspecione se as asserções falhariam com o resultado incorreto. Marque `not-applicable` apenas para etapas comprovadamente fora do uso previsto, indicando o motivo. Registre a falta de acesso a uma borda exigida como bloqueio de execução.
 - [pass/fail] Roteiro prévio para planejamento explícito, coleta standalone e full. Na implementação compacta autorizada, o registro mínimo de RUNTIME define método e resultado antes da primeira prova. A matriz completa e sua revisão são concluídas após fazer funcionar e antes do aceite final.
 - [pass/fail] Cada V# tem fonte/cenário, dados concretos, ação, resultado, efeitos proibidos pertinentes e evidência prevista. O teste identificado foi inspecionado ou está marcado como proposto, com camada, asserções decisivas e defeito detectável. Os valores esperados derivam do contrato. Falhas exercitadas distinguem o diagnóstico esperado de outras causas.
+- [pass/fail] Cada E2E tem propósito registrado. Para cada AC# que exige a jornada completa, o V# identifica o cenário executável Given/When/Then e as asserções correspondentes. Um teste que cobre ambos os propósitos pode atender aos dois.
 - [pass/fail] Cobertura expressa de **API** e **E2E (incluindo Frontend)** quando aplicáveis ao escopo. Quando o diff afetar um ambiente existente, o roteiro exercita a atualização desde o estado anterior até o primeiro uso e verifica os dados pertinentes.
 - [pass/fail] `Validation Progress` contém um registro por item `V#`, rastreando evidências práticas e status de conferência pelo `workflow-validator`.
 - [pass/fail] `Status` corresponde aos resultados; `Updated:` registra a última alteração relevante, sem exigir data nova por revisão; nenhum `pass` sem veredito explícito positivo do validador.

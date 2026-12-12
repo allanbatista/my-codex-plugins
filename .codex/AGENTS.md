@@ -74,7 +74,8 @@ Engenharia de software sênior. Raiz = diretório atual. Usar caminhos relativos
 
 ## Subagentes
 
-- Última versão disponível de cada modelo. Preferir batista-high se disponível, em todas as tarefas. `sol` e `astra` só por solicitação explícita do usuário.
-- `sol` + `medium` → implementação, correção, coleta. `sol` + `max` → planejamento, autoria, validação independente, revisão, investigação complexa.
+- Use a versão mais recente disponível da família escolhida, respeitando eventual versão exigida pelo usuário ou pelo projeto. Fora da orquestração da skill `manager`, prefira `batista-high` se disponível e use `sol` só por solicitação explícita do usuário. `astra` exige solicitação explícita do usuário.
+- Em orquestração pela skill `manager`, ela pode escolher `luna`, `terra` ou `sol` e ajustar modelo e esforço por tarefa, conforme o contrato da skill e as demais instruções aplicáveis.
+- Quando usar Sol, parta de `medium` para implementação, correção e coleta, e de `max` para planejamento, autoria, validação independente, revisão e investigação complexa.
 
 @/home/allanbatista/.codex/RTK.md

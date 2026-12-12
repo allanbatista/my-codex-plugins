@@ -13,6 +13,7 @@ Este arquivo define o contrato de colaboração do plugin, válido no Codex e no
 | Redirecionar child em execução | `send_message` | `SendMessage` |
 | Aguardar resultado | `wait_agent({ timeout_ms })` | notificação automática de conclusão; não faça polling |
 | Modelo e esforço por papel | `model`, `reasoning_effort` | `model`, `effort` |
+| Consultar modelos e esforços disponíveis | Lista de modelos do runtime ou `model/list` no app server | Seleção de modelos e níveis oferecidos pelo provedor configurado |
 | Navegador para prova de interface | Browser do Codex | navegador disponível na sessão (built-in browser, Claude in Chrome ou MCP de browser) |
 
 ## Entrada e isolamento
@@ -72,7 +73,7 @@ Delegue pela ferramenta de colaboração do runtime (ver [Equivalência entre ru
 - Registre orçamento e checkpoints na mensagem e nos artefatos; não prometa um limite de turnos imposto pelo runtime.
 - Aguarde o resultado pelo mecanismo do runtime e identifique o child pelo remetente. Ausência de texto não é sucesso: reconstrua pelo artefato, diff e evidência.
 - Para uma correção ou continuação do mesmo child, use a continuação do runtime com o identificador retornado; para redirecionar um child em execução, use o redirecionamento.
-- Não duplique o mesmo par `papel + task` na tentativa atual.
+- Mantenha um único agente ativo por par `papel + task` na tentativa atual, inclusive durante substituições.
 - O manager grava um checkpoint por lote/handoff; relê somente fontes alteradas ou necessárias à decisão. Um lote independente pode compartilhar esse checkpoint.
 
 ## Papéis e modelos
@@ -84,9 +85,11 @@ Delegue pela ferramenta de colaboração do runtime (ver [Equivalência entre ru
 | `workflow-validator` | read-only, aceite independente |
 | `reviewer` / investigador | revisão ou diagnóstico complexo |
 
-Modelo e esforço são definidos pelas instruções aplicáveis do usuário e pelos arquivos `AGENTS.md` do projeto-alvo, respeitando sua precedência. Para cada papel, passe modelo e esforço somente quando especificados; omita o campo não especificado e deixe o runtime aplicar seu padrão. Registre os parâmetros solicitados ou omitidos e a confirmação disponível do runtime, sem autorrelato como prova.
+Respeite o modelo e o esforço exigidos pelas instruções aplicáveis do usuário e do projeto. Em toda delegação conduzida pela skill [manager](../skills/manager/SKILL.md), inclusive quando chamada por outro fluxo, defina e passe explicitamente ambos os parâmetros no despacho. Consulte os modelos e os níveis de esforço disponíveis no runtime. Se a instrução indicar uma família, ou se a escolha for delegada ao manager, passe o identificador da versão mais recente disponível e compatível da família escolhida. Se a opção preferida estiver indisponível, escolha uma alternativa permitida e registre o motivo. Se o runtime não permitir configurar a dupla explicitamente, ou se uma configuração exigida estiver indisponível, registre bloqueio para esse despacho. Em delegações fora desse protocolo, passe os parâmetros especificados pelas instruções aplicáveis e deixe o runtime resolver o campo omitido.
 
-Os papéis são responsabilidades declaradas na mensagem do child, não perfis de permissões impostos pela ferramenta de delegação. Instrua reviewers documentais e validadores a não escrever nem executar mutações e confira o diff; não invente allowlists ou isolamento impostos pela ferramenta. Registre o modelo/esforço solicitado e qualquer confirmação fornecida pelo runtime; autorrelato do child não comprova o modelo efetivo. Modelo exigido indisponível deve ser registrado como bloqueio, sem substituição silenciosa.
+Quando uma tarefa delegada pelo manager exigir outro modelo ou esforço, registre a configuração anterior, a nova e o motivo. Use a continuação com novos parâmetros se o runtime a suportar. Caso contrário, encerre a atuação do agente anterior, confira que ele deixou de editar e despache o substituto para o mesmo papel com o checkpoint, o checkout, os limites de escrita, o trabalho já produzido, as evidências válidas e a próxima ação. Preserve as rodadas e a independência de revisão e aceite. Se a configuração continuar adequada, retome o agente original.
+
+Os papéis são responsabilidades declaradas na mensagem do child, não perfis de permissões impostos pela ferramenta de delegação. Instrua reviewers documentais e validadores a não escrever nem executar mutações e confira o diff; não invente allowlists ou isolamento impostos pela ferramenta. Registre o modelo e o esforço solicitados e a confirmação disponível no runtime. Autorrelato do child não comprova os parâmetros efetivos.
 
 ## Ambiente e coleta de evidência
 
@@ -124,7 +127,7 @@ No parecer existente, registre **Legibilidade e manutenção** com `pass`, `fail
 
 - No registro compacto inline, associe cada cenário material a dados, ação, resultado, efeitos proibidos e V# correspondente. No aceite, confira as asserções e a cobertura contra o pedido original, não só contra o checklist planejado; suíte verde não preenche lacunas.
 - Agrupe tasks concluídas com inputs estáveis em um lote de aceite. Faça exatamente uma conferência independente por lote/tentativa, com resultado explícito para cada task/V#. Em correções, confira que a evidência demonstra a falha antes da mudança e o resultado depois. O validator não pode ter implementado os itens; não promove itens ainda incompletos de outro worker.
-- Uma rejeição volta ao produtor responsável. Reutilize o mesmo validator independente pela continuação do runtime para conferir o delta e a evidência afetada; não crie outra identidade só porque a tentativa mudou.
+- Uma rejeição volta ao produtor responsável. Retome o mesmo validator independente para conferir o delta e a evidência afetada, observando o procedimento de troca de configuração em [Papéis e modelos](#papéis-e-modelos).
 - Evidência reutilizável identifica código conferido (SHA e diff/hashes relevantes se houver WIP), ambiente/configuração/dados de teste, escopo R#/V#, método/comando, resultado, artefatos inspecionáveis e aceite independente. Use identificação proporcional: lockfile/config e inputs relevantes, sem impor hash de toda a árvore de dependências.
 - Só reutilize se esses inputs permanecerem válidos e o escopo cobrir o aceite atual. Alteração relevante, evidência não inspecionável, estado volátil incompatível ou cobertura insuficiente exige reexecução do menor fluxo completo afetado.
 - O E2E da fase pode atender à raiz quando já comprovar todo o objetivo integrado. Merge, interação nova entre features ou ambiente diferente exige conferir impacto e executar a integração afetada. Aprovação por tarefa isolada nunca comprova automaticamente o objetivo inteiro.

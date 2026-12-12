@@ -75,6 +75,6 @@ Engenharia de software sênior. Raiz = diretório atual. Usar caminhos relativos
 ## Subagentes
 
 - Última versão disponível de cada modelo. Preferir batista-high se disponível, em todas as tarefas. `sol` e `astra` só por solicitação explícita do usuário.
-- `sol` + `high` → implementação, correção, coleta. `sol` + `max` → planejamento, autoria, validação independente, revisão, investigação complexa.
+- `sol` + `medium` → implementação, correção, coleta. `sol` + `max` → planejamento, autoria, validação independente, revisão, investigação complexa.
 
 @/home/allanbatista/.codex/RTK.md

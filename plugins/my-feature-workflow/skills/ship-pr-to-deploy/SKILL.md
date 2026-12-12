@@ -69,7 +69,7 @@ python3 "$JEV_SKILL_DIR/scripts/review_code.py" \
 
 #### Reviewer independente
 
-No despacho inicial, forneça repo/PR, `base_sha`, `head_sha`, pedido original, decisões de escopo/contratos aprovados, ledger V# ou registro equivalente, localização dos testes e evidências, revisão do procedimento, caminho do `arch.md` quando aplicável e o contrato abaixo, sem conclusões esperadas. Em PRs grandes, leitores independentes podem examinar módulos disjuntos. O reviewer responsável cobre o inventário, as interfaces entre módulos e a cobertura dos cenários, publicando o parecer integrado. Retome-o pela continuação do runtime para conferir novo SHA ou inputs de aceite alterados.
+No despacho inicial, forneça repo/PR, `base_sha`, `head_sha`, pedido original, decisões de escopo/contratos aprovados, ledger V# ou registro equivalente, localização dos testes e evidências, revisão do procedimento, caminho do `arch.md` quando aplicável, a referência de [legibilidade e manutenção](../../references/RUNTIME.md#legibilidade-e-manutenção) e o contrato abaixo, sem conclusões esperadas. Em PRs grandes, leitores independentes podem examinar módulos disjuntos. O reviewer responsável cobre o inventário, as interfaces entre módulos e a cobertura dos cenários, publicando o parecer integrado. Retome-o pela continuação do runtime para conferir novo SHA ou inputs de aceite alterados.
 
 Reviewer prompt contract:
 
@@ -82,6 +82,7 @@ Leia as asserções: dados devem distinguir o resultado correto, esperado deve v
 Registre no parecer uma linha por cenário (variações podem compartilhar V#): fonte/requisito e V# ou omissão; teste path/nome/camada e asserção; evidência e inputs cobertos; resultado da regressão e da prova real separadamente. Use pass, fail, blocked ou not-applicable com motivo verificável. Teste pertinente ausente ou fraco é fail; execução/evidência obrigatória indisponível ou sem validade demonstrada é blocked. Aplique a validação pertinente a mudanças documentais e comportamentos de agentes conforme as instruções locais.
 Confira o inventário com `git diff --name-status --find-renames <base_sha> <head_sha>`. Para cada arquivo novo, movido ou alterado, valide a localização pelas convenções do projeto e pelo `arch.md` > Component Boundaries, quando aplicável. Se o fluxo usa a estrutura existente sem `arch.md`, use as regras do repositório e módulos análogos da base como referência.
 Nas mudanças de código, confira se as responsabilidades continuam coesas e se interfaces, imports e dependências respeitam as fronteiras. Registre no review do SHA a regra consultada, os caminhos verificados e o resultado. Divergência no escopo do diff exige FINDINGS com caminho e evidência. Decisão material de fronteira sem fonte verificável exige BLOCKED.
+Para código ou testes, aplique a seção "Legibilidade e manutenção" de RUNTIME ao fluxo integrado, inclusive a arquivos sem parser e às relações entre módulos. Registre a análise no parecer deste SHA, mesmo sem achados. Faça sua própria leitura das fontes. Para regressão demonstrada, retorne FINDINGS com impacto e correção mínima. Para fonte indispensável indisponível, retorne BLOCKED. Sugestões de estilo ficam fora dos achados bloqueantes.
 Abra a seção "Evidências da validação" do PR remoto e aplique a conferência de RUNTIME ao SHA revisado. Use o diff para verificar a mídia pertinente e a prova de atualização de ambientes existentes quando aplicável.
 Cenário exigido omitido, regressão pertinente ausente/fraca, resultado divergente ou evidência obrigatória ausente, inacessível ou incompatível impedem READY. Retorne FINDINGS para defeitos/lacunas demonstrados ou BLOCKED para pré-requisito/evidência indisponível, com motivo e alcance. READY exige cobertura de todos os cenários exigidos confirmada, com não aplicabilidades justificadas. Um ledger todo pass não basta se estiver incompleto.
 Do not edit files, commit, approve or merge.
@@ -97,7 +98,7 @@ Do not duplicate posted findings.
 Return READY, FINDINGS or BLOCKED + comment URLs/IDs.
 ```
 
-Aguarde o resultado pelo mecanismo do runtime (RUNTIME.md); confirme no GitHub que o comentário foi realmente publicado. Defina `reviewed_sha = head_sha` somente após `READY` com organização e auditoria de cobertura registradas no review, sem cenário exigido omitido ou pendente; `FINDINGS`, `BLOCKED` ou resultado apenas local falham o contrato.
+Aguarde o resultado conforme RUNTIME e confirme a publicação do parecer no GitHub. Defina `reviewed_sha = head_sha` somente após `READY` publicado com organização e cobertura confirmadas, sem cenário exigido omitido ou pendente. Para código ou testes, exija também `pass` fundamentado em legibilidade e manutenção. Se o parecer omitir a análise ou apenas declarar aprovação, solicite complemento ao mesmo reviewer antes do pipeline. `FINDINGS`, `BLOCKED` e resultado apenas local impedem avanço.
 
 ### Apoio consultivo do JEV
 
@@ -111,7 +112,7 @@ Quando a triagem de feedback ou falha continuar semanticamente ambígua, leia [.
 
 1. Fetch `reviewThreads` (GraphQL, paginated), reviews and general comments; not just `gh pr view --comments`.
 2. Classify each open thread: valid fix, already addressed, duplicate, not applicable or blocked.
-3. Agrupe correções confirmadas por causa. Cenário omitido volta ao contrato/ledger de origem; teste ausente/fraco ou falha de comportamento volta ao produtor; falta de prova volta à coleta. Preserve o requisito aprovado ao corrigir a lacuna. Despache em paralelo apenas as que tenham arquivos e recursos mutáveis disjuntos. Um responsável integra o resultado, comprova o fluxo afetado, executa as regressões pertinentes e publica o novo candidato.
+3. Agrupe correções confirmadas por causa. Encaminhe cenários omitidos ao contrato ou ledger de origem e provas ausentes à coleta. Devolva ao produtor os testes ausentes ou fracos e as falhas de comportamento, legibilidade ou manutenção. Preserve o requisito aprovado ao corrigir a lacuna. Despache em paralelo apenas as que tenham arquivos e recursos mutáveis disjuntos. Um responsável integra o resultado, comprova o fluxo afetado, executa as regressões pertinentes e publica o novo candidato.
 4. Answer each open review comment natively with fix+test, or objective justification when no change is needed.
 5. Resolve only threads actually addressed. Do not answer automated messages without review content.
 6. Re-query GitHub until zero actionable open threads.

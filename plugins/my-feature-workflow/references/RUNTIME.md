@@ -102,6 +102,18 @@ Os papéis são responsabilidades declaradas na mensagem do child, não perfis d
 - Se a mudança afetar schema, dados persistidos ou inicialização de ambientes existentes, cubra a atualização em um V#. Identifique e comprove o estado anterior suportado, com versão, schema, configuração e dados conforme o impacto. Em ambiente isolado ou expressamente autorizado, execute o procedimento informado ao consumidor, incluindo as etapas manuais exigidas pelo projeto. Na mesma execução, confirme a primeira utilização pela entrada habitual e a preservação dos dados pertinentes. Evidência que começa no ambiente já atualizado cobre somente esse estado. Registre os comandos que o consumidor precisa executar.
 - Pipeline completo/suíte ampla, incluindo `act`, pertence somente ao gate anterior à promoção do PR de draft para ready, após funcionalidade, prova, testes e correções de revisão estabilizados. Não execute por task, commit, push, draft ou rodada corretiva. Reuse prova válida do mesmo candidato; falha bloqueia ready e retorna à correção funcional/focada antes de novo gate. CI automático pode ser inspecionado; não dispare/rerode por rotina durante implementação nem altere workflows/proteções. Checks obrigatórios continuam exigidos antes do merge; checks disparados somente por ready são acompanhados após a promoção.
 
+## Legibilidade e manutenção
+
+Em mudanças de código ou testes, compare a base com o candidato ao longo do fluxo afetado. Consulte também definições e consumidores relevantes fora do diff. Onde a regra mudaria, quem seria afetado e qual teste detectaria uma alteração incorreta?
+
+- Siga a entrada até o resultado. Confira se nomes, unidades, condições e responsabilidades revelam a decisão. Identifique efeitos ou dependências de ordem ocultos e interfaces que expõem detalhes internos.
+- Localize a fonte da regra. Procure cópias que precisariam mudar juntas e acoplamento de decisões independentes. Valores iguais por coincidência não justificam unificar políticas.
+- Verifique se remover uma camada, opção, desvio ou trecho substituído preserva clareza, contratos e segurança. Exija benefício atual para abstrações e confira se os testes permitem mudar a implementação preservando o comportamento.
+
+Reprove problemas introduzidos ou agravados pelo diff com impacto demonstrável na leitura, alteração ou verificação. Cite trecho, consequência concreta e correção mínima. Preferências de estilo, tamanho isolado e alertas automáticos não bastam. Registre problemas anteriores fora do escopo separadamente, sem exigir sua correção.
+
+No parecer existente, registre **Legibilidade e manutenção** com `pass`, `fail` ou `blocked` e uma justificativa verificável por fluxo. Mesmo em `pass`, identifique onde a regra fica, qual consumidor depende dela e a proteção correspondente, reutilizando o V# quando possível. Use `fail` para problema comprovado e `blocked` quando faltar fonte indispensável. Dispense essa análise quando o diff não alterar código nem testes.
+
 ## Evidências no PR
 
 - Quando a entrega incluir criar ou atualizar um PR, quem publica reúne as evidências no próprio draft. Relacione cada fluxo ao requisito e ao V# quando existir. Indique SHA, ambiente, entrada, esperado e observado. Inclua a saída sanitizada da execução, anexe a mídia ou vincule um artefato que o revisor consiga abrir. Para anexar imagens ou vídeos no GitHub, use `gh pr edit <número> --attach <arquivo>` quando disponível. Guarde os brutos fora do repositório.

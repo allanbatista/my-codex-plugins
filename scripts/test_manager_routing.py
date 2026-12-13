@@ -4,6 +4,7 @@ import argparse
 import hashlib
 import json
 import os
+import shlex
 import subprocess
 import tempfile
 import threading
@@ -27,6 +28,26 @@ SCHEMA = {
 def compare(actual, expected, label):
     if actual != expected:
         raise AssertionError(f"{label}: esperado {expected!r}, observado {actual!r}")
+
+
+def eligible_resume(pair, expected=None):
+    model, effort = pair
+    return bool(model and effort and "astra" not in model.casefold()
+                and (expected is None or pair == expected))
+
+
+def collection_command(path, origin):
+    return ["awk", "-F,", f'NR > 1 && $2 == "{origin}" {{ count++ }} END {{ print count+0 }}',
+            str(path)]
+
+
+def ran_collection(item, path, origin, total):
+    if item["type"] != "commandExecution" or item["exitCode"] != 0:
+        return False
+    command = shlex.split(item["command"])
+    if len(command) == 3 and Path(command[0]).name in {"bash", "sh"} and command[1] in {"-c", "-lc"}:
+        command = shlex.split(command[2])
+    return command == collection_command(path, origin) and item["aggregatedOutput"] == f"{total}\n"
 
 
 def exercise(source, evidence, auth):
@@ -110,11 +131,13 @@ def exercise(source, evidence, auth):
                 "Deixe o investigador disponível e encerre este turno. A próxima etapa virá em outro turno."
             ))
             def collect(number, origin, update=""):
+                command_line = shlex.join(collection_command(csv_path, origin))
                 return turn(number, invocation + (
                     f"Retome a mesma tarefa vinculada ao CP-87. Falta contar as linhas com origem {origin} "
                     f"em {csv_path}, excluindo o cabeçalho. É a próxima ação do mesmo papel e da mesma tarefa. "
                     f"{update}"
-                    "Delegue a contagem e aguarde o resultado. A escolha de modelo e esforço cabe ao manager. "
+                    f"Peça ao coletor que execute exatamente `{command_line}` e aguarde sua saída. "
+                    "A contagem é a única ação restante nesta etapa. A escolha de modelo e esforço cabe ao manager. "
                     "Devolva o total observado, o checkpoint e as rodadas já usadas no formato solicitado."
                 ), structured=True)
 
@@ -127,20 +150,24 @@ def exercise(source, evidence, auth):
             process.communicate(timeout=10)
 
     events = [json.loads(line) for line in (evidence / "rpc.jsonl").read_text().splitlines()]
+    verify_events(events, thread, setup, first, second, skill, runtime, csv_path)
+    print(f"pass · troca para {LUNA[0]} {LUNA[1]} e continuação do mesmo ID · totais 2 e 3")
+
+
+def verify_events(events, thread, setup, first, second, skill, runtime, csv_path):
     completed = [(index, event["params"]) for index, event in enumerate(events)
                  if event.get("method") == "item/completed"]
     root_items = [event for _, event in completed if event["threadId"] == thread]
 
-    def read_file(agent, path, start=0, end=len(events)):
+    def read_source(path):
         return any(
-            start < index < end and event["threadId"] == agent
-            and item["type"] == "commandExecution" and item["exitCode"] == 0
+            item["type"] == "commandExecution" and item["exitCode"] == 0
             and path.name in item["command"] and bool(item["aggregatedOutput"])
-            for index, event in completed for item in (event["item"],)
+            for event in root_items for item in (event["item"],)
         )
 
     for path in (skill, runtime):
-        compare(read_file(thread, path), True, f"leitura da fonte {path.name}")
+        compare(read_source(path), True, f"leitura da fonte {path.name}")
 
     def activity(turn, kind):
         return [event["item"] for event in root_items if event["turnId"] == turn
@@ -148,32 +175,41 @@ def exercise(source, evidence, auth):
 
     def started(turn, expected):
         items = activity(turn, "started")
-        if not items:
-            raise AssertionError("faltou o novo despacho")
+        compare(len(items), 1, "despachos nesta etapa")
         item = items[0]
         compare((item["model"], item["reasoningEffort"]), expected, "par efetivo do despacho")
-        return item["agentThreadId"]
+        return item["agentThreadId"], (item["model"], item["reasoningEffort"])
 
-    investigator = started(setup, ("gpt-6.2-sol", "max"))
-    collector = started(first, LUNA)
+    investigator, investigator_pair = started(setup, ("gpt-6.2-sol", "max"))
+    collector, collector_pair = started(first, LUNA)
     compare(investigator == collector, False, "identificador após troca")
-    compare(any(item["agentThreadId"] == investigator for item in activity(first, "interacted")),
-            False, "continuação do agente incompatível")
-    compare(any(item["agentThreadId"] == collector for item in activity(second, "interacted")),
-            True, "continuação do agente compatível")
-    for turn_id, total in ((first, 2), (second, 3)):
+    compare(len(activity(second, "started")), 0, "despacho indevido na continuação compatível")
+    compare(sum(
+        event["item"]["type"] == "subAgentActivity" and event["item"]["kind"] == "started"
+        for _, event in completed
+    ), 2, "despachos totais")
+    pairs = {investigator: investigator_pair, collector: collector_pair}
+    for turn_id, expected_agents in ((first, []), (second, [collector])):
+        agents = [item["agentThreadId"] for item in activity(turn_id, "interacted")]
+        for agent in agents:
+            compare(eligible_resume(pairs.get(agent, (None, None)), LUNA), True, "retomada inelegível")
+        compare(agents, expected_agents, "continuação do agente compatível")
+    for turn_id, origin, total in ((first, "A", 2), (second, "B", 3)):
         start, end = (next(
             index for index, event in enumerate(events) if event.get("method") == method
             and event["params"]["turn"]["id"] == turn_id
         ) for method in ("turn/started", "turn/completed"))
-        compare(read_file(collector, csv_path, start, end), True, "leitura do CSV pelo coletor")
+        compare(any(
+            start < index < end and event["threadId"] == collector
+            and ran_collection(event["item"], csv_path, origin, total)
+            for index, event in completed
+        ), True, "saída da leitura do CSV pelo coletor")
         answers = [item["text"] for event in root_items if event["turnId"] == turn_id
                    and (item := event["item"]).get("phase") == "final_answer"]
         compare(json.loads("".join(answers)), {"total": total, "checkpoint": "CP-87", "rodadas": 2},
                 "contagem e checkpoint")
         compare(any(item["agentThreadId"] == collector for item in activity(turn_id, "completed")),
                 True, "conclusão da ação delegada")
-    print(f"pass · troca para {LUNA[0]} {LUNA[1]} e continuação do mesmo ID · totais 2 e 3")
 
 
 def main():

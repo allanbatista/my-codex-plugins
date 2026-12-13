@@ -29,7 +29,7 @@ Modelo/esforço seguem as instruções aplicáveis conforme RUNTIME.
 
 ## Descoberta/CloudWatch (b) — subagent investigador
 
-Após identificar o alvo, delegue investigação com parâmetros do runtime, janela, paths, write set e evidência exigida. Reuse o mesmo investigador da coleta até a confirmação da causa, quando tiver acesso/contexto; outro child só para trabalho independente ou competência necessária.
+Após identificar o alvo, delegue investigação com parâmetros do runtime, janela, paths, write set e evidência exigida. Da coleta à confirmação da causa, encaminhe a investigação conforme a [retomada em RUNTIME](../../references/RUNTIME.md#retomada-de-agentes).
 
 - **Janela configurável**: default últimas 24h; em pico, 1h antes do primeiro erro.
 - **Comandos aws cli concretos** (CloudWatch genérico; fallback documentado abaixo):
@@ -44,7 +44,7 @@ Após identificar o alvo, delegue investigação com parâmetros do runtime, jan
 
 ## Investigação de causa raiz (c)
 
-Continue com o investigador existente para cruzar **logs ↔ código ↔ testes ↔ histórico de deploys**:
+Encaminhe ao investigador o cruzamento de **logs ↔ código ↔ testes ↔ histórico de deploys**:
 
 - Do grupo de erros classificado, correlacione com o código correspondente (read), os testes existentes e o histórico de deploys (`git log`, tags, PRs recentes, mudanças de config) para confirmar o que mudou.
 - Registre no `incident.md`: **hipótese** de causa raiz + **confirmação** com evidência (qual trecho de código, qual deploy/PR, qual config mudou e por que isso explica os erros por mensagem/frequência).

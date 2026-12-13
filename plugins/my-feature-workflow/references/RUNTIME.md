@@ -8,11 +8,12 @@ Este arquivo define o contrato de colaboração do plugin, válido no Codex e no
 |---|---|---|
 | Invocação `$my-feature-workflow:<skill>` | `$my-feature-workflow:<skill>` | `/my-feature-workflow:<skill>` |
 | `AGENTS.md` do projeto | `AGENTS.md` | `CLAUDE.md` e os arquivos que ele importa; `AGENTS.md` quando existir |
-| Delegar child com contexto mínimo | `spawn_agent({ task_name, message, fork_turns: "none" })` | Agent tool com `subagent_type` diferente de `fork` e `prompt` autocontido |
-| Continuar o mesmo child (correção, delta) | `followup_task` com o identificador retornado | `SendMessage` para o id ou nome do agente |
+| Delegar child com contexto mínimo | `spawn_agent({ task_name, message, fork_turns: "none", model, reasoning_effort })` quando o par explícito for exigido | Agent tool com `subagent_type` diferente de `fork` e `prompt` autocontido |
+| Nome do child | `task_name` | `name` ou `description` |
+| Continuar o mesmo child (correção, delta) | `followup_task({ target, message })` recebe apenas destino e mensagem e mantém modelo e esforço | `SendMessage` para o id ou nome do agente |
 | Redirecionar child em execução | `send_message` | `SendMessage` |
 | Aguardar resultado | `wait_agent({ timeout_ms })` | notificação automática de conclusão; não faça polling |
-| Modelo e esforço por papel | `model`, `reasoning_effort` | `model`, `effort` |
+| Modelo e esforço por tarefa | `model`, `reasoning_effort` | `model`, `effort` |
 | Consultar modelos e esforços disponíveis | Lista de modelos do runtime ou `model/list` no app server | Seleção de modelos e níveis oferecidos pelo provedor configurado |
 | Navegador para prova de interface | Browser do Codex | navegador disponível na sessão (built-in browser, Claude in Chrome ou MCP de browser) |
 
@@ -46,7 +47,7 @@ Este arquivo define o contrato de colaboração do plugin, válido no Codex e no
 - `direct`: o agente principal pode implementar e coletar evidência de uma mudança compacta, localizada, com contrato/aceite aprovados, write set único sem outro editor e ambiente/método de teste definidos. Registre modo, motivo e `Owner: main` no plan antes de escrever. Não use esse modo para mudanças estruturais, migrações, operações produtivas/destrutivas ou trabalho que exija coordenação entre implementadores.
 - `delegated`: use workers para os demais casos, para paralelismo necessário ou quando o usuário/projeto exigir. Nesse modo, o principal coordena e altera apenas os documentos de workflow; workers alteram produto dentro dos respectivos write sets.
 - Nos dois modos, o produtor segue a ordem definida em [Ambiente e coleta de evidência](#ambiente-e-coleta-de-evidência). Um workflow-validator que não implementou os itens confere evidências e concede aceite final. O principal em direct nunca aprova a própria implementação. Ausência do validator bloqueia o aceite final, sem impedir implementação/coleta autorizadas; nunca substitua independência por JEV ou autoaprovação.
-- Rejeição retorna ao produtor original, inclusive main. Mudança de modo preserva código, provas, contadores e owners válidos, exige handoff sem editores concorrentes e não reinicia orçamento. Delegação opcional não reduz os critérios de qualidade ou as autorizações exigidas.
+- Encaminhe a rejeição ao responsável atual pela tarefa ou ao main em `direct`. Para retomar ou redirecionar trabalho em `delegated`, aplique a [retomada de agentes](#retomada-de-agentes). Mudança de modo preserva código, provas, contadores e owners válidos, exige handoff sem editores concorrentes e não reinicia orçamento. Delegação opcional não reduz os critérios de qualidade ou as autorizações exigidas.
 
 ## Fontes de estado e aprovação
 
@@ -68,11 +69,11 @@ Este arquivo define o contrato de colaboração do plugin, válido no Codex e no
 
 Delegue pela ferramenta de colaboração do runtime (ver [Equivalência entre runtimes](#equivalência-entre-runtimes)). A mensagem do child declara papel, contexto mínimo, paths, write set, DoD e evidência exigida.
 
-- Dê a cada child um nome derivado de feature, artefato/item, papel, tentativa e run/iteração; confira que não existe no registro antes de delegar. Use somente minúsculas, dígitos e `_`; exemplos: `delegate_task_a01`, `validator_task_a01`, `reviewer_task_a01`. No Codex, o nome é o `task_name`; no Claude Code, use-o em `name`/`description`.
+- Dê a cada child um nome derivado de feature, artefato/item, papel, tentativa e run/iteração; confira que não existe no registro antes de delegar. Use somente minúsculas, dígitos e `_`; exemplos: `delegate_task_a01`, `validator_task_a01`, `reviewer_task_a01`.
 - Para lotes independentes, delegue todos os children antes de aguardar qualquer resultado, respeitando a capacidade disponível.
-- Registre orçamento e checkpoints na mensagem e nos artefatos; não prometa um limite de turnos imposto pelo runtime.
+- Registre orçamento e checkpoints na mensagem e nos artefatos; não prometa um limite de turnos imposto pelo runtime. Vincule no acompanhamento existente o identificador de cada agente ao par solicitado e à confirmação disponível no runtime.
 - Aguarde o resultado pelo mecanismo do runtime e identifique o child pelo remetente. Ausência de texto não é sucesso: reconstrua pelo artefato, diff e evidência.
-- Para uma correção ou continuação do mesmo child, use a continuação do runtime com o identificador retornado; para redirecionar um child em execução, use o redirecionamento.
+- Para continuar ou redirecionar trabalho delegado, aplique a [retomada de agentes](#retomada-de-agentes).
 - Mantenha um único agente ativo por par `papel + task` na tentativa atual, inclusive durante substituições.
 - O manager grava um checkpoint por lote/handoff; relê somente fontes alteradas ou necessárias à decisão. Um lote independente pode compartilhar esse checkpoint.
 
@@ -85,13 +86,25 @@ Delegue pela ferramenta de colaboração do runtime (ver [Equivalência entre ru
 | `workflow-validator` | read-only, aceite independente |
 | `reviewer` / investigador | revisão ou diagnóstico complexo |
 
-Respeite o modelo e o esforço exigidos pelas instruções aplicáveis do usuário e do projeto. Em toda delegação conduzida pela skill [manager](../skills/manager/SKILL.md), inclusive quando chamada por outro fluxo, defina e passe explicitamente ambos os parâmetros no despacho. Consulte os modelos e os níveis de esforço disponíveis no runtime. Se a instrução indicar uma família, ou se a escolha for delegada ao manager, passe o identificador da versão mais recente disponível e compatível da família escolhida. Se a opção preferida estiver indisponível, escolha uma alternativa permitida e registre o motivo. Se o runtime não permitir configurar a dupla explicitamente, ou se uma configuração exigida estiver indisponível, registre bloqueio para esse despacho. Em delegações fora desse protocolo, passe os parâmetros especificados pelas instruções aplicáveis e deixe o runtime resolver o campo omitido.
+Respeite o modelo e o esforço exigidos pelas instruções aplicáveis do usuário e do projeto. Astra exige autorização explícita. Em toda delegação conduzida pela skill [manager](../skills/manager/SKILL.md), inclusive quando chamada por outro fluxo, defina e passe explicitamente ambos os parâmetros. Em delegações fora desse protocolo, passe os parâmetros especificados pelas instruções aplicáveis e deixe o runtime resolver o campo omitido.
 
-Se o runtime devolver HTTP 429 ao manager como falha de um despacho ou de uma execução delegada, use no próximo despacho a família imediatamente superior disponível e autorizada na ordem Luna → Terra → Sol → Astra. Aplique a mesma regra se o novo despacho também retornar 429. Use a versão compatível mais recente da família de destino e mantenha o esforço quando suportado. Registre o 429 e a troca, aplicando o procedimento de retomada abaixo para preservar o trabalho. Astra exige autorização explícita. Se o modelo estiver fixado pelas instruções aplicáveis ou não houver família superior autorizada e disponível, registre o bloqueio. Um 429 que impede a sessão raiz de iniciar deixa a decisão fora do alcance da skill.
+Consulte o catálogo de modelos e esforços do runtime. Escolha pela complexidade, risco, ambiguidade e ferramentas exigidas pela próxima tarefa. Use a versão compatível mais recente da família escolhida, respeitando versões exigidas. Se a opção preferida estiver indisponível, escolha uma alternativa permitida e registre o motivo. Se o runtime não permitir passar o par exigido explicitamente ou se uma configuração exigida estiver indisponível, registre o bloqueio concreto.
 
-Quando uma tarefa delegada pelo manager exigir outro modelo ou esforço, registre a configuração anterior, a nova e o motivo. Use a continuação com novos parâmetros se o runtime a suportar. Caso contrário, encerre a atuação do agente anterior, confira que ele deixou de editar e despache o substituto para o mesmo papel com o checkpoint, o checkout, os limites de escrita, o trabalho já produzido, as evidências válidas e a próxima ação. Preserve as rodadas e a independência de revisão e aceite. Se a configuração continuar adequada, retome o agente original.
+| Tarefa | Modelo e esforço iniciais quando permitidos e disponíveis |
+|---|---|
+| Edição mecânica ou coleta com procedimento e resultado bem definidos | Luna, `low` |
+| Correção localizada com inspeção visual da interface ou navegação | Terra, `medium` |
+| Implementação com decisões de engenharia ou alterações entre camadas | Sol, `medium` |
 
-Os papéis são responsabilidades declaradas na mensagem do child, não perfis de permissões impostos pela ferramenta de delegação. Instrua reviewers documentais e validadores a não escrever nem executar mutações e confira o diff; não invente allowlists ou isolamento impostos pela ferramenta. Registre o modelo e o esforço solicitados e a confirmação disponível no runtime. Autorrelato do child não comprova os parâmetros efetivos.
+Se o runtime devolver HTTP 429 ao manager como falha de um despacho ou de uma execução delegada, use no próximo despacho a família imediatamente superior disponível e autorizada na ordem Luna → Terra → Sol → Astra. Aplique a mesma regra se o novo despacho também retornar 429. Use a versão compatível mais recente da família de destino e mantenha o esforço quando suportado. Registre o 429 e a troca, aplicando a [retomada de agentes](#retomada-de-agentes) para preservar o trabalho. Se o modelo estiver fixado pelas instruções aplicáveis ou não houver família superior autorizada e disponível, registre o bloqueio. Um 429 que impede a sessão raiz de iniciar deixa a decisão fora do alcance da skill.
+
+Os papéis são responsabilidades declaradas na mensagem do child. Instrua reviewers documentais e validadores a trabalhar em modo somente leitura e confira o diff. Use apenas os mecanismos de isolamento e permissões que o runtime oferece.
+
+## Retomada de agentes
+
+1. Antes de qualquer retomada ou redirecionamento que atribua trabalho, escolha modelo e esforço pela próxima tarefa conforme [Papéis e modelos](#papéis-e-modelos). Reduza o esforço ou escolha uma família mais leve quando a próxima ação exigir menos. Aplique o escalonamento acima quando a retomada decorrer de um HTTP 429 confirmado.
+2. Continue ou redirecione apenas com o delta se o agente estiver disponível para a mesma tarefa e papel, o contexto ainda for útil e o par registrado para seu identificador coincidir com a escolha autorizada. Use a confirmação do runtime quando houver, inclusive se divergir do pedido. Na ausência dela, use o par explícito do despacho aceito, registrando que foi solicitado. Autorrelato ou configuração herdada ou implícita sem confirmação deixam o par desconhecido.
+3. Nos demais casos, despache um novo agente com os parâmetros de [Papéis e modelos](#papéis-e-modelos) e contexto mínimo, sem herdar a sessão. Antes de transferir a escrita, confirme que o agente anterior encerrou sua atuação na tarefa. Passe papel, tarefa, checkpoint, checkout, limites, trabalho produzido, evidências válidas e próxima ação. Preserve as autorizações, os contadores e a independência da revisão e do aceite. Registre o motivo da troca, o par anterior quando conhecido e o novo despacho.
 
 ## Ambiente e coleta de evidência
 
@@ -123,13 +136,13 @@ No parecer existente, registre **Legibilidade e manutenção** com `pass`, `fail
 
 - Quando a entrega incluir criar ou atualizar um PR, quem publica reúne as evidências no próprio draft. Relacione cada fluxo ao requisito e ao V# quando existir. Indique SHA, ambiente, entrada, esperado e observado. Inclua a saída sanitizada da execução, anexe a mídia ou vincule um artefato que o revisor consiga abrir. Para anexar imagens ou vídeos no GitHub, use `gh pr edit <número> --attach <arquivo>` quando disponível. Guarde os brutos fora do repositório.
 - Em correções, mostre a falha na base e o mesmo cenário após a mudança. Identifique o teste de regressão por caminho, nome, camada e asserção decisiva. Inclua comando e resultados das execuções aplicáveis. Aceite extratos ou tabelas da execução que preservem revisões, saída da asserção, valores observados e IDs pertinentes ao critério. Os logs integrais podem ficar locais quando o material publicado já demonstra o resultado. Confira a cobertura automatizada, a prova do uso real e a atualização de ambientes existentes quando aplicável.
-- Antes de concluir a entrega do draft, o validador ou reviewer já responsável reabre o PR remoto e inspeciona, a partir dele, a saída publicada e cada anexo ou link necessário. Confere cenário, conteúdo e revisão contra o head atual. Registre URL, SHA e veredito no registro de aceite existente. Prova apenas local, inacessível ou de outro candidato sem validade demonstrada mantém a publicação pendente. O responsável atualiza o mesmo PR e o revisor confere os itens afetados.
+- Antes de concluir a entrega do draft, a validação ou revisão independente reabre o PR remoto e inspeciona, a partir dele, a saída publicada e cada anexo ou link necessário. Confere cenário, conteúdo e revisão contra o head atual. Registre URL, SHA e veredito no registro de aceite existente. Prova apenas local, inacessível ou de outro candidato sem validade demonstrada mantém a publicação pendente. O responsável atualiza o mesmo PR e o revisor confere os itens afetados.
 
 ## Aceite por lote e reutilização
 
 - No registro compacto inline, associe cada cenário material a dados, ação, resultado, efeitos proibidos e V# correspondente. No aceite, confira as asserções e a cobertura contra o pedido original, não só contra o checklist planejado; suíte verde não preenche lacunas.
 - Agrupe tasks concluídas com inputs estáveis em um lote de aceite. Faça exatamente uma conferência independente por lote/tentativa, com resultado explícito para cada task/V#. Em correções, confira que a evidência demonstra a falha antes da mudança e o resultado depois. O validator não pode ter implementado os itens; não promove itens ainda incompletos de outro worker.
-- Uma rejeição volta ao produtor responsável. Retome o mesmo validator independente para conferir o delta e a evidência afetada, observando o procedimento de troca de configuração em [Papéis e modelos](#papéis-e-modelos).
+- Uma rejeição volta ao produtor responsável. Para conferir o delta e a evidência afetada, encaminhe a tarefa à validação independente conforme a [retomada de agentes](#retomada-de-agentes).
 - Evidência reutilizável identifica código conferido (SHA e diff/hashes relevantes se houver WIP), ambiente/configuração/dados de teste, escopo R#/V#, método/comando, resultado, artefatos inspecionáveis e aceite independente. Use identificação proporcional: lockfile/config e inputs relevantes, sem impor hash de toda a árvore de dependências.
 - Só reutilize se esses inputs permanecerem válidos e o escopo cobrir o aceite atual. Alteração relevante, evidência não inspecionável, estado volátil incompatível ou cobertura insuficiente exige reexecução do menor fluxo completo afetado.
 - O E2E da fase pode atender à raiz quando já comprovar todo o objetivo integrado. Merge, interação nova entre features ou ambiente diferente exige conferir impacto e executar a integração afetada. Aprovação por tarefa isolada nunca comprova automaticamente o objetivo inteiro.

@@ -69,7 +69,7 @@ python3 "$JEV_SKILL_DIR/scripts/review_code.py" \
 
 #### Reviewer independente
 
-No despacho inicial, forneça repo/PR, `base_sha`, `head_sha`, pedido original, decisões de escopo/contratos aprovados, ledger V# ou registro equivalente, localização dos testes e evidências, revisão do procedimento, caminho do `arch.md` quando aplicável, a referência de [legibilidade e manutenção](../../references/RUNTIME.md#legibilidade-e-manutenção) e o contrato abaixo, sem conclusões esperadas. Em PRs grandes, leitores independentes podem examinar módulos disjuntos. O reviewer responsável cobre o inventário, as interfaces entre módulos e a cobertura dos cenários, publicando o parecer integrado. Retome-o pela continuação do runtime para conferir novo SHA ou inputs de aceite alterados.
+No despacho inicial, forneça repo/PR, `base_sha`, `head_sha`, pedido original, decisões de escopo/contratos aprovados, ledger V# ou registro equivalente, localização dos testes e evidências, revisão do procedimento, caminho do `arch.md` quando aplicável, a referência de [legibilidade e manutenção](../../references/RUNTIME.md#legibilidade-e-manutenção) e o contrato abaixo, sem conclusões esperadas. Em PRs grandes, leitores independentes podem examinar módulos disjuntos. O reviewer responsável cobre o inventário, as interfaces entre módulos e a cobertura dos cenários, publicando o parecer integrado. Para conferir novo SHA ou inputs de aceite alterados, siga a [retomada em RUNTIME](../../references/RUNTIME.md#retomada-de-agentes).
 
 Reviewer prompt contract:
 
@@ -98,7 +98,7 @@ Do not duplicate posted findings.
 Return READY, FINDINGS or BLOCKED + comment URLs/IDs.
 ```
 
-Aguarde o resultado conforme RUNTIME e confirme a publicação do parecer no GitHub. Defina `reviewed_sha = head_sha` somente após `READY` publicado com organização e cobertura confirmadas, sem cenário exigido omitido ou pendente. Para código ou testes, exija também `pass` fundamentado em legibilidade e manutenção. Se o parecer omitir a análise ou apenas declarar aprovação, solicite complemento ao mesmo reviewer antes do pipeline. `FINDINGS`, `BLOCKED` e resultado apenas local impedem avanço.
+Aguarde o resultado conforme RUNTIME e confirme a publicação do parecer no GitHub. Defina `reviewed_sha = head_sha` somente após `READY` publicado com organização e cobertura confirmadas, sem cenário exigido omitido ou pendente. Para código ou testes, exija também `pass` fundamentado em legibilidade e manutenção. Se o parecer omitir a análise ou apenas declarar aprovação, encaminhe o complemento à revisão independente antes do pipeline conforme a [retomada em RUNTIME](../../references/RUNTIME.md#retomada-de-agentes). `FINDINGS`, `BLOCKED` e resultado apenas local impedem avanço.
 
 ### Apoio consultivo do JEV
 
@@ -175,7 +175,7 @@ Use a merge queue quando obrigatória, somente com estratégia squash confirmada
 
 #### Aprendizado entre entregas
 
-Aplique o ciclo da skill repetitiva a falhas confirmadas em qualquer etapa e a métodos comprovados que melhorem uma próxima checagem. Se a descoberta afetar o aceite atual, confira o diff da instrução contra os critérios originais e as fontes do projeto. Registre a revisão anterior e o hash da revisão conferida. Entregue uma cópia fixada dessa nova revisão ao executor original com o critério e a evidência. Ele repete a checagem no candidato ou artefato atual e o validador confere a prova antes de liberar a etapa. As demais tarefas independentes podem prosseguir.
+Aplique o ciclo da skill repetitiva a falhas confirmadas em qualquer etapa e a métodos comprovados que melhorem uma próxima checagem. Se a descoberta afetar o aceite atual, confira o diff da instrução contra os critérios originais e as fontes do projeto. Registre a revisão anterior e o hash da revisão conferida. Encaminhe uma cópia fixada dessa nova revisão ao responsável atual pela tarefa, conforme a [retomada de agentes](../../references/RUNTIME.md#retomada-de-agentes), com o critério e a evidência. O executor designado repete a checagem no candidato ou artefato atual e o validador confere a prova antes de liberar a etapa. As demais tarefas independentes podem prosseguir.
 
 Versione a atualização autorizada do procedimento pelo fluxo documental do projeto, separada do candidato já fixado. Confira os gatilhos reais dessa publicação. Compare a base ao incorporar para conciliar aprendizados concorrentes. Registre a revisão e o caso de prova no acompanhamento existente. Na próxima entrega aplicável, outro executor lê essa revisão, aplica a checagem e registra resultado e reincidência. A Release atual fecha com as provas da própria entrega.
 

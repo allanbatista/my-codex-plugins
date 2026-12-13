@@ -2,7 +2,7 @@
 
 ## Responsabilidade
 
-Apontar a fonte única de modelo/esforço por papel no workflow.
+Apontar a fonte única da escolha de modelo e esforço e da elegibilidade para retomada no workflow.
 
 ## Entidades
 
@@ -10,11 +10,11 @@ Delegate, worker, workflow-validator, reviewer e investigador. A revisão docume
 
 ## Relações
 
-Modelo e esforço seguem as instruções aplicáveis do usuário e os arquivos `AGENTS.md` do projeto-alvo. Campos não especificados usam o padrão do runtime. RUNTIME descreve os papéis, sem definir modelos.
+A escolha segue as instruções aplicáveis do usuário e do projeto e o contrato em [Papéis e modelos](../../plugins/my-feature-workflow/references/RUNTIME.md#papéis-e-modelos).
 
 ## Fluxo
 
-Resolva papel → aplique modelo/esforço especificados e omita campos não especificados → delegue com contexto mínimo → registre parâmetros e confirmação disponível do runtime. Modelo efetivo não é comprovado por autorrelato; indisponibilidade não autoriza substituição silenciosa.
+Use [Retomada de agentes](../../plugins/my-feature-workflow/references/RUNTIME.md#retomada-de-agentes) para verificar a próxima tarefa, o par registrado e o contexto antes de decidir entre continuação por delta e novo despacho.
 
 ## Fontes no código
 

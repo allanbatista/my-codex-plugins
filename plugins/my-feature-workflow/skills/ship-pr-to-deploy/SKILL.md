@@ -69,7 +69,7 @@ python3 "$JEV_SKILL_DIR/scripts/review_code.py" \
 
 #### Reviewer independente
 
-No despacho inicial, forneça repo/PR, `base_sha`, `head_sha`, pedido original, decisões de escopo/contratos aprovados, ledger V# ou registro equivalente, localização dos testes e evidências, revisão do procedimento, caminho do `arch.md` quando aplicável, a referência de [legibilidade e manutenção](../../references/RUNTIME.md#legibilidade-e-manutenção) e o contrato abaixo, sem conclusões esperadas. Em PRs grandes, leitores independentes podem examinar módulos disjuntos. O reviewer responsável cobre o inventário, as interfaces entre módulos e a cobertura dos cenários, publicando o parecer integrado. Retome-o pela continuação do runtime para conferir novo SHA ou inputs de aceite alterados.
+No despacho inicial, forneça repo/PR, `base_sha`, `head_sha`, pedido original, decisões de escopo/contratos aprovados, ledger V# ou registro equivalente, localização dos testes e evidências, revisão do procedimento, caminho do `arch.md` quando aplicável, a referência de [legibilidade e manutenção](../../references/RUNTIME.md#legibilidade-e-manutenção) e o contrato abaixo, sem conclusões esperadas. Em PRs grandes, leitores independentes podem examinar módulos disjuntos. O reviewer responsável cobre o inventário, as interfaces entre módulos e a cobertura dos cenários, publicando o parecer integrado. Para conferir novo SHA ou inputs de aceite alterados, siga a [retomada em RUNTIME](../../references/RUNTIME.md#retomada-de-agentes).
 
 Reviewer prompt contract:
 
@@ -98,7 +98,7 @@ Do not duplicate posted findings.
 Return READY, FINDINGS or BLOCKED + comment URLs/IDs.
 ```
 
-Aguarde o resultado conforme RUNTIME e confirme a publicação do parecer no GitHub. Defina `reviewed_sha = head_sha` somente após `READY` publicado com organização e cobertura confirmadas, sem cenário exigido omitido ou pendente. Para código ou testes, exija também `pass` fundamentado em legibilidade e manutenção. Se o parecer omitir a análise ou apenas declarar aprovação, solicite complemento ao mesmo reviewer antes do pipeline. `FINDINGS`, `BLOCKED` e resultado apenas local impedem avanço.
+Aguarde o resultado conforme RUNTIME e confirme a publicação do parecer no GitHub. Defina `reviewed_sha = head_sha` somente após `READY` publicado com organização e cobertura confirmadas, sem cenário exigido omitido ou pendente. Para código ou testes, exija também `pass` fundamentado em legibilidade e manutenção. Se o parecer omitir a análise ou apenas declarar aprovação, encaminhe o complemento à revisão independente antes do pipeline conforme a [retomada em RUNTIME](../../references/RUNTIME.md#retomada-de-agentes). `FINDINGS`, `BLOCKED` e resultado apenas local impedem avanço.
 
 ### Apoio consultivo do JEV
 

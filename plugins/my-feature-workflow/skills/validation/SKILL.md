@@ -101,12 +101,12 @@ Na execução de mudanças, a prova prática precede a criação/atualização d
 Nesta fase, colete o fluxo real e testes focados; não execute pipeline completo/suíte ampla, inclusive `act`, para preencher V# ou fechar lote. Esse gate pertence somente à preparação do PR ready; indisponibilidade dele não bloqueia a implementação/coleta funcional autorizada.
 
 1. Selecione um lote de V# com ambiente/inputs estáveis e métodos autorizados. Reuse prova atual quando código, ambiente, escopo e método corresponderem ao aceite; não reexecute por troca de etapa.
-2. Para itens sem prova suficiente, registre running e delegue ao worker existente com write set, root, roteiro exato, resultado esperado e parâmetros do runtime. Ele confirma pré-requisitos e produz evidência sanitizada, sem corrigir produto nesta skill.
+2. Para itens sem prova suficiente, registre running e encaminhe ao worker conforme a [retomada em RUNTIME](../../references/RUNTIME.md#retomada-de-agentes), com write set, root, roteiro exato, resultado esperado e parâmetros do runtime. Ele confirma pré-requisitos e produz evidência sanitizada, sem corrigir produto nesta skill.
 3. Registre os resultados como pending para conferência independente, com código/revisão, ambiente/config/dados, critérios, comando, artefatos e resultado. Identifique limites e falhas reais; HTTP 2xx isolado não comprova processamento.
 
 ### 5. Conferência independente do lote
 
-1. Um workflow-validator que não implementou os itens confere o lote concluído, read-only, com parâmetros do runtime e contexto necessário. Reuse o owner pela continuação do runtime nas correções; não faça um novo spawn por V#.
+1. Um workflow-validator que não implementou os itens confere o lote concluído, read-only, com parâmetros do runtime e contexto necessário. Nas correções, aplique a [retomada em RUNTIME](../../references/RUNTIME.md#retomada-de-agentes) ao lote.
 2. Exija veredito positivo por task/V#, vinculado à prova e aos inputs atuais. No aceite final, entregue o pedido original e as decisões de escopo ao validator, com o diff se a entrega incluir alterações de produto. Ele aplica RUNTIME para conferir cada uso e as atualizações de ambientes existentes, inclusive quando o roteiro omitiu uma jornada.
 3. Registre `pass` para a prova conferida, `fail` para resultado divergente e `blocked` para prova exigida indisponível. Consolide a rejeição e abra uma rodada corretiva da fase, agrupando os achados.
 4. Quando o aceite abranger um PR, confira as [evidências publicadas no draft](../../references/RUNTIME.md#evidências-no-pr) a partir da URL recebida.

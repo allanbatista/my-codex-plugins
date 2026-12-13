@@ -6,15 +6,15 @@ Definir a colaboração real do Codex e a independência entre autoria, implemen
 
 ## Entidades
 
-spawn_agent, wait_agent, followup_task, send_message, fork_turns none, write set e DELEGATION_RESULT.
+Delegação, continuação, redirecionamento, espera, contexto mínimo, write set e DELEGATION_RESULT.
 
 ## Relações
 
-Em delegated, managers coordenam children com contexto mínimo; em direct, main produz e outro agente valida. A autoria full de plan/validation usa um único delegate. Modelo/esforço seguem as instruções aplicáveis do usuário e dos arquivos AGENTS.md do projeto-alvo; campos não especificados usam o padrão do runtime.
+Em delegated, managers coordenam children com contexto mínimo; em direct, main produz e outro agente valida. A autoria full de plan/validation usa um único delegate. Modelo e esforço seguem [Papéis e modelos](../../plugins/my-feature-workflow/references/RUNTIME.md#papéis-e-modelos).
 
 ## Fluxo
 
-Checkpoint por lote → workers independentes iniciados antes da espera → produtor confere ambiente antes de efeitos → diff/evidência → um validator independente por lote/tentativa. Reuse owners por followup_task; autor não retorna apenas para gravar aprovação.
+Checkpoint por lote → workers independentes iniciados antes da espera → produtor confere ambiente antes de efeitos → diff/evidência → um validator independente por lote/tentativa. Aplique [Retomada de agentes](../../plugins/my-feature-workflow/references/RUNTIME.md#retomada-de-agentes) antes de reutilizar um agente. O autor não retorna apenas para gravar aprovação.
 
 ## Fontes no código
 

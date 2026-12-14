@@ -14,11 +14,11 @@ Escreva uma RFC curta que permita aos revisores aprovar ou rejeitar uma decisão
 
 ## Conteúdo
 
-- Use somente fatos do pedido, dos materiais indicados e das decisões registradas. Prazos, responsáveis e números ausentes viram questões em aberto.
+- Use somente fatos do pedido, dos materiais indicados e das decisões registradas. Não invente prazos, responsáveis ou números nem registre a falta deles.
 - Descreva decisões, comportamento, responsabilidades, garantias e trade-offs. Componentes e tecnologias entram quando fazem parte da decisão.
-- Não inclua detalhes de implementação: código, comandos, identificadores de código ou de dados (arquivos, classes, funções, tabelas, colunas), chaves e valores de configuração, versões, passo a passo de deploy e backlog. Quando um detalhe sustentar a decisão, descreva o efeito dele.
+- Não inclua detalhes de implementação: código, comandos, identificadores de código ou de dados (arquivos, classes, funções, tabelas, colunas), chaves e valores de configuração, versões, passo a passo de deploy e backlog. Quando um detalhe sustentar a decisão, descreva o efeito dele. Números entram quando medem o problema, o custo, o volume ou uma garantia; limites e parâmetros de execução ficam fora.
 - Corte texto desnecessário: introduções, repetições entre seções, justificativas óbvias e adjetivos sem dado. Cada frase precisa apoiar a decisão. Use frases com menos de 25 palavras e parágrafos de até 3 frases.
-- Mantenha as seções do template, na ordem, sem criar outras. Seção sem conteúdo recebe uma frase que declare isso. Use listas para itens paralelos e as tabelas do template para alternativas e riscos.
+- Mantenha as seções do template, na ordem, sem criar outras. Seção sem conteúdo recebe uma frase que declare isso. Em questões em aberto, liste só decisões pendentes que mudam a proposta, sem repetir os metadados. Use listas para itens paralelos e as tabelas do template para alternativas e riscos.
 
 ## Criar o documento
 
@@ -31,5 +31,5 @@ Escreva uma RFC curta que permita aos revisores aprovar ou rejeitar uma decisão
 
 1. Releia o documento e compare com o template: nenhum texto de exemplo pode restar, e o título do arquivo deve coincidir com o título da página.
 2. Exporte para PDF e conte as páginas. Acima de 4, corte conteúdo e exporte de novo; não reduza fonte, margem ou espaçamento. Inspecione as páginas renderizadas: cabeçalho, tabelas e listas sem cortes ou sobreposições.
-3. Releia o texto contra as regras de conteúdo e as fontes e corrija detalhes de implementação, frases dispensáveis e fatos sem fonte.
+3. Releia o texto contra as regras de conteúdo e as fontes e corrija detalhes de implementação, frases dispensáveis, ideias repetidas entre seções e fatos sem fonte.
 4. Entregue o link do documento, a pasta `RFCs/AAAA/MM`, o número de páginas e as questões em aberto. Não compartilhe o documento nem altere permissões sem pedido.

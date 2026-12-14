@@ -278,7 +278,7 @@ Receitas de validação repetitivas tornam-se skills de projeto:
 
 ## Checkpoint (obrigatório)
 
-Antes do lote/handoff, registre o delta de V# na fonte selecionada. Retomada/tempo/orçamento ficam no plan quando existir; não duplique esses campos em índices. Leituras e atualizações administrativas não exigem nova revisão.
+Aplique os marcos de gravação de RUNTIME. Consolide os deltas de V# na fonte selecionada. Retomada, tempo e orçamento da execução ficam no plano quando existir.
 
 ---
 

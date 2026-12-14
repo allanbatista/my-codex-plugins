@@ -75,6 +75,7 @@ Engenharia de software sênior. Raiz = diretório atual. Usar caminhos relativos
 
 ### Automação e testes de navegador
 
+- Use o navegador em modo headless por padrão. Abra uma janela visível apenas quando o usuário pedir ou quando a tarefa depender dela, como em uma etapa manual ou em uma reprodução que exija janela visível.
 - Inicie um navegador descartável em perfil temporário exclusivo da tarefa. A regra vale para scripts, Playwright, Puppeteer, Selenium, CDP, E2E e tarefas delegadas, inclusive quando houver login a testar.
 - Antes de iniciar ou conectar, rejeite o alias `chrome-agent`, a porta CDP `9333`, caminhos que resolvam para perfis persistentes mesmo por symlink, e instâncias ou contextos preexistentes fora da tarefa.
 - Crie, apague ou restaure cookies e armazenamento de teste apenas no perfil descartável. A restrição vale também para operações com filtro. Ao concluir, encerre apenas processos e contextos iniciados pelo teste e remova seu perfil temporário.

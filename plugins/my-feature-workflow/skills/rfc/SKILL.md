@@ -15,7 +15,7 @@ Escreva uma RFC curta que permita aos revisores aprovar ou rejeitar uma decisão
 ## Conteúdo
 
 - Use somente fatos do pedido, dos materiais indicados e das decisões registradas. Não invente prazos, responsáveis ou números nem registre a falta deles.
-- Descreva decisões, comportamento, responsabilidades, garantias e trade-offs. Componentes e tecnologias entram quando fazem parte da decisão.
+- Descreva decisões, comportamento, responsabilidades, garantias e trade-offs. Componentes e tecnologias entram quando fazem parte da decisão. Para estado que sustenta uma garantia, como checkpoint, fila ou trava, diga onde fica, quem o altera, quando e como falhas e conflitos são tratados.
 - Não inclua detalhes de implementação: código, comandos, identificadores de código ou de dados (arquivos, classes, funções, tabelas, colunas), chaves e valores de configuração, versões, passo a passo de deploy e backlog. Quando um detalhe sustentar a decisão, descreva o efeito dele. Números entram quando medem o problema, o custo, o volume ou uma garantia; limites e parâmetros de execução ficam fora.
 - Corte texto desnecessário: introduções, repetições entre seções, justificativas óbvias e adjetivos sem dado. Cada frase precisa apoiar a decisão. Use frases com menos de 25 palavras e parágrafos de até 3 frases.
 - Mantenha as seções do template, na ordem, sem criar outras. Seção sem conteúdo recebe uma frase que declare isso. Em questões em aberto, liste só decisões pendentes que mudam a proposta, sem repetir os metadados. Use listas para itens paralelos e as tabelas do template para alternativas e riscos.

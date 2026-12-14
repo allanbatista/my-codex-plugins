@@ -58,7 +58,9 @@ Este arquivo define o contrato de colaboração do plugin, válido no Codex e no
 - O handshake documental é autor → requisição JEV, conforme [artifact-review.md](../skills/jev/references/artifact-review.md). O manager chama o helper diretamente, sem child para revisão de rotina; casos inconclusivos/indisponíveis usam reviewer independente. Após conferir a revisão e os checks diretos, persiste exclusivamente status, timestamp, campos de aprovação e evidência na folha. Não reinvoque o autor para isso; correção substantiva retorna ao autor.
 - Novos artefatos usam `Review`, `Review method` e `Review evidence`. Aprovações legadas `Guardian` e o campo delegado `guardian` seguem a compatibilidade de artifact-review.md; preserve histórico e evidência válida, sem migração em massa.
 - Atualizações de status, índices, timestamps e referências de evidência não invalidam o contrato aprovado. Mudança de requisito, solução, método, código ou ambiente invalida apenas os artefatos/critérios dependentes identificados; registre o impacto. Sem prova de independência, invalide o conjunto potencialmente afetado.
-- Checkpoint registra o delta antes do lote/handoff. Leitura, inspeção read-only e passagem do tempo não o invalidam por si. Confira identidade/revisão dos inputs relevantes antes do aceite; reabra somente o trecho alterado. Não exija uma sequência literal de ferramentas.
+- Consolide o progresso no fechamento do lote. Antecipe a gravação se uma decisão, mudança de status, bloqueio acionável ou estado indispensável à retomada precisar ser persistido antes de continuar, pausar ou transferir responsabilidade. Em cada marco, grave apenas o delta ainda ausente na fonte responsável. No full, resultados e provas V# ficam em `validation.md`. Atualize `plan.md` somente se o estado de execução mudar, referenciando o V# pertinente.
+
+- Use a conversa, os retornos dos agentes e as evidências brutas para acompanhar etapas intermediárias. Um comando concluído, resultado parcial, espera, consulta de status ou despacho rotineiro não abre checkpoint. Preserve evidências e contadores e consolide-os na fonte responsável no próximo marco. Confira identidade e revisão dos inputs relevantes antes do aceite e reabra somente o trecho alterado.
 
 ### Datas de atualização dos documentos
 
@@ -76,7 +78,7 @@ Delegue pela ferramenta de colaboração do runtime (ver [Equivalência entre ru
 - Aguarde o resultado pelo mecanismo do runtime e identifique o child pelo remetente. Ausência de texto não é sucesso: reconstrua pelo artefato, diff e evidência.
 - Para continuar ou redirecionar trabalho delegado, aplique a [retomada de agentes](#retomada-de-agentes).
 - Mantenha um único agente ativo por par `papel + task` na tentativa atual, inclusive durante substituições.
-- O manager grava um checkpoint por lote/handoff; relê somente fontes alteradas ou necessárias à decisão. Um lote independente pode compartilhar esse checkpoint.
+- O manager aplica os marcos de gravação definidos em [Fontes de estado e aprovação](#fontes-de-estado-e-aprovação) e relê somente as fontes alteradas ou necessárias à decisão.
 
 ## Papéis e modelos
 
@@ -152,7 +154,7 @@ No parecer existente, registre **Legibilidade e manutenção** com `pass`, `fail
 
 ## Tempo e orçamento da fase
 
-- Registre no plano início/fim e duração observada de planejamento, preparação, implementação, testes e revisão. Use relógio/logs das execuções existentes; nenhum agent ou suíte extra só para medir. Diferencie tempo decorrido da fase, soma de tempo dos agentes e espera pelo usuário; não some trabalhos paralelos como tempo decorrido.
+- Consolide no plano início/fim e duração observada de planejamento, preparação, implementação, testes e revisão nos marcos de gravação. Use relógio/logs das execuções existentes; nenhum agent ou suíte extra só para medir. Diferencie tempo decorrido da fase, soma de tempo dos agentes e espera pelo usuário; não some trabalhos paralelos como tempo decorrido.
 - Use três rodadas corretivas por fase como checkpoint de diagnóstico, não como teto nem expiração da autorização. Confira progresso verificável (nova evidência útil, hipótese relevante verificada ou critério de aceite atendido) e registre causa/próxima ação; continue dentro do escopo sem pedir autorização para mais rodadas. Inclua correções de autoria, preparo, implementação, testes e revisão, mesmo quando a causa mudar. Registre cada rodada uma vez com todos os achados conhecidos; despacho inicial e gravação administrativa não são rodadas corretivas.
 - O orçamento raiz soma as rodadas das fases/subfeatures; não conte duas vezes uma mesma correção observada em gates diferentes. Preserve contadores em retomadas e trocas de owner, causa ou perfil.
 - Limites explícitos de tempo, custo ou tentativas definidos pelo usuário e limites efetivos do ambiente/runtime prevalecem. Registre valor e origem no plano; sem limite explícito aplicável, use `Correction budget: none`. Antes de ultrapassar um limite, registre ceiling, diagnóstico e menor próximo passo; solicite ampliação somente se necessária e ainda não autorizada. A última rodada permitida pode concluir normalmente. Não reinicie contadores nem promova resultado incompleto.

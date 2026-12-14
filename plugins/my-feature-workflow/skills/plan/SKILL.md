@@ -269,11 +269,10 @@ Repetitive work becomes a project skill, not boilerplate copied into the plan.
 
 ## Checkpoint (mandatory)
 
-Antes do lote/revisão/handoff, registre o delta relevante em plan.md, incluindo tempo observado e orçamento da fase. Leituras e atualizações administrativas não invalidam aprovações.
+Aplique os marcos de gravação de RUNTIME. No `plan.md`, consolide as mudanças do estado de execução, com tempo observado e orçamento da fase. Para revisão documental, persista o plano candidato quando houver alteração a revisar.
 
 ## State & Memory
 
-- File is the source of truth, not context. Write the delta to `plan.md` (status, evidence, execution ledger, resume point) before proceeding (write-before-forget).
 - Context holds only: feature dir, current phase/task, open blockers, next action. Everything else is a pointer (path + resume point) re-read on demand.
 - Before handing off/compacting: ensure real resume point/evidence in file; collapse `Execution Ledger` to last 10 + per-phase rollup; discard subagent transcripts (keep only {files, commands, evidence}).
 - Compact = project into pointers, never invent. A summary never upgrades status (pending→done). On divergence, the file wins; re-read.

@@ -128,7 +128,7 @@ Repeatable tasks become project skills, not re-executed boilerplate.
 
 ## Checkpoint (mandatory)
 
-Antes do lote/handoff, registre o delta na fonte plan.md e no ledger V# quando necessário. Um checkpoint cobre todos os dispatches independentes do lote; não duplique estado em índices nem repita leitura por timestamp.
+Aplique os marcos de gravação e as fontes de estado de RUNTIME. Consolide os resultados do lote, incluindo tempo observado e rodadas pendentes de registro.
 
 ## State & Memory
 

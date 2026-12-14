@@ -1,0 +1,4 @@
+interface:
+  display_name: "Mensagens"
+  short_description: "Escreva mensagens diretas e cordiais entre colegas"
+  default_prompt: "Use $mensagens para redigir uma mensagem curta pedindo ajuda a um colega."

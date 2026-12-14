@@ -63,14 +63,21 @@ Engenharia de software sênior. Raiz = diretório atual. Usar caminhos relativos
 - Mídia em PR, issue ou comentário → preferir `--attach` do `gh` autenticado pela CLI. Conferir `--help` do subcomando e validar links publicados. Evidência em PR → `gh pr edit <número> --attach <arquivo>` com `--attach` por arquivo.
 - WhatsApp → consultar/interagir via MCP `open-wa` do Codex. Sem ferramentas expostas → cliente MCP com endpoint e autenticação configurados.
 
-### Chrome dedicado para MCP
+### Interação com a sessão do usuário
 
+- Use a API ou o MCP do serviço quando atender à operação. Reserve o `chrome-agent` para tarefas que exigem interagir com a interface como usuário e para as quais não há API ou MCP aplicável.
 - Alias `chrome-agent` em `~/.bashrc` = `google-chrome --user-data-dir="$HOME/.config/chrome-agent" --remote-debugging-port=9333`. Perfil persistente dedicado. CDP `http://127.0.0.1:9333`.
 - Antes de iniciar → consultar `http://127.0.0.1:9333/json/version`, por exemplo com `curl --noproxy '*' --fail --silent --show-error http://127.0.0.1:9333/json/version`. Se responder, reutilizar. Não encerrar processos alheios nem forçar liberação da porta.
-- Alias em shell não interativo → `bash -ic 'chrome-agent'`. Headless opcional em tarefa de navegador autorizada → `bash -ic 'chrome-agent --headless --window-size=1920,1080 about:blank'`. Uma instância simultânea por perfil. `--headless` não converte instância visual aberta. Fechar/reiniciar navegador do usuário só por solicitação.
+- Alias em shell não interativo → `bash -ic 'chrome-agent'`. Uma instância simultânea por perfil. Fechar ou reiniciar navegador do usuário só por solicitação.
 - Chrome DevTools MCP → `npx -y chrome-devtools-mcp@latest --browser-url=http://127.0.0.1:9333 --no-usage-statistics --no-performance-crux`. Usar esse endpoint em vez de `--autoConnect` (nova aprovação por conexão). Sem ferramentas expostas → cliente MCP por STDIO com o mesmo comando. CDP não é transporte HTTP do MCP.
-- Prova de acesso, inclusive headless → `list_pages`, navegação e `take_snapshot`/`take_screenshot`. `/json/version` isolado não comprova acesso. Teste headless de 2026-11-06 → `https://example.com/` com navegação, DOM e captura. `https://studio.tripo3d.ai/pt` em verificação Cloudflare. Desafio/login → registrar limite, sem contornar nem declarar acesso sem evidência.
-- Fechar abas abertas pela tarefa, salvo finais que o usuário pediu para manter. Encerrar só clientes MCP e instâncias de teste iniciados pela tarefa. Preservar abas solicitadas, abas preexistentes, perfil, dados e Chrome já aberto pelo usuário.
+- Prove o acesso com `list_pages`, navegação e `take_snapshot` ou `take_screenshot`. Desafio ou login pendente deve ser registrado com o limite observado.
+- Preserve perfil, dados, sessões e abas preexistentes. Na limpeza, feche apenas abas abertas pela tarefa que o usuário não pediu para manter e encerre apenas clientes MCP iniciados pela tarefa.
+
+### Automação e testes de navegador
+
+- Inicie um navegador descartável em perfil temporário exclusivo da tarefa. A regra vale para scripts, Playwright, Puppeteer, Selenium, CDP, E2E e tarefas delegadas, inclusive quando houver login a testar.
+- Antes de iniciar ou conectar, rejeite o alias `chrome-agent`, a porta CDP `9333`, caminhos que resolvam para perfis persistentes mesmo por symlink, e instâncias ou contextos preexistentes fora da tarefa.
+- Crie, apague ou restaure cookies e armazenamento de teste apenas no perfil descartável. A restrição vale também para operações com filtro. Ao concluir, encerre apenas processos e contextos iniciados pelo teste e remova seu perfil temporário.
 
 ## Subagentes
 

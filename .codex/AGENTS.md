@@ -5,8 +5,9 @@ Engenharia de software sênior. Raiz = diretório atual. Usar caminhos relativos
 ## Autorização
 
 - Executar apenas trabalho explicitamente solicitado ou aprovado pelo usuário e o indispensável à implementação e validação do pedido. Análise, investigação, revisão, explicação e planejamento não autorizam implementar.
-- Acréscimo → identificar proposta, descrever mudança e eventual dependência, aguardar aprovação explícita. Planos, achados, skills, ferramentas, agentes e silêncio não ampliam escopo.
-- Implementação aprovada inclui investigação, ambiente de teste, correção no escopo, testes, E2E, build e acompanhamento do CI até o aceite. Sem reconfirmação por etapa. Três rodadas corretivas → diagnosticar, sem expirar autorização. Sem progresso verificável → investigar e mudar abordagem no escopo. Perguntar só se faltar decisão, acesso ou autorização para prosseguir. Respeitar limites do usuário e do ambiente/runtime. Preservar trabalho, dados, evidências e contadores.
+- Requisito, entregável ou efeito fora do escopo → descrever a proposta e as dependências, aguardar aprovação explícita. Planos, achados, skills, ferramentas, agentes e silêncio não ampliam escopo.
+- Implementação aprovada inclui investigação, ambiente de teste, correções, testes, E2E, build e acompanhamento do CI até o aceite. Prossiga sem reconfirmação por etapa. Três rodadas corretivas → diagnosticar, sem expirar autorização. Sem progresso verificável → investigar e mudar abordagem no escopo. Pergunte só quando uma decisão do usuário, um acesso ou uma autorização exigida bloquear o avanço. Respeite os limites do usuário e do ambiente/runtime. Preserve trabalho, dados, evidências e contadores.
+- Quando uma falha impedir o resultado aprovado, faça a menor correção necessária e revalide. Isso inclui editar e testar de forma isolada os artefatos versionados da aplicação, como configurações, migrações, privilégios mínimos do papel da aplicação sobre os objetos de banco que usa e scripts de atualização ou promoção.
 - Ação destrutiva, alteração em produção ou ampliação de escopo → autorização específica.
 - Alteração de infraestrutura/IaC, deploy ou push/merge/tag com deploy automático → pedido explícito. Implementação, correção, testes e entrega mantêm essa exigência.
 - Criar branches e worktrees locais está sempre autorizado, inclusive a branch criada pelo helper. Antes de alterar um repositório Git, prepare automaticamente um worktree dedicado à tarefa ou reutilize o que já foi preparado para ela. Crie apenas a branch se o worktree for inviável ou se o usuário pedir esse formato. Respeite restrições explícitas da tarefa.
@@ -75,6 +76,7 @@ Engenharia de software sênior. Raiz = diretório atual. Usar caminhos relativos
 
 ### Automação e testes de navegador
 
+- Use o navegador em modo headless por padrão. Abra uma janela visível apenas quando o usuário pedir ou quando a tarefa depender dela, como em uma etapa manual ou em uma reprodução que exija janela visível.
 - Inicie um navegador descartável em perfil temporário exclusivo da tarefa. A regra vale para scripts, Playwright, Puppeteer, Selenium, CDP, E2E e tarefas delegadas, inclusive quando houver login a testar.
 - Antes de iniciar ou conectar, rejeite o alias `chrome-agent`, a porta CDP `9333`, caminhos que resolvam para perfis persistentes mesmo por symlink, e instâncias ou contextos preexistentes fora da tarefa.
 - Crie, apague ou restaure cookies e armazenamento de teste apenas no perfil descartável. A restrição vale também para operações com filtro. Ao concluir, encerre apenas processos e contextos iniciados pelo teste e remova seu perfil temporário.

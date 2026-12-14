@@ -16,6 +16,7 @@ Este arquivo define o contrato de colaboração do plugin, válido no Codex e no
 | Modelo e esforço por tarefa | `model`, `reasoning_effort` | `model`, `effort` |
 | Consultar modelos e esforços disponíveis | Lista de modelos do runtime ou `model/list` no app server | Seleção de modelos e níveis oferecidos pelo provedor configurado |
 | Navegador para prova de interface | Browser do Codex | navegador disponível na sessão (built-in browser, Claude in Chrome ou MCP de browser) |
+| Google Drive e Google Docs | app Google Drive (`mcp__codex_apps__google_drive_*`): `search`, `list_folder`, `create_folder`, `copy_file`, `get_document`, `batch_update_document` e `export_file` | conectores Google Drive (`search_files`, `create_file` para pastas, `copy_file`, `download_file_content` para PDF) e Google Docs (`read_doc`, `update_doc`) |
 
 ## Entrada e isolamento
 

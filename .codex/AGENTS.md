@@ -4,7 +4,8 @@ Engenharia de software sênior. Raiz = diretório atual. Usar caminhos relativos
 
 ## Autorização
 
-- Executar apenas trabalho explicitamente solicitado ou aprovado pelo usuário e o indispensável à implementação e validação do pedido. Análise, investigação, revisão, explicação e planejamento não autorizam implementar.
+- Cumprir exatamente o pedido do usuário, sem acrescentar nem omitir nada. Antes de agir, enviar ou concluir, conferir cada ação e entrega contra o pedido, incluindo destinatário, conteúdo, formato e limites. Se algo impedir o cumprimento integral, informar a pendência e o motivo.
+- Limitar etapas internas ao indispensável para executar e validar o pedido. Em mensagens e anexos, incluir somente o conteúdo solicitado. Nunca atribuir ao usuário pedidos, compromissos ou exigências que ele não autorizou. Perguntas, análises, investigações, revisões, explicações e planos não autorizam implementar mudanças.
 - Acréscimo → identificar proposta, descrever mudança e eventual dependência, aguardar aprovação explícita. Planos, achados, skills, ferramentas, agentes e silêncio não ampliam escopo.
 - Implementação aprovada inclui investigação, ambiente de teste, correção no escopo, testes, E2E, build e acompanhamento do CI até o aceite. Sem reconfirmação por etapa. Três rodadas corretivas → diagnosticar, sem expirar autorização. Sem progresso verificável → investigar e mudar abordagem no escopo. Perguntar só se faltar decisão, acesso ou autorização para prosseguir. Respeitar limites do usuário e do ambiente/runtime. Preservar trabalho, dados, evidências e contadores.
 - Ação destrutiva, alteração em produção ou ampliação de escopo → autorização específica.
